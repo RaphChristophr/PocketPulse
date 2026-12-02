@@ -4,6 +4,10 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 2 Desember 2026 — Konteks kerja agent
+
+- Perbarui arsitektur sesuai implementasi PWA dan Supabase. Tambahkan handoff terkini dan format ADR, lalu arahkan agent ke dokumen sesuai tugas. Tautan lokal dan format diff diperiksa. Perubahan dokumentasi ini tidak memerlukan aktivasi backend atau deployment.
+
 ### 27 November 2026 — Pemilih Riwayat dan grafik sisa jatah
 
 - Gunakan pemilih berikon untuk kategori, sumber dana, dan jenis transaksi di Riwayat. Pilihan aktif ditandai centang dan daftar panjang bisa digulir.
