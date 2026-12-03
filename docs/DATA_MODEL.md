@@ -2,6 +2,8 @@
 
 ## Tambahan snapshot 3 Desember 2026
 
+Input limit harian Senin–Jumat dihitung menjadi total lima hari sebelum disimpan sebagai `weeklyBudgets.limitIdr`. Konsumsi budget tetap memakai satu jatah bersama Senin–Jumat. Mode input membantu pengisian form dan tidak menambah field snapshot.
+
 Snapshot versi 1 menerima field opsional `goals`, `manualTithes`, `pinnedAccountIds`, dan `favoriteAmounts`. Akun menerima `pockets` yang berisi ID, nama, nominal, dan goalId opsional. Backup lama tetap valid. Snapshot JSONB Supabase menyimpan field tambahan melalui mekanisme sinkronisasi yang sama.
 
 Jumlah kantong dibatasi saldo rekening positif. Setiap kantong merujuk paling banyak satu tujuan. Dana bebas dihitung dari saldo dikurangi kantong. Saat `pockets` belum tersedia, perhitungan mengikuti `isSavings` lama. Alokasi Tithe manual memiliki ID tersendiri yang bisa dirujuk pembayaran melalui `titheIncomeId`.

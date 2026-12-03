@@ -4,6 +4,15 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 3 Desember 2026 — Rapikan form dan input budget harian
+
+- Tampilkan kartu Pemasukan dan Pengeluaran di atas Ringkasan dan tautkan ke Riwayat sesuai periode.
+- Ganti popup dropdown dengan daftar yang mengikuti tema, pilihan aktif, dan navigasi keyboard. Rapikan nominal favorit menjadi chip dengan aksi bintang kecil.
+- Tambahkan input budget per hari untuk Senin–Jumat. Rp23.000 per hari disimpan sebagai total Rp115.000. Limit lama dibuka sebagai total.
+- Tambahkan pratinjau Forest Lime, Ocean Sand, Terracotta Cream, dan Teal Mint di Pengaturan.
+- Endpoint pengingat Supabase mengembalikan 404 pada pemeriksaan 3 Desember 2026 WIB. Tampilkan alasan layanan belum aktif dan sediakan tes notifikasi lokal. Pengiriman malam masih memerlukan deployment fungsi, secrets, dan Cron.
+- 23 tes dan build lulus. Pengujian browser dan penerimaan notifikasi HP masih tertunda karena akses browser serta perangkat belum tersedia.
+
 ### 3 Desember 2026 — Goals, kantong dana, dan pintasan harian
 
 - Tambah menu Goals dengan target, tenggat opsional, progres lintas rekening, dan kantong dana bernama. Saldo tersedia memperhitungkan kantong. Akun tabungan lama mempertahankan alokasinya saat konfigurasi kantong.

@@ -1,5 +1,24 @@
 # Backlog PocketPulse
 
+## Perbaikan alur Ringkasan, form, dan budget — 3 Desember 2026
+
+**Status** — Diimplementasikan lokal. Verifikasi akhir dan commit mengikuti checklist dev.
+
+- Tempatkan kartu Pemasukan dan Pengeluaran di bagian atas Ringkasan dengan periode dan tautan Riwayat.
+- Gunakan dropdown dengan opsi terpilih, fokus keyboard, serta tampilan yang mengikuti desain PocketPulse.
+- Jadikan simpan nominal favorit aksi bintang kecil di antara chip nominal.
+- Input budget per hari mengalikan nominal dengan lima untuk jatah Senin–Jumat. Tampilkan pratinjau total dan pertahankan mode total untuk limit lama.
+- Sediakan empat pilihan pratinjau palet di Pengaturan untuk dipilih pengguna, yaitu Forest Lime, Ocean Sand, Terracotta Cream, dan Teal Mint.
+- Endpoint pengingat Supabase diperiksa 3 Desember 2026 dan mengembalikan 404 karena fungsi belum dideploy. Pengaturan menampilkan penyebab dan menyediakan tes notifikasi perangkat. Pengiriman terjadwal menunggu akses deployment, secrets VAPID, serta jadwal Cron.
+
+## Usulan improvement berikutnya — 3 Desember 2026
+
+**Status** — Diusulkan untuk validasi pengguna.
+
+- **Cocokkan saldo rekening.** Masukkan saldo dari aplikasi bank, tampilkan selisih dengan catatan PocketPulse, lalu telusuri transaksi yang belum dicatat. Cocok untuk pencatatan manual. Referensi [rekonsiliasi Actual Budget](https://actualbudget.org/docs/accounts/reconciliation/) diakses 3 Desember 2026.
+- **Pakai kantong langsung saat belanja.** Pilih kantong di form pengeluaran dan kurangi saldo rekening sekaligus alokasi kantong. Progres Goals mengikuti dana yang tersisa. Usulan berasal dari alur Goals saat ini yang memerlukan pengurangan kantong terlebih dahulu.
+- **Duplikasi transaksi.** Dari Riwayat, gunakan transaksi lama sebagai isian baru dengan tanggal hari ini. Pengguna memeriksa nominal sebelum menekan Simpan. Usulan untuk mempercepat pengeluaran rutin yang jumlahnya berulang.
+
 ## Roadmap Production
 
 **Status** — Diputuskan 2 Desember 2026. Pembagian lengkap dan gate rilis ada di [Roadmap Production](PRODUCTION_ROADMAP.md).

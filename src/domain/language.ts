@@ -367,6 +367,21 @@ vs sebelumnya|vs previous
 Rincian kategori|Category breakdown
 Target budget|Budget goals
 Grafik pengeluaran|Spending chart
+Pilihan palet warna|Color palette options
+Pilih untuk membandingkan pratinjau tampilan.|Select a palette to compare the preview.
+Tes notifikasi perangkat|Test device notification
+Notifikasi tes dikirim ke perangkat ini.|Test notification sent to this device.
+Tes notifikasi gagal.|Notification test failed.
+Sudah catat transaksi hari ini?|Have you logged today's transactions?
+Fungsi pengingat belum dideploy ke Supabase. Pengiriman pukul 20.00 WIB menunggu aktivasi backend.|The reminder function has not been deployed to Supabase. Scheduled delivery awaits backend activation.
+Layanan pengingat belum siap. Periksa konfigurasi server dan koneksi.|The reminder service is not ready. Check the server configuration and connection.
+Cara mengisi limit|Budget input method
+Total Senin–Jumat|Monday–Friday total
+Per hari|Per day
+Limit per hari (Rp)|Daily limit (Rp)
+{daily} × 5 hari = {total} untuk Senin–Jumat|{daily} × 5 days = {total} for Monday–Friday
+Total Senin–Jumat: {total}|Monday–Friday total: {total}
+Limit per hari dikali 5 untuk jatah bersama Senin–Jumat.|The daily limit is multiplied by 5 for the shared Monday–Friday budget.
 Akun disematkan|Pinned accounts
 Sematkan akun|Pin account
 Lepas sematan akun|Unpin account

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, Bell, ChevronLeft, ChevronRight, History as HistoryIcon, Pin, PinOff, Plus, Settings2 } from 'lucide-react'
+import { Activity, ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronRight, History as HistoryIcon, Pin, PinOff, Plus, Settings2 } from 'lucide-react'
 import type { Commit } from './Editors'
 import { getLocale, t } from './domain/language.ts'
 import { addDays, addMonths, balanceSummary, budgetRows, categoryLabel, inRange, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, sum, transactionNames, weekStart, type Ledger, type Segment, type Transaction } from './domain/finance.ts'
@@ -62,6 +62,7 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
   const end = periodEnd(period)
   const transactions = data.transactions.filter(tx => inRange(tx.date, period, end))
   const expenses = transactions.filter(tx => tx.type === 'expense')
+  const income = sum(transactions.filter(tx => tx.type === 'income').map(tx => tx.amountIdr))
   const spent = sum(expenses.map(tx => tx.amountIdr))
   const largest = expenses.reduce<Transaction | undefined>((max, tx) => !max || tx.amountIdr > max.amountIdr ? tx : max, undefined)
   const largestCategory = largest?.type === 'expense' ? data.categories.find(category => category.id === largest.categoryId) : undefined
@@ -115,6 +116,19 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
     </section>
 
     <div className="spending-home-body">
+      <section className="home-cashflow" aria-labelledby="home-cashflow-heading">
+        <div className="panel-heading"><h2 id="home-cashflow-heading">{t("Ringkasan")}</h2><PeriodControl period={period} setPeriod={setPeriod} /></div>
+        <div className="home-cashflow-cards">
+          <a className="panel home-cashflow-card" data-kind="income" href={`#riwayat?${new URLSearchParams({ jenis: 'income', dari: period, sampai: end })}`}>
+            <span className="home-cashflow-icon"><ArrowDownLeft size={20} aria-hidden="true" /></span>
+            <span>{t("Pemasukan")}</span><strong>{rupiah(income)}</strong><small>{t("Lihat transaksi")}</small>
+          </a>
+          <a className="panel home-cashflow-card" data-kind="expense" href={`#riwayat?${new URLSearchParams({ jenis: 'expense', dari: period, sampai: end })}`}>
+            <span className="home-cashflow-icon"><ArrowUpRight size={20} aria-hidden="true" /></span>
+            <span>{t("Pengeluaran")}</span><strong>{rupiah(spent)}</strong><small>{t("Lihat transaksi")}</small>
+          </a>
+        </div>
+      </section>
       {pinnedAccounts.length > 0 && <section className="home-pinned" style={{ gridColumn: '1 / -1', minWidth: 0 }} aria-labelledby="home-pinned-heading">
         <div className="panel-heading"><h2 id="home-pinned-heading">{t('Akun disematkan')}</h2></div>
         <div className="category-cards" data-no-swipe>{pinnedAccounts.map(account => {
@@ -148,7 +162,7 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
         </> : <p className="muted">{t("Jatah untuk hari ini belum diatur.")}</p>}
       </section>
       <section className="panel home-trend">
-        <div className="panel-heading"><h2>{t("Tren pengeluaran")}</h2><PeriodControl period={period} setPeriod={setPeriod} /></div>
+        <div className="panel-heading"><h2>{t("Tren pengeluaran")}</h2></div>
         <div className="home-spending">
           <div><span>{t("Pengeluaran periode ini")}</span><strong>{rupiah(spent)}</strong></div>
           <p>{limits.length > 0 ? t("{percent} dari budget {amount}", { percent: formatPercent(percent(limitSpent, limit)), amount: rupiah(limit) }) : t("Budget belum diatur")}
@@ -179,9 +193,6 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
       </section>
       <section className="panel home-balances">
         <div className="panel-heading"><h2>{t("Sumber dana")}</h2><a className="text-button" href="#pengaturan">{t("Kelola")}</a></div>
-        <div className="balance-totals">
-          <div><span>{t("Pemasukan")}</span><strong>{rupiah(sum(transactions.filter(tx => tx.type === 'income').map(tx => tx.amountIdr)))}</strong></div>
-        </div>
         {sources.length ? <div className="account-list">{sources.map(account => <div className="account-row" key={account.id}>
           <Glyph item={account} size={16} /><span><strong>{account.name}</strong>{account.isSavings && <small>{t("Disisihkan")}</small>}</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><strong>{rupiah(account.balance)}</strong>

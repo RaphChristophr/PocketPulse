@@ -8,6 +8,7 @@ import { download, Empty, Glyph, Select } from './ui'
 import { Tithe } from './Tithe'
 import { titheCategory } from './domain/tithe.ts'
 import { ReminderSettings } from './ReminderSettings'
+import { PaletteOptions } from './PaletteOptions'
 import { CloudSettings } from './CloudSettings'
 import type { CloudAccount } from './storage/cloud.ts'
 import type { CloudSync } from './useCloudSync'
@@ -268,6 +269,7 @@ export function Settings({ data, save, edit, notify, install, installed, account
     {data.demo && <section className="demo-settings"><div><strong>{t("Data contoh")}</strong><p>{t("Coba alur PocketPulse atau mulai dengan catatan kosong.")}</p></div>
       <button className="button primary" onClick={() => void startPersonal()}>{t("Mulai ruang pribadi")}</button></section>}
     <div className="settings-grid">
+      <PaletteOptions />
       <section className="panel data-panel"><label className="field"><span>{t('Bahasa')}</span>
         <Select value={getLanguage()} onChange={event => setLanguage(event.target.value === 'en' ? 'en' : 'id')}>
           <option value="id">Bahasa Indonesia</option><option value="en">English</option>

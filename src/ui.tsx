@@ -2,10 +2,10 @@ import { getLanguage, t } from './domain/language.ts'
 import {
   ArrowLeftRight, Bike, BriefcaseBusiness, Building2, BusFront, CarFront, CarTaxiFront, Check, ChevronDown,
   CircleParking, Coffee, CreditCard, Dumbbell, Film, Fuel, Gift, GraduationCap, HeartPulse, House,
-  PawPrint, PiggyBank, Plane, Ship, Shirt, ShoppingBag, ShoppingCart, TrainFront, Utensils, Wallet, Wifi, Zap,
+  PawPrint, PiggyBank, Plane, Ship, Shirt, ShoppingBag, ShoppingCart, Star, TrainFront, Utensils, Wallet, Wifi, X, Zap,
   type LucideIcon,
 } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { digitsFromAmount, groupedAmount, type Language } from './domain/amount.ts'
 import type { Account, Category } from './domain/finance.ts'
 
@@ -21,8 +21,143 @@ export function Glyph({ item, size = 18 }: { item?: Pick<Account | Category, 'ic
   const Symbol = item ? glyphs[item.iconKey] : ArrowLeftRight
   return <span className="glyph" data-color={item?.colorKey ?? 'slate'} aria-hidden="true"><Symbol size={size} strokeWidth={1.8} /></span>
 }
-export function Select({ children, ...props }: ComponentProps<'select'>) {
-  return <span className="select-wrap"><select {...props}>{children}</select><ChevronDown size={15} aria-hidden="true" /></span>
+type SelectOption = { label: string; disabled: boolean; group: string; hidden: boolean }
+
+export function Select({ children, ref, ...props }: ComponentProps<'select'>) {
+  const native = useRef<HTMLSelectElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const wrap = useRef<HTMLSpanElement>(null)
+  const listId = useId()
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const [snapshot, setSnapshot] = useState({ options: [] as SelectOption[], selected: -1, label: '', disabled: false })
+  const [error, setError] = useState('')
+  const search = useRef({ text: '', time: 0 })
+  // Keep a real select for FormData, controlled values, refs, reset, and constraints.
+  // Multiple/size selects retain their native list interaction.
+  const nativeList = props.multiple || (props.size ?? 0) > 1
+  useImperativeHandle(ref, () => native.current!, [])
+  function sync() {
+    const select = native.current
+    if (!select) return
+    const next = {
+      options: Array.from(select.options, option => ({ label: option.label,
+        disabled: option.disabled || (option.parentElement instanceof HTMLOptGroupElement && option.parentElement.disabled),
+        group: option.parentElement instanceof HTMLOptGroupElement ? option.parentElement.label : '', hidden: option.hidden,
+      })),
+      selected: select.selectedIndex,
+      label: Array.from(select.labels ?? [], label => {
+        const copy = label.cloneNode(true) as HTMLElement
+        copy.querySelectorAll('.select-wrap').forEach(node => node.remove())
+        return copy.textContent?.trim() ?? ''
+      }).join(' '),
+      disabled: select.matches(':disabled'),
+    }
+    setSnapshot(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next)
+    if (select.validity.valid) setError('')
+  }
+  useLayoutEffect(sync)
+  useEffect(() => {
+    const form = native.current?.form
+    let frame = 0
+    const reset = () => { setOpen(false); setError(''); frame = requestAnimationFrame(sync) }
+    form?.addEventListener('reset', reset)
+    return () => { form?.removeEventListener('reset', reset); cancelAnimationFrame(frame) }
+  })
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: PointerEvent) => {
+      if (!wrap.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open])
+  useEffect(() => {
+    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: 'nearest' })
+  }, [open, active, listId])
+  const enabled = snapshot.options.flatMap((option, index) => option.disabled || option.hidden ? [] : [index])
+  function show() {
+    if (native.current?.matches(':disabled')) return
+    setActive(enabled.includes(snapshot.selected) ? snapshot.selected : enabled[0] ?? -1)
+    search.current = { text: '', time: 0 }
+    setOpen(true)
+  }
+  function choose(index: number) {
+    const select = native.current
+    if (!select || select.matches(':disabled') || !enabled.includes(index)) return
+    select.selectedIndex = index
+    // Dispatch through React's native select change path so consumers receive
+    // the actual select as target/currentTarget, including its name and value.
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    sync()
+    setOpen(false)
+    trigger.current?.focus()
+  }
+  return <span className={`select-wrap${nativeList ? '' : ' custom-select'}`} ref={wrap} onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+  }}>
+    <select {...props} ref={native} className={nativeList ? props.className : `select-native ${props.className ?? ''}`}
+      tabIndex={nativeList ? props.tabIndex : -1} aria-hidden={nativeList ? props['aria-hidden'] : true}
+      autoFocus={nativeList ? props.autoFocus : false}
+      onFocus={event => { if (!nativeList) trigger.current?.focus(); props.onFocus?.(event) }}
+      onChange={event => { props.onChange?.(event); sync() }}
+      onInvalid={event => {
+        props.onInvalid?.(event)
+        if (!nativeList && !event.defaultPrevented) {
+          event.preventDefault()
+          setError(event.currentTarget.validationMessage)
+          trigger.current?.focus()
+        }
+      }}>{children}</select>
+    {!nativeList && <>
+      <button type="button" ref={trigger} className="select-trigger" role="combobox"
+        autoFocus={props.autoFocus} tabIndex={props.tabIndex} disabled={snapshot.disabled || props.disabled}
+        aria-label={props['aria-label'] ?? (snapshot.label || undefined)} aria-labelledby={props['aria-labelledby']}
+        aria-describedby={[props['aria-describedby'], error ? `${listId}-error` : ''].filter(Boolean).join(' ') || undefined}
+        aria-invalid={error ? true : props['aria-invalid']} aria-required={props.required}
+        aria-expanded={open && !snapshot.disabled} aria-controls={open ? listId : undefined} aria-haspopup="listbox"
+        aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
+        onClick={event => { event.preventDefault(); if (open) setOpen(false); else show() }}
+        onKeyDown={event => {
+          if (event.key === 'Escape' && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); return }
+          if (event.key === 'Tab') { setOpen(false); return }
+          if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+            event.preventDefault()
+            if (!open) show()
+            const current = enabled.indexOf(active)
+            setActive(event.key === 'Home' ? enabled[0] ?? -1 : event.key === 'End' ? enabled.at(-1) ?? -1
+              : enabled[Math.max(0, Math.min(enabled.length - 1, (open ? current : enabled.indexOf(snapshot.selected)) + (event.key === 'ArrowDown' ? 1 : -1)))] ?? -1)
+          } else if (event.key === 'Enter' || (event.key === ' ' && (!search.current.text || Date.now() - search.current.time > 700))) {
+            event.preventDefault()
+            if (open) choose(active); else show()
+          } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault()
+            const now = Date.now()
+            const text = (now - search.current.time > 700 ? '' : search.current.text) + event.key.toLocaleLowerCase()
+            if (!open) show()
+            search.current = { text, time: now }
+            const query = [...text].every(char => char === text[0]) ? text[0] : text
+            const ordered = [...enabled.filter(index => index > active), ...enabled.filter(index => index <= active)]
+            const match = ordered.find(index => snapshot.options[index].label.toLocaleLowerCase().startsWith(query))
+            if (match !== undefined) setActive(match)
+          }
+        }}><span>{snapshot.options[snapshot.selected]?.label || '\u00a0'}</span><ChevronDown size={16} aria-hidden="true" /></button>
+      {open && !snapshot.disabled && <span className="select-options" role="listbox" id={listId}
+        aria-label={props['aria-label'] ?? (snapshot.label || undefined)} aria-labelledby={props['aria-labelledby']}>
+        {snapshot.options.map((option, index) => !option.hidden && <span key={index}>
+          {option.group && (index === 0 || option.group !== snapshot.options[index - 1].group) && <span className="select-group">{option.group}</span>}
+          <span role="option" id={`${listId}-${index}`} aria-selected={index === snapshot.selected}
+            aria-disabled={option.disabled || undefined} className="select-option" data-active={index === active}
+            onPointerMove={() => { if (!option.disabled) setActive(index) }}
+            onMouseDown={event => event.preventDefault()}
+            onClick={event => { event.preventDefault(); choose(index) }}>
+            <span>{option.label}</span>{index === snapshot.selected && <Check size={16} aria-hidden="true" />}
+          </span>
+        </span>)}
+      </span>}
+      {error && <span className="select-error" id={`${listId}-error`} role="alert">{error}</span>}
+    </>}
+  </span>
 }
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="empty">{children}</p>
@@ -123,18 +258,19 @@ export function AmountInput({ name, label, initial, signed = false, autoFocus, o
       }}>000</button>
     </div>
     {(validFavorites.length > 0 || onFavoritesChange) && <div role="group" aria-label={t('Nominal favorit')}
-      style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      {validFavorites.map(value => <span key={value} style={{ display: 'inline-flex', gap: 2, alignItems: 'center' }}>
-        <button type="button" className="button secondary" aria-pressed={amount === value} onClick={() => {
+      className="amount-favorites">
+      {validFavorites.map(value => <span key={value} className="amount-favorite" data-selected={amount === value}>
+        <button type="button" className="amount-favorite-value" aria-pressed={amount === value} onClick={() => {
           update(String(value))
           box.current?.focus()
         }}>{prefix && `${prefix} `}{groupedAmount(String(value), language)}</button>
-        {onFavoritesChange && <button type="button" className="icon-button" disabled={favoritesBusy}
+        {onFavoritesChange && <button type="button" className="amount-favorite-remove" disabled={favoritesBusy}
           aria-label={`${t('Hapus nominal favorit')}: ${groupedAmount(String(value), language)}`}
-          onClick={() => void changeFavorites(validFavorites.filter(item => item !== value))}>×</button>}
+          onClick={() => void changeFavorites(validFavorites.filter(item => item !== value))}><X size={13} aria-hidden="true" /></button>}
       </span>)}
-      {onFavoritesChange && <button type="button" className="button secondary" disabled={favoritesBusy || !canFavorite || validFavorites.includes(amount)}
-        onClick={() => void changeFavorites([...validFavorites, amount])}>{t('Simpan nominal favorit')}</button>}
+      {onFavoritesChange && <button type="button" className="amount-favorite-save" disabled={favoritesBusy || !canFavorite || validFavorites.includes(amount)}
+        aria-label={t('Simpan nominal favorit')} title={t('Simpan nominal favorit')} aria-busy={favoritesBusy}
+        onClick={() => void changeFavorites([...validFavorites, amount])}><Star size={17} aria-hidden="true" fill={validFavorites.includes(amount) ? 'currentColor' : 'none'} /></button>}
     </div>}
     {favoritesError && <p className="danger-text" role="alert">{favoritesError}</p>}
   </div>

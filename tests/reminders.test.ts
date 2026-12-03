@@ -24,4 +24,8 @@ test('reminder worker uses a single tag and opens the transaction form', async (
   handlers.get('notificationclick')!({ notification: { tag: 'pocketpulse-nightly', close() {} }, waitUntil })
   await pending
   assert.equal(opened, 'https://example.com/#catat')
+  opened = ''
+  handlers.get('notificationclick')!({ notification: { tag: 'pocketpulse-test', close() {} }, waitUntil })
+  await pending
+  assert.equal(opened, 'https://example.com/#catat')
 })

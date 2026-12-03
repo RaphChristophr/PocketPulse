@@ -18,13 +18,16 @@ export function ReminderSettings({ ownerId }: { ownerId: string }) {
   const [enabled, setEnabled] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [backendMessage, setBackendMessage] = useState('')
   const language = getLanguage()
   useEffect(() => {
     if (!supported || !supabase || !projectUrl) return
     let cancelled = false
     async function load() {
       const response = await fetch(`${projectUrl}/functions/v1/nightly-reminders`, { signal: AbortSignal.timeout(10000) })
-      if (!response.ok) throw new Error()
+      if (!response.ok) throw new Error(response.status === 404
+        ? 'Fungsi pengingat belum dideploy ke Supabase. Pengiriman pukul 20.00 WIB menunggu aktivasi backend.'
+        : 'Layanan pengingat belum siap. Periksa konfigurasi server dan koneksi.')
       const json: { publicKey?: string } = await response.json()
       if (!json.publicKey || decodeKey(json.publicKey).length !== 65) throw new Error()
       if (cancelled) return
@@ -41,9 +44,26 @@ export function ReminderSettings({ ownerId }: { ownerId: string }) {
         await supabase!.from(table).update({ language }).eq('endpoint', subscription.endpoint).eq('user_id', ownerId)
       }
     }
-    void load().catch(() => { if (!cancelled) setAvailability('error') })
+    void load().catch(failure => { if (!cancelled) {
+      setAvailability('error')
+      setBackendMessage(failure instanceof Error ? failure.message : 'Pengingat belum tersedia. Buka kembali PocketPulse saat online.')
+    } })
     return () => { cancelled = true }
   }, [ownerId, language])
+
+  async function testNotification() {
+    setBusy(true)
+    setMessage('')
+    try {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('Izin notifikasi belum diberikan. Periksa pengaturan browser atau perangkat.')
+      const registration = await navigator.serviceWorker.getRegistration()
+      if (!registration?.active) throw new Error('PocketPulse sedang menyiapkan PWA. Muat ulang dan coba lagi.')
+      await registration.showNotification('PocketPulse', { body: t('Sudah catat transaksi hari ini?'), tag: 'pocketpulse-test', data: { url: '/#catat' } })
+      setMessage('Notifikasi tes dikirim ke perangkat ini.')
+    } catch (failure) {
+      setMessage(failure instanceof Error ? failure.message : 'Tes notifikasi gagal.')
+    } finally { setBusy(false) }
+  }
 
   async function toggle() {
     if (!supabase || !key) return
@@ -91,9 +111,10 @@ export function ReminderSettings({ ownerId }: { ownerId: string }) {
     <div className="panel-heading"><div><h2>{t('Pengingat harian')}</h2><p>{t('Catat pengeluaranmu setiap malam pukul 20.00 WIB.')}</p></div><Bell className="panel-icon" size={19} /></div>
     {!supported ? <p className="muted">{t('Buka PocketPulse sebagai PWA di perangkat yang mendukung notifikasi.')}</p>
       : availability === 'loading' ? <p className="muted">{t('Memeriksa pengingat…')}</p>
-        : availability === 'error' ? <p className="muted">{t('Pengingat belum tersedia. Buka kembali PocketPulse saat online.')}</p>
+        : availability === 'error' ? <p className="muted" role="status">{t(backendMessage)}</p>
           : <button className="button secondary" onClick={() => void toggle()} disabled={busy} aria-pressed={enabled}>
             {t(enabled ? 'Nonaktifkan pengingat' : 'Aktifkan pengingat')}</button>}
+    {supported && <button type="button" className="text-button" disabled={busy} onClick={() => void testNotification()}>{t('Tes notifikasi perangkat')}</button>}
     {message && <p className="form-error" role="alert">{t(message)}</p>}
   </section>
 }

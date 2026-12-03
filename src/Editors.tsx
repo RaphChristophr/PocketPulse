@@ -392,6 +392,12 @@ function CategoryFields({ category, data }: { category?: Category; data: Ledger 
   </>
 }
 function BudgetFields({ data, editor }: { data: Ledger; editor: Extract<Editor, { kind: 'budget' }> }) {
+  const [mode, setMode] = useState<'total' | 'daily'>('total')
+  const [amounts, setAmounts] = useState({ total: editor.limit === undefined ? '' : String(editor.limit), daily: '' })
+  const weekdays = editor.segment === 'weekdays'
+  const activeMode = weekdays ? mode : 'total'
+  const raw = amounts[activeMode]
+  const total = raw === '' ? '' : activeMode === 'daily' ? String(Number(raw) * 5) : raw
   const configured = editor.segment
     ? data.weeklyBudgets.filter(row => row.weekStart === editor.start && row.segment === editor.segment)
     : data.monthlyBudgets.filter(row => row.periodStart === editor.start)
@@ -401,6 +407,19 @@ function BudgetFields({ data, editor }: { data: Ledger; editor: Extract<Editor, 
     <p className="muted">{editor.segment ? t(segments[editor.segment]) : t("Periode gajian")}</p>
     <Label title={t("Kategori")}><Select name="category" required defaultValue={editor.categoryId ?? ''}>
       <option value="">{t("Pilih kategori")}</option>{options.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></Label>
-    <AmountInput name="limit" label="Limit (Rp)" initial={editor.limit} />
+    {weekdays && <div className="segmented" role="group" aria-label={t("Cara mengisi limit")}>
+      <button type="button" aria-pressed={mode === 'total'} onClick={() => setMode('total')}>{t("Total Senin–Jumat")}</button>
+      <button type="button" aria-pressed={mode === 'daily'} onClick={() => setMode('daily')}>{t("Per hari")}</button>
+    </div>}
+    <AmountInput key={activeMode} name="budgetAmount" label={t(activeMode === 'daily' ? 'Limit per hari (Rp)' : 'Limit (Rp)')}
+      initial={raw === '' ? undefined : Number(raw)} onAmount={value => setAmounts(current => ({ ...current, [activeMode]: value }))} />
+    <input type="hidden" name="limit" value={total} />
+    {weekdays && <p className="muted budget-limit-preview" aria-live="polite">
+      {raw !== '' && Number.isSafeInteger(Number(total)) && Number(total) >= 0
+        ? activeMode === 'daily'
+          ? t("{daily} × 5 hari = {total} untuk Senin–Jumat", { daily: rupiah(Number(raw)), total: rupiah(Number(total)) })
+          : t("Total Senin–Jumat: {total}", { total: rupiah(Number(total)) })
+        : t("Limit per hari dikali 5 untuk jatah bersama Senin–Jumat.")}
+    </p>}
   </>
 }

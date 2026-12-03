@@ -40,6 +40,8 @@ PocketPulse bisa dipasang di layar utama HP sebagai PWA. Setelah aplikasi dibuka
 
 ## Aturan budget
 
+Form limit Senin–Jumat menyediakan pilihan **Total Senin–Jumat** dan **Per hari**. Mode per hari mengalikan nominal dengan lima dan menampilkan hasil sebelum disimpan. Contoh Makan Rp23.000 per hari menghasilkan jatah bersama Rp115.000 untuk Senin–Jumat. Saat membuka limit lama, form memakai mode total. Sabtu, Minggu, dan bulanan memakai total sesuai periode masing-masing.
+
 - **Mingguan.** Satu minggu berjalan Senin–Minggu. Weekdays adalah satu jatah bersama Senin–Jumat. Sabtu dan Minggu masing-masing punya jatah sendiri. Set limit per kategori di setiap bagian. Sediakan tindakan untuk menyalin limit minggu lalu ke minggu yang belum punya budget.
 - **Bulanan.** Set satu limit per kategori per periode gajian. Periode mulai tanggal 25 dan berakhir tanggal 24 bulan berikutnya, keduanya termasuk dalam periode. Tanggal 25 bulan berikutnya membuka periode baru. Misalnya, gaji yang masuk 25 November tercatat di periode 25 November–24 Desember. Tampilkan rentang tanggal yang sama pada budget dan ringkasan pengeluaran bulanan. Tampilkan pratinjau sebelum menyalin limit periode sebelumnya ke kategori aktif yang belum memiliki limit.
 - **Satu transaksi bisa memakai dua limit.** Pengeluaran Ojek Rp20.000 pada Selasa mengurangi sisa Ojek Weekdays di minggu tersebut dan Ojek di periode gajian tersebut. Ringkasan pengeluaran mencatat Rp20.000 satu kali. Tampilkan sisa kedua limit berdampingan dan hitung nominal kelebihan masing-masing.

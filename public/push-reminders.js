@@ -14,7 +14,7 @@ self.addEventListener('push', event => {
 })
 
 self.addEventListener('notificationclick', event => {
-  if (event.notification.tag !== reminderTag) return
+  if (![reminderTag, 'pocketpulse-test'].includes(event.notification.tag)) return
   event.notification.close()
   const url = new URL('/#catat', self.location.origin).href
   event.waitUntil((async () => {
