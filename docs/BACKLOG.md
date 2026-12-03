@@ -8,7 +8,7 @@
 - Gunakan dropdown dengan opsi terpilih, fokus keyboard, serta tampilan yang mengikuti desain PocketPulse.
 - Jadikan simpan nominal favorit aksi bintang kecil di antara chip nominal.
 - Input budget per hari mengalikan nominal dengan lima untuk jatah Senin–Jumat. Tampilkan pratinjau total dan pertahankan mode total untuk limit lama.
-- Sediakan empat pilihan pratinjau palet di Pengaturan untuk dipilih pengguna, yaitu Forest Lime, Ocean Sand, Terracotta Cream, dan Teal Mint.
+- Pratinjau palet di Pengaturan dihapus atas permintaan pengguna pada 3 Desember 2026. Eksplorasi palet ditunda.
 - Endpoint pengingat Supabase diperiksa 3 Desember 2026 dan mengembalikan 404 karena fungsi belum dideploy. Pengaturan menampilkan penyebab dan menyediakan tes notifikasi perangkat. Pengiriman terjadwal menunggu akses deployment, secrets VAPID, serta jadwal Cron.
 
 ## Usulan improvement berikutnya — 3 Desember 2026

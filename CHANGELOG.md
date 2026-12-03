@@ -4,6 +4,10 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 3 Desember 2026 — Hapus pratinjau palet
+
+- Hapus pratinjau palet dari Pengaturan beserta komponen dan teks terjemahan terkait. Eksplorasi palet ditunda sesuai permintaan pengguna. Verifikasi memakai tes dan build, tanpa kebutuhan aktivasi backend.
+
 ### 3 Desember 2026 — Rapikan form dan input budget harian
 
 - Tampilkan kartu Pemasukan dan Pengeluaran di atas Ringkasan dan tautkan ke Riwayat sesuai periode.

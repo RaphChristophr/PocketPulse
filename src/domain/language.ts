@@ -367,8 +367,6 @@ vs sebelumnya|vs previous
 Rincian kategori|Category breakdown
 Target budget|Budget goals
 Grafik pengeluaran|Spending chart
-Pilihan palet warna|Color palette options
-Pilih untuk membandingkan pratinjau tampilan.|Select a palette to compare the preview.
 Tes notifikasi perangkat|Test device notification
 Notifikasi tes dikirim ke perangkat ini.|Test notification sent to this device.
 Tes notifikasi gagal.|Notification test failed.
