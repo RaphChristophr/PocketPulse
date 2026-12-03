@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Activity, Bell, ChevronLeft, ChevronRight, History as HistoryIcon, Plus, Settings2 } from 'lucide-react'
+import { Activity, Bell, ChevronLeft, ChevronRight, History as HistoryIcon, Pin, PinOff, Plus, Settings2 } from 'lucide-react'
+import type { Commit } from './Editors'
 import { getLocale, t } from './domain/language.ts'
 import { addDays, addMonths, balanceSummary, budgetRows, categoryLabel, inRange, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, sum, transactionNames, weekStart, type Ledger, type Segment, type Transaction } from './domain/finance.ts'
 import { spendingCategories, spendingDays } from './domain/spending.ts'
@@ -37,9 +38,27 @@ function CategoryProgress({ value, color }: { value: number; color: string }) {
   return <span className="spending-progress" data-color={color} aria-hidden="true"><i style={{ inlineSize: `${Math.min(100, value)}%` }} /></span>
 }
 
-export function Dashboard({ data, day, period, setPeriod, drillDown, openTransaction, initials, reminders }: SpendingProps & {
-  openTransaction: (tx?: Transaction) => void; initials?: string; reminders: boolean;
+export function Dashboard({ data, day, period, setPeriod, drillDown, openTransaction, initials, reminders, save }: SpendingProps & {
+  openTransaction: (tx?: Transaction) => void; initials?: string; reminders: boolean; save?: Commit;
 }) {
+  const [pinBusy, setPinBusy] = useState(false)
+  const [pinError, setPinError] = useState('')
+  const pinnedIds = data.pinnedAccountIds ?? []
+  async function togglePin(id: string) {
+    if (!save || pinBusy) return
+    setPinBusy(true)
+    setPinError('')
+    try {
+      await save(current => {
+        const ids = current.pinnedAccountIds ?? []
+        return { ...current, pinnedAccountIds: ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id] }
+      })
+    } catch {
+      setPinError(t('Gagal menyimpan sematan akun. Coba lagi.'))
+    } finally {
+      setPinBusy(false)
+    }
+  }
   const end = periodEnd(period)
   const transactions = data.transactions.filter(tx => inRange(tx.date, period, end))
   const expenses = transactions.filter(tx => tx.type === 'expense')
@@ -58,6 +77,7 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
   })
   const recent = [...data.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4)
   const { sources, total, reserved, available } = balanceSummary(data)
+  const pinnedAccounts = pinnedIds.flatMap(id => sources.filter(account => account.id === id))
   const week = weekStart(day)
   const segment = segmentFor(day)
   const todayRows = budgetRows(data, week, segment)
@@ -95,6 +115,17 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
     </section>
 
     <div className="spending-home-body">
+      {pinnedAccounts.length > 0 && <section className="home-pinned" style={{ gridColumn: '1 / -1', minWidth: 0 }} aria-labelledby="home-pinned-heading">
+        <div className="panel-heading"><h2 id="home-pinned-heading">{t('Akun disematkan')}</h2></div>
+        <div className="category-cards" data-no-swipe>{pinnedAccounts.map(account => {
+          const accountAvailable = account.available
+          return <a href="#goals" className="panel category-card" key={account.id}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Glyph item={account} />{account.name}</span>
+            <strong>{accountAvailable === undefined ? '—' : rupiah(accountAvailable)}</strong>
+            <small>{t('Saldo tersedia')}</small>
+          </a>
+        })}</div>
+      </section>}
       <section className="panel home-today" aria-labelledby="home-today-heading">
         <div className="panel-heading"><div><h2 id="home-today-heading">{t("Sisa jatah hari ini")}</h2><p>{t(segments[segment])}</p></div>
           <a className="text-button" href="#budget">{t("Lihat budget")}</a></div>
@@ -152,8 +183,15 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
           <div><span>{t("Pemasukan")}</span><strong>{rupiah(sum(transactions.filter(tx => tx.type === 'income').map(tx => tx.amountIdr)))}</strong></div>
         </div>
         {sources.length ? <div className="account-list">{sources.map(account => <div className="account-row" key={account.id}>
-          <Glyph item={account} size={16} /><span><strong>{account.name}</strong>{account.isSavings && <small>{t("Disisihkan")}</small>}</span><strong>{rupiah(account.balance)}</strong>
+          <Glyph item={account} size={16} /><span><strong>{account.name}</strong>{account.isSavings && <small>{t("Disisihkan")}</small>}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><strong>{rupiah(account.balance)}</strong>
+            <button type="button" className="icon-button" disabled={!save || pinBusy} aria-pressed={pinnedIds.includes(account.id)}
+              aria-label={`${t(pinnedIds.includes(account.id) ? 'Lepas sematan akun' : 'Sematkan akun')}: ${account.name}`}
+              title={t(pinnedIds.includes(account.id) ? 'Lepas sematan akun' : 'Sematkan akun')} onClick={() => void togglePin(account.id)}>
+              {pinnedIds.includes(account.id) ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}
+            </button></span>
         </div>)}</div> : <Empty>{t("Belum ada sumber dana. Tambahkan akun dari Pengaturan.")}</Empty>}
+        {pinError && <p className="danger-text" role="alert">{pinError}</p>}
       </section>
       <section className="panel home-remaining">
         <div className="panel-heading"><h2>{t("Sisa budget")}</h2><a className="text-button" href="#budget">{t("Lihat budget")}</a></div>

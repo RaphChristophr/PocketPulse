@@ -266,6 +266,8 @@ p { line-height: 1.5; }
   .page-title h1 { font-size: 1.8rem; }
   .page-title p { font-size: .88rem; }
   .page-title .button { display: none; }
+  .goals-title { flex-wrap: wrap; }
+  .goals-title .button { display: inline-flex; }
   .panel { padding: 16px; }
   .settings-grid { grid-template-columns: minmax(0, 1fr); }
   .data-panel { grid-column: auto; }

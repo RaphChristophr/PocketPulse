@@ -4,6 +4,14 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 3 Desember 2026 — Goals, kantong dana, dan pintasan harian
+
+- Tambah menu Goals dengan target, tenggat opsional, progres lintas rekening, dan kantong dana bernama. Saldo tersedia memperhitungkan kantong. Akun tabungan lama mempertahankan alokasinya saat konfigurasi kantong.
+- Tambah pin rekening di Ringkasan dan simpan/pilih/hapus nominal favorit pada form transaksi.
+- Tambah alokasi Tithe manual beserta koreksi dan pembayaran yang terhubung.
+- 23 tes dan build lulus. Pengujian browser belum terlaksana karena akses browser otomatis dan izin Computer Use tidak tersedia. Transaksi yang melebihi Dana Bebas meminta penyesuaian kantong di Goals terlebih dahulu.
+- Field snapshot opsional kompatibel dengan backup lama. Skema Supabase JSONB mendukung field tambahan. Status Vercel Preview perlu diverifikasi setelah push.
+
 ### 2 Desember 2026 — Konteks kerja agent
 
 - Perbarui arsitektur sesuai implementasi PWA dan Supabase. Tambahkan handoff terkini dan format ADR, lalu arahkan agent ke dokumen sesuai tugas. Tautan lokal dan format diff diperiksa. Perubahan dokumentasi ini tidak memerlukan aktivasi backend atau deployment.

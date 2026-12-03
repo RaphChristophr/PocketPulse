@@ -1,5 +1,53 @@
 # Backlog PocketPulse
 
+## Roadmap Production
+
+**Status** — Diputuskan 2 Desember 2026. Pembagian lengkap dan gate rilis ada di [Roadmap Production](PRODUCTION_ROADMAP.md).
+
+- **Production Core:** alur transaksi, saldo, budget, ringkasan, PWA offline, backup, ekspor, autentikasi, dan sinkronisasi yang aman.
+- **Release 1.1:** quick fill, input nominal cepat, ikon/warna, grafik, sisa jatah hari ini, salin limit, bahasa English, dan hitung mundur gajian.
+- **Release 1.2:** Tithe, subkategori, dan pengingat malam setelah risiko model data serta backend selesai diuji.
+- **Tahap lanjutan:** Google Sheets, impor mutasi, transaksi berulang, multi-user, multi-mata uang, dan aplikasi native.
+
+## Riset improvement fitur
+
+**Status** — Aktif. Item ini menjadi wadah hasil riset sebelum fitur dipilih untuk diimplementasikan.
+
+- Untuk setiap usulan improvement, catat masalah pengguna yang ingin diselesaikan, bukti atau sumber riset beserta tanggalnya, perilaku produk yang diusulkan, ruang lingkup, prioritas, dan status keputusan.
+- Bandingkan usulan dengan PRD, model data, roadmap production, dan fitur yang sudah ada agar tidak membuat duplikasi atau melanggar aturan budget.
+- Tandai hasil sebagai **Perlu riset**, **Diusulkan**, **Diputuskan**, **Ditunda**, atau **Ditolak**. Jangan mengubah kode hanya karena sebuah usulan masuk backlog; implementasi memerlukan permintaan terpisah.
+
+## Sematkan saldo pilihan di Ringkasan
+
+**Status** — Diimplementasikan di dev, 3 Desember 2026. Urutan mengikuti urutan pin, kartu membuka rincian di Goals.
+
+Pilih dan urutkan akun seperti GoPay dan BNI langsung dari Ringkasan. Setiap kartu menampilkan nama dan saldo tersedia menurut catatan PocketPulse. Ketuk untuk membuka rincian akun. Simpan pilihan saat aplikasi dibuka ulang. Uji transfer BNI ke GoPay memperbarui kedua kartu dan melepas pin mempertahankan total saldo.
+
+## Kantong dana dalam satu rekening
+
+**Status** — Diimplementasikan di dev, 3 Desember 2026. Breakdown dan pengelolaan kantong tersedia di Goals.
+
+Gunakan istilah **Kantong dana** untuk bagian saldo yang diberi nama oleh pengguna. Di rincian rekening, tampilkan nama dan nominal setiap kantong, sisa Dana Bebas, serta total rekening agar pembagiannya mudah diperiksa.
+
+Saat ini penanda tabungan berlaku untuk seluruh akun. Usulan ini memungkinkan pengguna membuka BCA dan membagi Rp5 juta menjadi Rp2 juta Tabungan, Rp1 juta Dana Darurat, dan Rp2 juta Dana Bebas. Dana Bebas dihitung dari saldo rekening dikurangi seluruh kantong. Memindahkan alokasi antarlabel hanya mengubah pembagian. Pola beberapa kantong dalam satu rekening juga digunakan oleh [Ally](https://www.ally.com/stories/save/what-are-ally-banks-savings-buckets-and-boosters/).
+
+Saat mencatat pengeluaran, gunakan Dana Bebas secara default. Jika kurang, tampilkan selisih dan tawarkan pemilihan kantong. Sebelum rilis, uji koreksi transaksi, transfer, interaksi dengan Tithe, dan pemulihan backup lama. Akun lama bertanda tabungan perlu mempertahankan seluruh saldo sebagai dana yang disisihkan saat migrasi.
+
+## Menu Goals
+
+**Status** — Versi awal diimplementasikan di dev, 3 Desember 2026. Tujuan dan progres tersedia. Arsip tujuan serta pintasan Tambah dana langsung dari tujuan masih lanjutan.
+
+Buka menu **Goals**, buat tujuan dengan nama, nominal target, dan tanggal opsional, lalu hubungkan kantong dana. Setiap kantong hanya boleh mendanai satu tujuan aktif. Satu tujuan boleh memakai beberapa kantong lintas rekening. Tampilkan jumlah terkumpul, sisa target, dan rincian asal dana. Aksi **Tambah dana** memilih rekening dan mengalokasikan sebagian Dana Bebas.
+
+Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari BNI tampil 30% tercapai. Saat Rp500 ribu dilepas dari kantong BCA, progres menjadi 25% dan Dana Bebas BCA naik Rp500 ribu. Saat target tercapai, pengguna bisa mengarsipkan tujuan dan menentukan penggunaan kantongnya.
+
+### Tambahan hasil riset untuk Goals
+
+**Status** — Diusulkan untuk validasi, 2 Desember 2026. Prioritas lanjutan setelah Goals dipakai.
+
+- **Kebutuhan per gajian.** Untuk tujuan bertenggat, bagi sisa target dengan jumlah tanggal gajian yang masih tersedia sampai tenggat. Contoh Rp3 juta dalam enam kali gajian menghasilkan Rp500 ribu per gajian. Jika tenggat sebelum gajian berikutnya, tampilkan nominal yang masih diperlukan. Adaptasi dari [kalkulator tujuan tabungan Ally](https://www.ally.com/stories/save/savings-goals-calculator/).
+- **Pola pembagian gaji.** Simpan pilihan persentase untuk tujuan yang sama setiap bulan. Saat mencatat gaji, tampilkan pratinjau nominal tiap kantong dan sisa Dana Bebas untuk dikonfirmasi. Validasi dulu apakah ini menghemat waktu dibanding mengalokasikan manual. Referensi riset: [pembagian pemasukan ke beberapa kantong](https://www.ally.com/stories/save/savings-goals-calculator/).
+
 ## Menu Cashflow dan hitung mundur gajian
 
 **Status** — Cashflow dan Insight sudah digabung. Perubahan ini masuk dalam batch pembaruan alur harian.
@@ -76,6 +124,8 @@
 - Pengguna bisa menyimpan kombinasi kategori dan sumber dana yang sering dipakai. Tampilkan favorit sebagai tombol quick fill di form **Catat transaksi**. Misalnya, ketuk **Ojek → Bank Digital 1** untuk langsung mengisi kedua kolom itu.
 - Nominal tetap diisi pada setiap transaksi. Uji bahwa pintasan membuka form dengan nilai yang benar dan pengguna bisa menggantinya sebelum menyimpan.
 
+- **Nominal favorit — Diusulkan pengguna, 2 Desember 2026.** Untuk nominal yang sering diulang, simpan pilihan seperti Rp15.000 atau Rp25.000. Ketuk pilihan untuk mengisi atau mengganti nominal di form, termasuk setelah memilih quick fill kategori. Pengguna tetap dapat mengedit nominal sebelum menyimpan serta menambah atau menghapus favorit. Uji bahwa dua ketukan Rp15.000 tetap mengisi Rp15.000 dan transaksi baru tercatat saat menekan Simpan.
+
 ## Sisa jatah yang berlaku hari ini
 
 **Status** — Diimplementasikan di branch `dev`.
@@ -85,7 +135,10 @@
 
 ## Alokasi dan pembayaran Tithe
 
-**Status** — Diimplementasikan di branch `dev`.
+**Status** — Alokasi 10%, tambahan manual, koreksi alokasi manual, dan pembayaran tersedia di dev pada 3 Desember 2026.
+
+- **Tambah alokasi manual.** Di Budget Tithe, pengguna dapat memasukkan nominal sendiri, tanggal, dan catatan opsional, termasuk ketika tidak ada pemasukan baru. Tampilkan asal **Manual** atau **10% pemasukan** pada riwayat. Keduanya masuk total alokasi dan bisa dipilih saat mencatat pembayaran.
+- **Contoh uji.** Gaji Rp5 juta menghasilkan alokasi Rp500.000 saat opsi 10% dicentang. Tambahan manual Rp100.000 membuat total alokasi Rp600.000. Jika alokasi manual dibayar Rp40.000, sisanya Rp60.000 dan total belum dibayar Rp560.000. Saldo rekening berkurang Rp40.000 saat pembayaran dicatat.
 
 - Tambahkan checklist **Sisihkan Tithe (10%)** pada form pemasukan. Saat dicentang, tampilkan pratinjau nominal dan simpan alokasi yang terhubung ke pemasukan tersebut. Contoh, gaji Rp5.000.000 menambah alokasi Tithe Rp500.000 pada periode gajian 25–24 sesuai tanggal pemasukan.
 - Tampilkan **Dialokasikan, Sudah dibayar, dan Belum dibayar** di Budget Tithe. Alokasi menandai uang yang disisihkan. Saldo sumber dana berkurang saat pembayaran Tithe benar-benar dicatat sebagai pengeluaran. Transfer antar sumber dana sendiri tetap tercatat sebagai transfer dan alokasinya tetap terbuka.

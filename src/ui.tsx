@@ -69,10 +69,24 @@ export function VisualPicker({ label, name, value, options, placeholder, onChang
   </div>
 }
 
-export function AmountInput({ name, label, initial, signed = false, autoFocus, onAmount, prefix, language = getLanguage() }: {
+export function AmountInput({ name, label, initial, signed = false, autoFocus, onAmount, prefix, language = getLanguage(), favorites = [], onFavoritesChange }: {
   name: string; label: string; initial?: number; signed?: boolean; autoFocus?: boolean; onAmount?: (raw: string) => void; prefix?: string; language?: Language;
+  favorites?: number[]; onFavoritesChange?: (favorites: number[]) => void | Promise<unknown>;
 }) {
   const [raw, setRaw] = useState(initial === undefined ? '' : String(initial))
+  const [favoritesBusy, setFavoritesBusy] = useState(false)
+  const [favoritesError, setFavoritesError] = useState('')
+  const validFavorites = [...new Set(favorites.filter(value => Number.isSafeInteger(value) && value > 0))]
+  const amount = Number(raw)
+  const canFavorite = Number.isSafeInteger(amount) && amount > 0
+  async function changeFavorites(next: number[]) {
+    if (!onFavoritesChange || favoritesBusy) return
+    setFavoritesBusy(true)
+    setFavoritesError('')
+    try { await onFavoritesChange(next) }
+    catch { setFavoritesError(t('Gagal menyimpan nominal favorit. Coba lagi.')) }
+    finally { setFavoritesBusy(false) }
+  }
   const box = useRef<HTMLInputElement>(null)
   const caret = useRef<number | null>(null)
   useLayoutEffect(() => {
@@ -108,5 +122,20 @@ export function AmountInput({ name, label, initial, signed = false, autoFocus, o
         box.current?.focus()
       }}>000</button>
     </div>
+    {(validFavorites.length > 0 || onFavoritesChange) && <div role="group" aria-label={t('Nominal favorit')}
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      {validFavorites.map(value => <span key={value} style={{ display: 'inline-flex', gap: 2, alignItems: 'center' }}>
+        <button type="button" className="button secondary" aria-pressed={amount === value} onClick={() => {
+          update(String(value))
+          box.current?.focus()
+        }}>{prefix && `${prefix} `}{groupedAmount(String(value), language)}</button>
+        {onFavoritesChange && <button type="button" className="icon-button" disabled={favoritesBusy}
+          aria-label={`${t('Hapus nominal favorit')}: ${groupedAmount(String(value), language)}`}
+          onClick={() => void changeFavorites(validFavorites.filter(item => item !== value))}>×</button>}
+      </span>)}
+      {onFavoritesChange && <button type="button" className="button secondary" disabled={favoritesBusy || !canFavorite || validFavorites.includes(amount)}
+        onClick={() => void changeFavorites([...validFavorites, amount])}>{t('Simpan nominal favorit')}</button>}
+    </div>}
+    {favoritesError && <p className="danger-text" role="alert">{favoritesError}</p>}
   </div>
 }

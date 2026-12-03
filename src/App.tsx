@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react
 import { Activity, ArrowLeftRight, ChartNoAxesColumn, ChevronRight, CircleCheck, CloudOff, House, Plus, Settings as SettingsIcon, Wallet, X } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Cashflow } from './Cashflow'
+import { Goals } from './Goals'
 import { EditorDialog, type Change, type Editor } from './Editors'
 import { Budgets, History, Settings } from './Pages'
 import { demoLedger } from './domain/demo.ts'
@@ -16,6 +17,7 @@ const routes = [
   { id: 'ringkasan', name: 'Ringkasan', icon: House },
   { id: 'cashflow', name: 'Cashflow', icon: ChartNoAxesColumn },
   { id: 'budget', name: 'Budget', icon: Wallet },
+  { id: 'goals', name: 'Goals', icon: Wallet },
   { id: 'pengaturan', name: 'Pengaturan', icon: SettingsIcon },
   { id: 'riwayat', name: 'Riwayat', icon: ArrowLeftRight },
 ] as const
@@ -202,6 +204,7 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
         {!data && <section className="panel loading-panel"><h1>PocketPulse</h1><p>{storageError ? t("Penyimpanan perangkat gagal dibuka.") : t("Memuat catatan keuangan…")}</p>
           {storageError && <button className="button secondary" onClick={() => window.location.reload()}>{t("Coba lagi")}</button>}</section>}
         {data && route.screen === 'ringkasan' && <Dashboard data={data} day={day} period={period} setPeriod={setPeriod}
+          save={save}
           initials={account?.email.slice(0, 1).toUpperCase()} reminders={Boolean(account)} openTransaction={openTransaction} drillDown={drillDown} />}
         {data && route.screen === 'cashflow' && <Cashflow data={data} day={day} filters={route.filters}
           setPeriod={(mode, date) => {
@@ -213,6 +216,7 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
           edit={item => item.kind === 'transaction' && !item.titheIncomeId ? openTransaction(item.item) : setEditor(item)} />}
         {data && route.screen === 'budget' && <Budgets data={data} week={week} period={period} setWeek={setWeek} setPeriod={setPeriod} mode={mode} setMode={setMode}
           edit={setEditor} save={save} notify={notify} drillDown={drillDown} />}
+        {data && route.screen === 'goals' && <Goals data={data} save={save} notify={notify} />}
         {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed}
           account={account} cloudSync={cloudSync} />}
       </main>

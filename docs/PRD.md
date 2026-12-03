@@ -52,6 +52,14 @@ PocketPulse bisa dipasang di layar utama HP sebagai PWA. Setelah aplikasi dibuka
 - Tarik tunai Rp300.000 dari rekening sendiri dicatat sebagai satu transfer. Rekening turun Rp300.000 dan tunai naik Rp300.000. Total saldo, pemakaian budget, dan pengeluaran tetap sama.
 - Jika ada biaya admin, catat sebagai pengeluaran dari akun yang dipotong. Transfer dari akun harian ke akun yang disisihkan mengurangi saldo tersedia dan menambah saldo yang disisihkan dengan nominal yang sama.
 
+## Goals dan kantong dana — pembaruan 3 Desember 2026
+
+Pengguna dapat membuat Goals dengan nominal target dan tanggal opsional. Kantong dana per rekening menyimpan nama, nominal, dan tujuan opsional. Progres tujuan menjumlahkan kantong yang terhubung lintas rekening. Dana bebas rekening adalah saldo dikurangi jumlah kantong. Rekening lama tanpa konfigurasi kantong tetap mengikuti penanda tabungan seluruh rekening.
+
+Untuk tahap awal, pengguna mengurangi alokasi kantong sebelum pengeluaran atau transfer yang melebihi Dana Bebas. Validasi juga berlaku pada koreksi transaksi dan saldo awal. Pin akun menampilkan saldo tersedia per rekening di Ringkasan. Nominal favorit dapat dipilih dan diedit sebelum transaksi disimpan.
+
+Budget Tithe menerima tambahan alokasi manual dengan tanggal dan catatan. Pembayaran merujuk alokasi manual atau 10% pemasukan. Alokasi menjaga saldo rekening, sementara pembayaran menguranginya sesuai pengeluaran yang dicatat.
+
 ## Asumsi rilis pertama
 
-Satu pengguna, Rupiah tanpa pecahan, dan tanggal lokal Indonesia dengan default Asia/Jakarta. Jatah mingguan diatur tersendiri dari jatah bulanan. Penanda tabungan atau dana darurat berlaku untuk seluruh saldo sebuah akun. Menyisihkan sebagian saldo dalam satu akun adalah kebutuhan lanjutan.
+Satu pengguna, Rupiah tanpa pecahan, dan tanggal lokal Indonesia dengan default Asia/Jakarta. Jatah mingguan diatur tersendiri dari jatah bulanan. Versi awal memakai penanda tabungan seluruh rekening. Pembaruan Goals menambahkan pembagian sebagian saldo melalui kantong.

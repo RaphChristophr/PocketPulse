@@ -1,13 +1,14 @@
 import { t } from './domain/language.ts'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Check, ChevronLeft, X } from 'lucide-react'
-import { accountTypes, categoryLabel, colors, icons, parseMoney, rupiah, segments, transactionNames, type Account, type Category, type Ledger, type Segment, type Transaction } from './domain/finance.ts'
+import { accountTypes, categoryLabel, colors, icons, parseMoney, rupiah, segments, transactionNames, type Account, type Category, type Ledger, type ManualTithe, type Segment, type Transaction } from './domain/finance.ts'
 import { titheAllocations, titheAmount, titheCategory } from './domain/tithe.ts'
 import { AmountInput, Glyph, Select, VisualPicker } from './ui.tsx'
 
 export type Change = (current: Ledger) => Ledger
 export type Commit = (change: Change) => Promise<Ledger>
 export type Editor = { kind: 'transaction'; item?: Transaction; titheIncomeId?: string } | { kind: 'account'; item?: Account }
+  | { kind: 'manual-tithe'; item?: ManualTithe }
   | { kind: 'category'; item?: Category } | { kind: 'budget'; start: string; segment?: Segment; categoryId?: string; limit?: number }
 
 export function replaceById<T extends { id: string }>(list: T[], item: T) {
@@ -25,14 +26,16 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
   const linkedId = editor.kind === 'transaction'
     ? editor.titheIncomeId ?? (editor.item?.type === 'expense' ? editor.item.titheIncomeId : undefined)
     : undefined
-  const linkedAllocation = linkedId ? titheAllocations(data.transactions).find(row => row.income.id === linkedId) : undefined
-  const initialAmount = editor.kind === 'transaction' ? editor.item?.amountIdr ?? linkedAllocation?.outstanding : undefined
+  const linkedAllocation = linkedId ? titheAllocations(data.transactions, data.manualTithes).find(row => row.income.id === linkedId) : undefined
+  const initialAmount = editor.kind === 'transaction' ? editor.item?.amountIdr ?? linkedAllocation?.outstanding
+    : editor.kind === 'manual-tithe' ? editor.item?.amountIdr : undefined
   const [amount, setAmount] = useState(initialAmount ?? 0)
   const isTransaction = editor.kind === 'transaction'
   useEffect(() => { dialog.current?.showModal() }, [])
   const title = editor.kind === 'transaction' ? (editor.item ? t("Edit transaksi") : t("Catat transaksi"))
     : editor.kind === 'account' ? (editor.item ? t("Edit sumber dana") : t("Tambah sumber dana"))
-    : editor.kind === 'category' ? (editor.item ? t("Edit kategori") : t("Tambah kategori")) : t("Atur limit budget")
+    : editor.kind === 'category' ? (editor.item ? t("Edit kategori") : t("Tambah kategori"))
+    : editor.kind === 'manual-tithe' ? (editor.item ? t("Edit alokasi manual") : t("Tambah alokasi manual")) : t("Atur limit budget")
   async function run(action: () => Promise<void>) {
     setError('')
     setBusy(true)
@@ -45,12 +48,26 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
     const form = new FormData(event.currentTarget)
     if (editor.kind === 'transaction' && editor.item?.type === 'income') {
       const income = editor.item
-      const paid = titheAllocations(data.transactions).find(row => row.income.id === income.id)?.paid ?? 0
+      const paid = titheAllocations(data.transactions, data.manualTithes).find(row => row.income.id === income.id)?.paid ?? 0
       if (paid && (Number(read(form, 'amount')) !== income.amountIdr || !form.has('tithe') || read(form, 'date') !== income.date)
+        && !window.confirm(t("Tithe {amount} sudah dibayar. Perubahan akan menghitung ulang alokasi. Lanjutkan?", { amount: rupiah(paid) }))) return
+    }
+    if (editor.kind === 'manual-tithe' && editor.item) {
+      const allocation = editor.item
+      const paid = titheAllocations(data.transactions, data.manualTithes).find(row => row.income.id === allocation.id)?.paid ?? 0
+      if (paid && (Number(read(form, 'amount')) !== allocation.amountIdr || read(form, 'date') !== allocation.date)
         && !window.confirm(t("Tithe {amount} sudah dibayar. Perubahan akan menghitung ulang alokasi. Lanjutkan?", { amount: rupiah(paid) }))) return
     }
     void run(async () => {
       const result = await save(current => {
+        if (editor.kind === 'manual-tithe') {
+          const allocation = {
+            id: editor.item?.id ?? crypto.randomUUID(), date: read(form, 'date'),
+            amountIdr: parseMoney(read(form, 'amount'), 1), note: read(form, 'note').trim(),
+          }
+          if (allocation.date > day) throw new Error(t("Tanggal transaksi maksimal hari ini."))
+          return { ...current, manualTithes: replaceById(current.manualTithes ?? [], allocation) }
+        }
         if (editor.kind === 'transaction') {
           const type = read(form, 'type') as Transaction['type']
           const base = { id: editor.item?.id ?? crypto.randomUUID(), amountIdr: parseMoney(read(form, 'amount'), 1), date: read(form, 'date'), note: read(form, 'note').trim() }
@@ -90,6 +107,7 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
         }
         if (editor.kind === 'account') {
           const item: Account = {
+            ...editor.item,
             id: editor.item?.id ?? crypto.randomUUID(), name: read(form, 'name').trim(), type: read(form, 'type') as Account['type'],
             openingBalanceIdr: parseMoney(read(form, 'openingBalance'), Number.MIN_SAFE_INTEGER), openingDate: read(form, 'openingDate'),
             isSavings: form.has('savings'), iconKey: read(form, 'icon') as Account['iconKey'], colorKey: read(form, 'color') as Account['colorKey'],
@@ -123,9 +141,31 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
     })
   }
   function remove() {
-    if (!window.confirm(editor.kind === 'budget' ? t("Hapus limit ini?") : t("Hapus transaksi ini?"))) return
+    if (!window.confirm(editor.kind === 'budget' ? t("Hapus limit ini?") : editor.kind === 'account' ? t("Hapus sumber dana ini?")
+      : editor.kind === 'manual-tithe' ? t("Hapus alokasi manual ini?") : t("Hapus transaksi ini?"))) return
     void run(async () => {
       await save(current => {
+        if (editor.kind === 'manual-tithe') {
+          const id = editor.item?.id
+          if (!id) return current
+          if (current.transactions.some(tx => tx.type === 'expense' && tx.titheIncomeId === id)) {
+            throw new Error(t("Hapus pembayaran terkait sebelum menghapus alokasi manual."))
+          }
+          return { ...current, manualTithes: (current.manualTithes ?? []).filter(row => row.id !== id) }
+        }
+        if (editor.kind === 'account') {
+          const id = editor.item?.id
+          if (!id) return current
+          if (current.transactions.some(tx => tx.type === 'transfer' ? tx.fromAccountId === id || tx.toAccountId === id : tx.accountId === id)) {
+            throw new Error(t("Sumber dana masih digunakan oleh transaksi."))
+          }
+          return {
+            ...current,
+            accounts: current.accounts.filter(account => account.id !== id),
+            ...(current.pinnedAccountIds ? { pinnedAccountIds: current.pinnedAccountIds.filter(accountId => accountId !== id) } : {}),
+            ...(current.favorites ? { favorites: current.favorites.filter(favorite => favorite.accountId !== id) } : {}),
+          }
+        }
         if (editor.kind === 'transaction') return { ...current, transactions: current.transactions.filter(row => row.id !== editor.item?.id) }
         if (editor.kind === 'budget' && editor.segment) return { ...current, weeklyBudgets: current.weeklyBudgets.filter(row =>
           row.weekStart !== editor.start || row.segment !== editor.segment || row.categoryId !== editor.categoryId) }
@@ -152,14 +192,19 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
       onSaved(archived ? t("Kategori diarsipkan") : t("Kategori diaktifkan kembali"))
     })
   }
-  const canDelete = (editor.kind === 'transaction' && editor.item) || (editor.kind === 'budget' && editor.limit !== undefined)
+  const canDelete = ((editor.kind === 'transaction' || editor.kind === 'account' || editor.kind === 'manual-tithe') && editor.item) || (editor.kind === 'budget' && editor.limit !== undefined)
   const categoryItem = editor.kind === 'category' ? editor.item : undefined
   return <dialog ref={dialog} className={isTransaction ? "dialog transaction-dialog" : "dialog"} onCancel={event => { event.preventDefault(); if (!busy) close() }} aria-labelledby="editor-heading">
     <div className="dialog-heading"><h2 id="editor-heading">{title}</h2><button type="button" className="icon-button" onClick={close} disabled={busy} aria-label={t("Tutup")}>{isTransaction ? <ChevronLeft size={22} /> : <X size={22} />}</button></div>
     <form onSubmit={submit}>
       <fieldset className="fields" disabled={busy}>
         {editor.kind === 'transaction' && <TransactionFields data={data} day={day} tx={editor.item} linkedId={linkedId} linkedAllocation={linkedAllocation}
-          amount={amount} initialAmount={initialAmount} setAmount={setAmount} />}
+          amount={amount} initialAmount={initialAmount} setAmount={setAmount} save={save} />}
+        {editor.kind === 'manual-tithe' && <>
+          <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" autoFocus onAmount={raw => setAmount(Number(raw))} />
+          <Label title={t("Tanggal")}><input required name="date" type="date" max={day} defaultValue={editor.item?.date ?? day} /></Label>
+          <Label title={t("Catatan (opsional)")}><input name="note" maxLength={160} defaultValue={editor.item?.note} /></Label>
+        </>}
         {editor.kind === 'account' && <AccountFields day={day} account={editor.item} />}
         {editor.kind === 'category' && <CategoryFields data={data} category={editor.item} />}
         {editor.kind === 'budget' && <BudgetFields data={data} editor={editor} />}
@@ -179,10 +224,19 @@ function Label({ title, children }: { title: string; children: ReactNode }) {
   return <label className="field"><span>{title}</span>{children}</label>
 }
 
-function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, initialAmount, setAmount }: {
+function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, initialAmount, setAmount, save }: {
   data: Ledger; day: string; tx?: Transaction; linkedId?: string; linkedAllocation?: ReturnType<typeof titheAllocations>[number];
-  amount: number; initialAmount?: number; setAmount: (amount: number) => void;
+  amount: number; initialAmount?: number; setAmount: (amount: number) => void; save: Commit;
 }) {
+  const [favoritesError, setFavoritesError] = useState('')
+  async function saveFavoriteAmounts(values: number[]) {
+    setFavoritesError('')
+    try { await save(current => ({ ...current, favoriteAmounts: values })) }
+    catch (failure) {
+      setFavoritesError(failure instanceof Error ? failure.message : t("Data gagal disimpan."))
+      throw failure
+    }
+  }
   const [tithe, setTithe] = useState(tx?.type === 'income' && tx.tithe === true)
   const [type, setType] = useState<Transaction['type']>(tx?.type ?? 'expense')
   const [account, setAccount] = useState(tx?.type !== 'transfer' ? tx?.accountId ?? '' : '')
@@ -227,7 +281,9 @@ function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, 
       onChange={value => { update(value); setFavoriteAction('') }} />
   return <>
     <div className="transaction-amount">
-      <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" onAmount={raw => setAmount(Number(raw))} />
+      <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" onAmount={raw => setAmount(Number(raw))}
+        favorites={data.favoriteAmounts ?? []} onFavoritesChange={saveFavoriteAmounts} />
+      {favoritesError && <p className="form-error" role="alert">{favoritesError}</p>}
     </div>
     <div className="transaction-sheet">
       {linkedId ? <h3>{t("Pembayaran Tithe")}</h3> : <div className="segmented" role="group" aria-label={t("Jenis")}>

@@ -367,6 +367,42 @@ vs sebelumnya|vs previous
 Rincian kategori|Category breakdown
 Target budget|Budget goals
 Grafik pengeluaran|Spending chart
+Akun disematkan|Pinned accounts
+Sematkan akun|Pin account
+Lepas sematan akun|Unpin account
+Nominal favorit|Favorite amounts
+Hapus nominal favorit|Remove favorite amount
+Simpan nominal favorit|Save favorite amount
+Tambah alokasi manual|Add manual allocation
+Edit alokasi manual|Edit manual allocation
+10% pemasukan|10% of income
+Tambah tujuan|Add goal
+Tujuan tabungan|Savings goals
+Kantong dana|Money pockets
+Tambah kantong|Add pocket
+Edit kantong|Edit pocket
+Hapus kantong|Delete pocket
+Hapus tujuan|Delete goal
+Dana Bebas|Free funds
+Tanpa tujuan|No goal
+Tanpa tenggat|No deadline
+Atur kantong|Set up pockets
+Nominal target|Target amount
+Nominal kantong|Pocket amount
+Tanggal target (opsional)|Target date (optional)
+Tujuan (opsional)|Goal (optional)
+Target tanggal|Target date
+Target tercapai|Goal reached
+Sisa target|Remaining target
+Hubungkan kantong dana dengan tujuan tabunganmu.|Link money pockets to your savings goals.
+Belum ada tujuan. Buat tujuan lalu hubungkan kantong dana.|Create a goal, then link money pockets.
+Belum ada kantong dana.|No money pockets yet.
+Pilih tujuan ini saat menambah atau mengedit kantong di bawah.|Select this goal when adding or editing a pocket below.
+Alokasi kantong tidak memindahkan uang antar rekening.|Pocket allocations track money within each account.
+Tambahkan sumber dana di Pengaturan terlebih dahulu.|Add an account in Settings first.
+Seluruh saldo rekening ini masih disisihkan. Atur kantong untuk mengubah pembagiannya.|This account is fully reserved. Set up pockets to change its allocation.
+Atur kantong untuk mulai menyisihkan sebagian saldo.|Set up pockets to reserve part of the balance.
+Tambahkan alokasi manual atau centang Sisihkan Tithe (10%) saat mencatat pemasukan.|Add a manual allocation or select Set aside Tithe (10%) when recording income.
 `.trim().split('\n').map(line => line.split('|') as [string, string]))
 
 export function t(source: string, params?: Record<string, string | number>, selected = getLanguage()) {

@@ -14,7 +14,10 @@ export const icons = {
 export const segments = { weekdays: 'Senin–Jumat', saturday: 'Sabtu', sunday: 'Minggu' } as const
 export const transactionNames = { expense: 'Pengeluaran', income: 'Pemasukan', transfer: 'Transfer' } as const
 type Appearance = { iconKey: keyof typeof icons; colorKey: keyof typeof colors }
-export type Account = Appearance & { id: string; name: string; type: keyof typeof accountTypes; openingBalanceIdr: number; openingDate: string; isSavings: boolean }
+export type Pocket = { id: string; name: string; amountIdr: number; goalId?: string }
+export type Goal = { id: string; name: string; targetIdr: number; deadline?: string }
+export type ManualTithe = { id: string; date: string; amountIdr: number; note: string }
+export type Account = Appearance & { id: string; name: string; type: keyof typeof accountTypes; openingBalanceIdr: number; openingDate: string; isSavings: boolean; pockets?: Pocket[] }
 export type Category = Appearance & { id: string; name: string; type: 'income' | 'expense'; parentId?: string; archived?: boolean }
 type TransactionBase = { id: string; date: string; amountIdr: number; note: string }
 export type Transaction = TransactionBase & (
@@ -26,7 +29,7 @@ export type Segment = keyof typeof segments
 export type MonthlyBudget = { periodStart: string; categoryId: string; limitIdr: number }
 export type WeeklyBudget = { weekStart: string; segment: Segment; categoryId: string; limitIdr: number }
 export type Favorite = { accountId: string; categoryId: string }
-export type Ledger = { schemaVersion: 1; demo: boolean; accounts: Account[]; categories: Category[]; transactions: Transaction[]; monthlyBudgets: MonthlyBudget[]; weeklyBudgets: WeeklyBudget[]; favorites?: Favorite[] }
+export type Ledger = { schemaVersion: 1; demo: boolean; accounts: Account[]; categories: Category[]; transactions: Transaction[]; monthlyBudgets: MonthlyBudget[]; weeklyBudgets: WeeklyBudget[]; favorites?: Favorite[]; goals?: Goal[]; manualTithes?: ManualTithe[]; pinnedAccountIds?: string[]; favoriteAmounts?: number[] }
 export const emptyLedger = (): Ledger => ({
   schemaVersion: 1, demo: false, accounts: [], categories: [], transactions: [], monthlyBudgets: [], weeklyBudgets: [],
 })
@@ -85,9 +88,13 @@ export function balanceFor(account: Account, transactions: Transaction[]) {
 }
 
 export function balanceSummary({ accounts, transactions }: Pick<Ledger, 'accounts' | 'transactions'>) {
-  const sources = accounts.map(account => ({ ...account, balance: balanceFor(account, transactions) }))
-  const reserved = sum(sources.filter(account => account.isSavings).map(account => account.balance))
-  const available = sum(sources.filter(account => !account.isSavings).map(account => account.balance))
+  const sources = accounts.map(account => {
+    const balance = balanceFor(account, transactions)
+    const reserved = account.pockets === undefined ? (account.isSavings ? balance : 0) : sum(account.pockets.map(pocket => pocket.amountIdr))
+    return { ...account, balance, reserved, available: balance - reserved }
+  })
+  const reserved = sum(sources.map(account => account.reserved))
+  const available = sum(sources.map(account => account.available))
   return { sources, total: available + reserved, reserved, available }
 }
 
@@ -149,7 +156,18 @@ export function validateLedger(input: unknown): Ledger {
     && unique(data.transactions.map(item => item.id)), t("Terdapat ID catatan ganda."))
   const accounts = new Map(data.accounts.map(item => [item.id, item]))
   const categories = new Map(data.categories.map(item => [item.id, item]))
+  for (const list of [data.goals, data.manualTithes]) {
+    requireValid(list === undefined || (Array.isArray(list) && list.every(item => item && isText(item.id)) && unique(list.map(item => item.id))), 'Daftar tujuan atau Tithe manual tidak valid.')
+  }
+  for (const goal of data.goals ?? []) requireValid(isText(goal.name) && Number.isSafeInteger(goal.targetIdr) && goal.targetIdr > 0 && (goal.deadline === undefined || validDate(goal.deadline)), 'Tujuan tidak valid.')
+  for (const row of data.manualTithes ?? []) requireValid(validDate(row.date) && typeof row.note === 'string' && Number.isSafeInteger(row.amountIdr) && row.amountIdr > 0 && !data.transactions.some(tx => tx.id === row.id), 'Alokasi manual tidak valid.')
+  requireValid(data.favoriteAmounts === undefined || (Array.isArray(data.favoriteAmounts) && unique(data.favoriteAmounts.map(String)) && data.favoriteAmounts.every(value => Number.isSafeInteger(value) && value > 0)), 'Nominal favorit tidak valid.')
+  requireValid(data.pinnedAccountIds === undefined || (Array.isArray(data.pinnedAccountIds) && unique(data.pinnedAccountIds) && data.pinnedAccountIds.every(id => accounts.has(id))), 'Pin akun tidak valid.')
   for (const account of data.accounts) {
+    if (account.pockets !== undefined) {
+      requireValid(Array.isArray(account.pockets) && account.pockets.every(pocket => pocket && isText(pocket.id) && isText(pocket.name) && Number.isSafeInteger(pocket.amountIdr) && pocket.amountIdr >= 0 && (pocket.goalId === undefined || data.goals?.some(goal => goal.id === pocket.goalId))) && unique(account.pockets.map(pocket => pocket.id)), 'Kantong dana tidak valid.')
+      requireValid(sum(account.pockets.map(pocket => pocket.amountIdr)) <= Math.max(0, balanceFor(account, data.transactions)), 'Dana bebas tidak cukup. Kurangi alokasi kantong sebelum mencatat pengeluaran atau transfer.')
+    }
     requireValid(isText(account.id) && isText(account.name) && keyOf(accountTypes, account.type)
       && Number.isSafeInteger(account.openingBalanceIdr) && validDate(account.openingDate)
       && typeof account.isSavings === 'boolean' && keyOf(icons, account.iconKey) && keyOf(colors, account.colorKey),
@@ -192,12 +210,13 @@ export function validateLedger(input: unknown): Ledger {
       }
       if (tx.type === 'expense' && (tx.titheIncomeId !== undefined || tx.categoryId === titheCategory.id)) {
         const income = tx.titheIncomeId ? transactions.get(tx.titheIncomeId) : undefined
-        requireValid(income && isTitheIncome(income) && tx.categoryId === titheCategory.id && tx.date >= income.date,
+        const manual = data.manualTithes?.find(row => row.id === tx.titheIncomeId)
+        requireValid(((income && isTitheIncome(income) && tx.date >= income.date) || (manual && tx.date >= manual.date)) && tx.categoryId === titheCategory.id,
           t("Pembayaran Tithe harus merujuk alokasi dan tanggal pemasukan yang valid."))
       }
     }
   }
-  requireValid(titheAllocations(data.transactions).every(row => row.outstanding >= 0), t("Pembayaran Tithe melebihi alokasi."))
+  requireValid(titheAllocations(data.transactions, data.manualTithes).every(row => row.outstanding >= 0), t("Pembayaran Tithe melebihi alokasi."))
   for (const row of data.monthlyBudgets) {
     requireValid(validDate(row.periodStart) && row.periodStart.endsWith('-25'), t("Awal periode harus tanggal 25."))
   }
