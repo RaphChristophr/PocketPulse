@@ -6,36 +6,20 @@
 
 Actual Budget tetap jadi referensi paling dekat untuk transaksi, transfer, dan budget bulanan dalam mode Tracking Budget. Template mingguan yang terdokumentasi menggunakan pengulangan atau rata-rata mingguan untuk menghitung alokasi bulanan. Untuk mengikuti pola PocketPulse, penggunaan Actual kemungkinan memerlukan logika periode, penyimpanan limit mingguan, antarmuka budget, dan perubahan ringkasan. Berdasarkan dokumentasi, manfaat memakai fondasi tersebut belum cukup untuk menjadikan fork sebagai pilihan awal. Perbandingan ini belum mencakup prototipe fork atau pengujian alur lengkap di HP. [Repo Actual Budget](https://github.com/actualbudget/actual), [Tracking Budget](https://actualbudget.org/docs/getting-started/tracking-budget/), [Budget Templates](https://actualbudget.org/docs/experimental/goal-templates/)
 
-## Aplikasi MVP
+## PWA dan penyimpanan lokal
 
-- Aplikasi web mobile-first berbasis React dan TypeScript dengan Vite. Jalankan dari browser HP dan gunakan origin HTTPS yang stabil saat mulai memasukkan data harian.
-- Simpan catatan di IndexedDB. Aplikasi dan data berjalan dalam profil browser perangkat yang dipakai. Browser lain atau perangkat lain punya penyimpanan sendiri. Sediakan backup dan pemulihan dari [Scope MVP](MVP_SCOPE.md) agar data bisa dipindah atau dipulihkan.
-- **PWA frontend-only** untuk versi awal. Vercel direncanakan untuk menyajikan build Vite melalui HTTPS. Web app manifest menetapkan nama, ikon, URL awal, dan mode `standalone`. Service worker menyimpan berkas aplikasi untuk membuka ulang dan memakai alur inti secara offline setelah pemuatan awal berhasil. [Panduan PWA](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable), [Vite di Vercel](https://vercel.com/docs/frameworks/frontend/vite)
-- Cache service worker berisi aset aplikasi. Catatan keuangan disimpan melalui IndexedDB. Untuk versi baru, simpan aset versi baru sebelum mengganti versi yang aktif. Jika pembaruan menunggu, tawarkan muat ulang setelah pengguna menyimpan form. Pembaruan cache mempertahankan IndexedDB dan memerlukan pengujian migrasi jika schema berubah.
+Frontend React dan TypeScript dibangun dengan Vite dan disajikan lewat HTTPS di Vercel Preview. `src/CloudApp.tsx` menyiapkan PWA sebelum login. Manifest mendukung instalasi dari browser HP. Service worker menyimpan aset agar aplikasi bisa dibuka kembali saat offline setelah pemuatan awal. Jika ada versi baru, pengguna dapat menyelesaikan form sebelum memuat ulang.
 
-## Struktur frontend
+Layar di `src/` menggunakan perhitungan bersama di `src/domain/`. Saat pengguna menyimpan perubahan, `src/storage/ledger.ts` memperbarui ledger di IndexedDB dalam satu transaksi. Data lokal terikat pada profil browser dan origin. Pada mode cloud, setiap akun memiliki kunci penyimpanan sendiri. Backup JSON dapat dipulihkan ke profil lain. Struktur ledger dan aturan hitung ada di [Model data](DATA_MODEL.md).
 
-```text
-PocketPulse/
-  docs/
-  public/              Ikon instalasi
-  src/
-    App.tsx            Navigasi, registrasi PWA, dan koordinasi layar
-    Dashboard.tsx      Saldo, tabungan, dan ringkasan
-    Editors.tsx        Form transaksi, akun, kategori, dan limit
-    Pages.tsx          Riwayat, Budget, Pengaturan, dan ekspor
-    domain/            Model, validasi, periode, dan perhitungan
-    storage/           Penyimpanan transaksi IndexedDB
-  tests/               Pengujian perhitungan dan validasi
-  vite.config.ts       Konfigurasi build, manifest, dan service worker
-```
+## Autentikasi dan sinkronisasi Supabase
 
-Letakkan fungsi perhitungan uang dan periode di `domain` agar layar, ekspor, dan pengujian memakai aturan yang sama. Letakkan akses IndexedDB di `storage` agar layar bisa memakai sumber data lain jika sinkronisasi perangkat dibutuhkan nanti.
+CloudApp membuka ruang lokal jika belum ada sesi atau konfigurasi Supabase belum lengkap. Dengan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` yang valid, pengguna dapat memilih masuk dan membuka ruang akun dengan sinkronisasi. Rujuk [alur tanpa akun di PRD](PRD.md#demo-dan-ajakan-masuk).
 
-## Supabase
+Saat aplikasi aktif dan online, `src/useCloudSync.ts` membandingkan ledger lokal dan snapshot server dengan salinan dari sinkronisasi terakhir. Jika satu sisi berubah, aplikasi mengunggah atau menarik snapshot. Jika perubahan kedua sisi bertentangan, Pengaturan menampilkan konflik untuk diselesaikan pengguna.
 
-Supabase direncanakan untuk autentikasi dan penyimpanan lintas perangkat. Saat integrasi dibuat, kaitkan setiap catatan dengan pemilik yang terautentikasi, pasang Row Level Security, dan gunakan publishable key dari frontend. Pertahankan IndexedDB agar alur offline tetap berjalan. Sebelum mengaktifkan sinkronisasi, tentukan cara mengirim perubahan dan penghapusan serta menyelesaikan edit dari beberapa perangkat. [Supabase Auth untuk React](https://supabase.com/docs/guides/auth/quickstarts/react), [Akses data dari frontend](https://supabase.com/kb/faqs/database/frontend-without-backend)
+`src/storage/cloud.ts` menyimpan satu snapshot per pengguna di tabel `pocketpulse_ledgers`. Saat memperbarui snapshot, klien menyertakan revisi yang terakhir dibaca agar penulisan bersamaan terdeteksi. Migrasi di `supabase/migrations/` menetapkan skema dan kebijakan Row Level Security untuk membatasi akses ke data pemilik.
 
-## Spreadsheet
+## Pengingat dan ekspor
 
-CSV masuk MVP untuk riwayat transaksi dan rekap budget. Backup JSON lengkap dipakai untuk memulihkan aplikasi. Untuk integrasi langsung, mulai dengan tombol **Perbarui Google Sheets** yang membuat salinan satu arah dari data PocketPulse. Pakai spreadsheet pilihan pengguna. Pada setiap pembaruan, segarkan rentang data yang dikelola aplikasi agar koreksi dan penghapusan masuk tanpa menduplikasi baris. Google Sheets API menyediakan operasi baca dan tulis. Akses bisa dibatasi pada file yang digunakan aplikasi melalui scope `drive.file` dengan pemilihan file yang sesuai. Evaluasi autentikasi dan cara menjalankan integrasi ketika memasuki tahap tersebut. [Sheets API](https://developers.google.com/workspace/sheets/api/guides/values), [Cakupan akses Google Sheets](https://developers.google.com/workspace/sheets/api/scopes)
+Pengingat memakai langganan Web Push perangkat, service worker untuk menerima notifikasi, serta Edge Function `nightly-reminders` yang dipanggil Supabase Cron. Untuk status aktivasi lihat [Handoff](HANDOFF.md). Aplikasi menyediakan ekspor CSV untuk riwayat transaksi dan rekap budget. Integrasi langsung ke Google Sheets masih berupa rencana ekspor satu arah.

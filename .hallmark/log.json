@@ -1,0 +1,28 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "custom",
+  "axes": "light/system/cool",
+  "hero": "daily ledger",
+  "nav": "floating mobile icon navigation and desktop sidebar",
+  "footer": "none",
+  "imagery": "working ledger",
+  "photos": [],
+  "entry": "pocketpulse-daily-ledger",
+  "fingerprint": "balance-allowance-save-history",
+  "sections": [
+   "available balance",
+   "current allowance",
+   "recent transactions",
+   "period cash flow"
+  ],
+  "signature": "balance and current allowance in one ledger",
+  "waived": [
+   "39b"
+  ],
+  "prompt": "Redesign PocketPulse Ringkasan, Catat transaksi, and Riwayat for daily use.",
+  "date": "2026-12-04",
+  "mode": "build"
+ }
+]

@@ -1,52 +1,70 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Activity, ArrowLeftRight, ChartPie, ChevronRight, CircleCheck, CloudOff, LayoutDashboard, Plus, Settings2, X } from 'lucide-react'
-import { registerSW } from 'virtual:pwa-register'
+import { t } from './domain/language.ts'
+import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
+import { Activity, ArrowLeftRight, ChartNoAxesColumn, ChevronRight, CircleCheck, ClipboardList, CloudOff, House, Plus, Settings as SettingsIcon, Target, X } from 'lucide-react'
 import { Dashboard } from './Dashboard'
+import { AccountOverview } from './AccountOverview'
+import { Cashflow } from './Cashflow'
+import { Goals } from './Goals'
 import { EditorDialog, type Change, type Editor } from './Editors'
 import { Budgets, History, Settings } from './Pages'
 import { demoLedger } from './domain/demo.ts'
-import { budgetRows, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, today, weekStart, type Ledger, type Segment, type Transaction } from './domain/finance.ts'
+import { budgetRows, emptyLedger, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, today, weekStart, type Ledger, type Segment, type Transaction } from './domain/finance.ts'
+import { type CloudAccount } from './storage/cloud.ts'
 import { readLedger, updateLedger } from './storage/ledger.ts'
+import type { Pwa } from './usePwa'
+import { useCloudSync } from './useCloudSync'
 
 const routes = [
-  { id: 'ringkasan', name: 'Ringkasan', icon: LayoutDashboard },
+  { id: 'ringkasan', name: 'Ringkasan', icon: House },
+  { id: 'cashflow', name: 'Cashflow', icon: ChartNoAxesColumn },
+  { id: 'budget', name: 'Budget', icon: ClipboardList },
+  { id: 'goals', name: 'Goals', icon: Target },
+  { id: 'pengaturan', name: 'Pengaturan', icon: SettingsIcon },
   { id: 'riwayat', name: 'Riwayat', icon: ArrowLeftRight },
-  { id: 'budget', name: 'Budget', icon: ChartPie },
-  { id: 'pengaturan', name: 'Pengaturan', icon: Settings2 },
 ] as const
+const swipeRoutes = routes.filter(item => item.id !== 'riwayat').map(item => item.id)
 
-interface InstallPrompt extends Event {
-  prompt(): Promise<unknown>
-}
 function getRoute() {
   const [path = '', search = ''] = window.location.hash.slice(1).split('?')
-  return { screen: routes.find(item => item.id === path)?.id ?? 'ringkasan', filters: new URLSearchParams(search) }
+  const screen = path === 'insight' ? 'cashflow' : routes.find(item => item.id === path)?.id ?? 'ringkasan'
+  return { screen, filters: new URLSearchParams(search) }
 }
 
-export function App() {
+export function App({ account, pwa, demoWorkspace = false, onAuth }: {
+  account?: CloudAccount; pwa: Pwa; demoWorkspace?: boolean; onAuth?: (view: 'login' | 'signup') => void;
+}) {
+  const storageKey = account ? `cloud:${account.id}` : demoWorkspace ? 'demo' : 'primary'
+  const content = useRef<HTMLElement>(null)
+  const guestOpened = Boolean(onAuth)
+  const { install, installed, readyOffline, refresh } = pwa
   const [day, setDay] = useState(today)
   const activeDay = useRef(day)
   const [data, setData] = useState<Ledger | null>(null)
   const [storageError, setStorageError] = useState(false)
   const [route, setRoute] = useState(getRoute)
+  const overviewId = route.screen === 'ringkasan' ? route.filters.get('akun') : null
+  const [composeRequested, requestCompose] = useState(() => window.location.hash === '#catat')
   const [period, setPeriod] = useState(() => periodStart(day))
   const [week, setWeek] = useState(() => weekStart(day))
   const [mode, setMode] = useState<'weekly' | 'monthly'>('weekly')
   const [editor, setEditor] = useState<Editor | null>(null)
-  const [toast, setToast] = useState<{ message: string; details?: string[] } | null>(null)
+  const [toast, setToast] = useState<{ message: string; details?: string[]; transaction?: Transaction } | null>(null)
+  const swipe = useRef<{ x: number; y: number; screen: ReturnType<typeof getRoute>['screen'] }>(null)
   const [online, setOnline] = useState(navigator.onLine)
-  const [readyOffline, setReadyOffline] = useState(Boolean(navigator.serviceWorker?.controller))
-  const [refresh, setRefresh] = useState<(() => void) | null>(null)
-  const [install, setInstall] = useState<InstallPrompt | null>(null)
-  const [installed, setInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches
-    || Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
   const notify = useCallback((message: string) => setToast({ message }), [])
 
   useEffect(() => {
-    readLedger().then(stored => setData(stored ?? demoLedger(today()))).catch(() => setStorageError(true))
-    function onHash() {
-      setRoute(getRoute())
-      window.scrollTo(0, 0)
+    if (guestOpened) content.current?.focus()
+  }, [guestOpened])
+
+  useEffect(() => {
+    readLedger(storageKey).then(stored => setData(stored ?? (account ? emptyLedger() : demoLedger(today())))).catch(() => setStorageError(true))
+    function onHash(event: HashChangeEvent) {
+      if (window.location.hash === '#catat') requestCompose(true)
+      const next = getRoute()
+      setRoute(next)
+      const previousHash = new URL(event.oldURL).hash || '#ringkasan'
+      if (next.screen !== 'ringkasan' || !previousHash.startsWith('#ringkasan')) window.scrollTo(0, 0)
     }
     function syncNetwork() { setOnline(navigator.onLine) }
     function refreshDate() {
@@ -58,54 +76,95 @@ export function App() {
       setPeriod(value => value === periodStart(previous) ? periodStart(current) : value)
       setWeek(value => value === weekStart(previous) ? weekStart(current) : value)
     }
-    function beforeInstall(event: Event) {
-      event.preventDefault()
-      setInstall(event as InstallPrompt)
-    }
-    function onInstall() { setInstalled(true); setInstall(null) }
     window.addEventListener('hashchange', onHash)
     window.addEventListener('online', syncNetwork)
     window.addEventListener('offline', syncNetwork)
     window.addEventListener('focus', refreshDate)
-    window.addEventListener('beforeinstallprompt', beforeInstall)
-    window.addEventListener('appinstalled', onInstall)
     const timer = window.setInterval(refreshDate, 30_000)
-    const update = registerSW({
-      onOfflineReady() { setReadyOffline(true) },
-      onNeedRefresh() { setRefresh(() => () => { void update(true) }) },
-    })
     return () => {
       clearInterval(timer)
       window.removeEventListener('hashchange', onHash)
       window.removeEventListener('online', syncNetwork)
       window.removeEventListener('offline', syncNetwork)
       window.removeEventListener('focus', refreshDate)
-      window.removeEventListener('beforeinstallprompt', beforeInstall)
-      window.removeEventListener('appinstalled', onInstall)
     }
-  }, [])
+  }, [account?.id, storageKey])
 
   useEffect(() => {
-    if (!toast) return
-    const timer = window.setTimeout(() => setToast(null), toast.details?.length ? 9500 : 5000)
+    if (!toast || toast.transaction) return
+    const timer = window.setTimeout(() => setToast(null), 5000)
     return () => clearTimeout(timer)
   }, [toast])
+
+  useEffect(() => {
+    if (data && route.screen === 'pengaturan') {
+      const section = route.filters.get('bagian')
+      if (section === 'pengingat') document.getElementById(section)?.scrollIntoView({ block: 'center' })
+      if (section === 'backup') document.getElementById(section)?.focus()
+    }
+  }, [data, route])
 
   function navigate(path: string) {
     window.location.hash = path
   }
+  function setHistoryFilters(filters: URLSearchParams) {
+    const query = filters.toString()
+    window.history.replaceState(window.history.state, '', query ? `#riwayat?${query}` : '#riwayat')
+    setRoute(getRoute())
+  }
+  function beginSwipe(event: TouchEvent<HTMLElement>) {
+    swipe.current = null
+    const touch = event.touches[0]
+    if (!data || editor || route.screen === 'riwayat' || event.touches.length !== 1
+      || !window.matchMedia('(max-width: 760px)').matches
+      || touch.clientX < 24 || touch.clientX > window.innerWidth - 24
+      || (event.target instanceof Element && event.target.closest('a, button, input, select, textarea, summary, label, [contenteditable], [data-no-swipe]'))) return
+    swipe.current = { x: touch.clientX, y: touch.clientY, screen: route.screen }
+  }
+  function trackSwipe(event: TouchEvent<HTMLElement>) {
+    if (!swipe.current) return
+    const touch = event.touches[0]
+    if (event.touches.length !== 1 || (Math.abs(touch.clientY - swipe.current.y) > 24
+      && Math.abs(touch.clientY - swipe.current.y) > Math.abs(touch.clientX - swipe.current.x))) swipe.current = null
+  }
+  function finishSwipe(event: TouchEvent<HTMLElement>) {
+    const start = swipe.current
+    swipe.current = null
+    const touch = event.changedTouches[0]
+    if (!start || !touch || start.screen !== route.screen || start.screen === 'riwayat'
+      || editor || window.getSelection()?.toString()) return
+    const dx = touch.clientX - start.x
+    const dy = touch.clientY - start.y
+    if (Math.abs(dx) < 72 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
+    const target = swipeRoutes[swipeRoutes.indexOf(start.screen) + (dx < 0 ? 1 : -1)]
+    if (target) navigate(target)
+  }
   function drillDown(category: string, start: string, end: string, segment?: Segment) {
-    const params = new URLSearchParams({ kategori: category, dari: start, sampai: end })
+    const params = new URLSearchParams({ dari: start, sampai: end })
+    if (category) params.set('kategori', category)
+    else params.set('jenis', 'expense')
     if (segment) params.set('bagian', segment)
     navigate(`riwayat?${params}`)
   }
   async function save(change: Change) {
-    if (!data) throw new Error('Data masih dimuat.')
-    const updated = await updateLedger(data, change)
+    if (!data) throw new Error(t("Data masih dimuat."))
+    const updated = await updateLedger(data, change, storageKey)
     setData(updated)
     return updated
   }
+  async function startPersonal() {
+    if (!window.confirm(t('Ganti data contoh dengan ruang pencatatan kosong?'))) return
+    try {
+      await save(latest => latest.demo ? emptyLedger() : latest)
+      notify(t('Ruang pribadi siap. Tambahkan sumber dana pertamamu.'))
+      content.current?.focus({ preventScroll: true })
+    } catch (error) {
+      notify(error instanceof Error ? error.message : t('Ruang pribadi gagal dibuat.'))
+    }
+  }
+  const cloudSync = useCloudSync({ ownerId: account?.id, storageKey, data, save, online, paused: Boolean(editor) })
   function openTransaction(tx?: Transaction) {
+    setToast(null)
     if (!tx && data && !data.accounts.length) {
       navigate('pengaturan')
       setEditor({ kind: 'account' })
@@ -113,57 +172,128 @@ export function App() {
     }
     setEditor({ kind: 'transaction', item: tx })
   }
+  useEffect(() => {
+    if (!data || !composeRequested || editor) return
+    requestCompose(false)
+    if (window.location.hash === '#catat') window.history.replaceState(null, '', '#ringkasan')
+    if (!data.accounts.length) {
+      window.location.hash = 'pengaturan'
+      setEditor({ kind: 'account' })
+    } else setEditor({ kind: 'transaction' })
+  }, [data, composeRequested, editor])
+
   function onSaved(message: string, tx?: Transaction, updated?: Ledger) {
     setEditor(null)
-    if (!tx || tx.type !== 'expense' || !updated) return notify(message)
+    if (!tx || tx.type !== 'expense' || !updated) return setToast({ message, transaction: tx })
     const month = periodStart(tx.date)
     const segment = segmentFor(tx.date)
-    const weekRow = budgetRows(updated, weekStart(tx.date), segment).find(row => row.categoryId === tx.categoryId)
-    const monthRow = budgetRows(updated, month).find(row => row.categoryId === tx.categoryId)
+    const budgetCategory = updated.categories.find(item => item.id === tx.categoryId)?.parentId ?? tx.categoryId
+    const weekRow = budgetRows(updated, weekStart(tx.date), segment).find(row => row.categoryId === budgetCategory)
+    const monthRow = budgetRows(updated, month).find(row => row.categoryId === budgetCategory)
     const remaining = (row: { limitIdr: number; spent: number }) =>
-      row.limitIdr >= row.spent ? `Sisa ${rupiah(row.limitIdr - row.spent)}` : `Lewat ${rupiah(row.spent - row.limitIdr)}`
+      row.limitIdr >= row.spent ? t("Sisa {amount}", { amount: rupiah(row.limitIdr - row.spent) }) : t("Lewat {amount}", { amount: rupiah(row.spent - row.limitIdr) })
     const details = [
-      weekRow ? `${segments[segment]}: ${remaining(weekRow)}` : '',
+      weekRow ? `${t(segments[segment])}: ${remaining(weekRow)}` : '',
       monthRow ? `${rangeLabel(month, periodEnd(month))}: ${remaining(monthRow)}` : '',
     ].filter(Boolean)
-    setToast({ message, details })
+    setToast({ message, details, transaction: tx })
   }
-  const startInstall = install ? () => { void install.prompt().then(() => setInstall(null)).catch(() => notify('Buka menu browser untuk memasang PocketPulse.')) } : undefined
+  const startInstall = install ? () => { void install().catch(() => notify(t("Buka menu browser untuk memasang PocketPulse."))) } : undefined
   return <div className="app-shell">
     <aside className="sidebar">
       <a className="brand" href="#ringkasan"><span className="brand-mark"><Activity size={22} strokeWidth={2.35} /></span><span>PocketPulse</span></a>
-      <nav className="main-nav" aria-label="Navigasi utama">{routes.map(({ id, name, icon: Symbol }) =>
-        <a key={id} href={`#${id}`} aria-current={route.screen === id ? 'page' : undefined}><Symbol size={19} strokeWidth={1.8} /><span>{name}</span></a>)}</nav>
+      <div className="main-nav-shell">
+        <nav className="main-nav" aria-label={t("Navigasi utama")}>{routes.map(({ id, name, icon: Symbol }) =>
+          <a key={id} className={`nav-${id}`} href={`#${id}`} aria-label={t(name)} aria-current={route.screen === id ? 'page' : undefined}>
+            <Symbol size={21} strokeWidth={1.8} aria-hidden="true" /><span>{t(name)}</span>
+          </a>)}</nav>
+        {data && <button type="button" className="quick-add" aria-label={t("Catat transaksi")} onClick={() => openTransaction()}><Plus size={25} aria-hidden="true" /></button>}
+      </div>
       <div className="sidebar-bottom">
-        {data?.demo && <button className="workspace-label" onClick={() => navigate('pengaturan')}><span className="avatar">P</span><span><strong>Ruang contoh</strong><small>Data demo</small></span><ChevronRight size={15} /></button>}
-        {!data?.demo && <div className="workspace-label"><span className="avatar">P</span><span><strong>Ruang pribadi</strong><small>Perangkat ini</small></span></div>}
+        {data?.demo && <button className="workspace-label" onClick={() => navigate('pengaturan')}><span className="avatar">P</span><span><strong>{t("Ruang contoh")}</strong><small>{t("Data demo")}</small></span><ChevronRight size={15} /></button>}
+        {!data?.demo && <div className="workspace-label"><span className="avatar">P</span><span><strong>{t("Ruang pribadi")}</strong><small>{t("Perangkat ini")}</small></span></div>}
       </div>
     </aside>
-    <div className="workspace">
+    <div className="workspace" data-screen={data ? route.screen : undefined}>
       <header className="topbar">
         <a className="brand mobile-brand" href="#ringkasan"><span className="brand-mark"><Activity size={19} strokeWidth={2.35} /></span><span>PocketPulse</span></a>
-        <span className="desktop-breadcrumb">Keuangan pribadi <ChevronRight size={14} /> <strong>{routes.find(item => item.id === route.screen)?.name}</strong></span>
+        <span className="desktop-breadcrumb">{t("Keuangan pribadi")} <ChevronRight size={14} /> <strong>{t(routes.find(item => item.id === route.screen)?.name ?? '')}</strong></span>
         <div className="header-meta">
-          {!online ? <span className="connection"><CloudOff size={16} /> Offline</span> : readyOffline && <span className="connection desktop-status"><CircleCheck size={16} /> Siap offline</span>}
-          {data?.demo && <button className="demo-chip" onClick={() => navigate('pengaturan')}>Data contoh</button>}
+          {!online ? <span className="connection"><CloudOff size={16} /> Offline</span> : readyOffline && <span className="connection desktop-status"><CircleCheck size={16} /> {t("Siap offline")}</span>}
+          {data?.demo && <button className="demo-chip" onClick={() => navigate('pengaturan')}>{t("Data contoh")}</button>}
         </div>
       </header>
-      <main className="content">
-        {refresh && <div className="update-notice"><span>Versi baru tersedia.</span><button className="text-button" onClick={refresh} disabled={Boolean(editor)}>Muat ulang</button></div>}
-        {!data && <section className="panel loading-panel"><h1>PocketPulse</h1><p>{storageError ? 'Penyimpanan perangkat gagal dibuka.' : 'Memuat catatan keuangan…'}</p>
-          {storageError && <button className="button secondary" onClick={() => window.location.reload()}>Coba lagi</button>}</section>}
+      <main className="content" ref={content} tabIndex={-1} onTouchStart={beginSwipe} onTouchMove={trackSwipe} onTouchEnd={finishSwipe}
+        onTouchCancel={() => { swipe.current = null }}>
+        {refresh && <div className="update-notice"><span>{t("Versi baru tersedia.")}</span><button className="text-button" onClick={refresh} disabled={Boolean(editor)}>{t("Muat ulang")}</button></div>}
+        {!data && <section className="panel loading-panel"><h1>PocketPulse</h1><p>{storageError ? t("Penyimpanan perangkat gagal dibuka.") : t("Memuat catatan keuangan…")}</p>
+          {storageError && <button className="button secondary" onClick={() => window.location.reload()}>{t("Coba lagi")}</button>}</section>}
+        {data && !account && ((route.screen === 'ringkasan' && !overviewId) || (route.screen === 'pengaturan' && onAuth)) &&
+          <section className="guest-notice" aria-labelledby="guest-title">
+            <div>
+              <h2 id="guest-title">{t(data.demo ? 'Kamu sedang mencoba demo' : 'Catatan lokal')}</h2>
+              <p>{t(data.demo ? 'Demo berisi data contoh. Perubahan demo tersimpan di browser ini.' : 'Catatan ini tersimpan di browser ini. Gunakan backup JSON untuk memindahkannya.')}</p>
+              {onAuth && <p>{t('Gunakan akun jika ingin menyinkronkan catatan antarperangkat.')}</p>}
+            </div>
+            <div className="guest-actions">
+              {data.demo && !demoWorkspace && route.screen === 'ringkasan' &&
+                <button className="button primary" onClick={() => void startPersonal()}>{t('Mulai ruang pribadi')}</button>}
+              {onAuth && <>
+                <button className="button secondary" onClick={() => onAuth('signup')}>{t('Buat akun')}</button>
+                <button className="button secondary" onClick={() => onAuth('login')}>{t('Masuk')}</button>
+              </>}
+              {!demoWorkspace && route.screen === 'ringkasan' && <a className="button secondary" href="#pengaturan?bagian=backup">{t('Data dan backup')}</a>}
+            </div>
+          </section>}
         {data && route.screen === 'ringkasan' && <Dashboard data={data} day={day} period={period} setPeriod={setPeriod}
-          navigate={navigate} openTransaction={openTransaction} drillDown={drillDown} />}
-        {data && route.screen === 'riwayat' && <History data={data} filters={route.filters} setFilters={filters => navigate(`riwayat?${filters}`)}
-          edit={item => item.kind === 'transaction' ? openTransaction(item.item) : setEditor(item)} />}
-        {data && route.screen === 'budget' && <Budgets data={data} week={week} period={period} setWeek={setWeek} setPeriod={setPeriod} mode={mode} setMode={setMode}
+          save={save} notify={notify}
+          initials={account?.email.slice(0, 1).toUpperCase()} reminders={Boolean(account)} openTransaction={openTransaction} drillDown={drillDown} />}
+        {data && route.screen === 'cashflow' && <Cashflow data={data} day={day} filters={route.filters}
+          setPeriod={(mode, date) => {
+            const filters = new URLSearchParams({ periode: mode })
+            if (date) filters.set('tanggal', date)
+            navigate(`cashflow?${filters}`)
+          }} drillDown={drillDown} />}
+        {data && route.screen === 'riwayat' && <History data={data} day={day} save={save} notify={notify} filters={route.filters} setFilters={setHistoryFilters}
+          edit={item => {
+            if (item.kind !== 'transaction' || item.expenseAccountId || !item.item) {
+              if (item.kind === 'transaction' && !item.expenseAccountId) openTransaction()
+              else { setToast(null); setEditor(item) }
+              return
+            }
+            setToast(null)
+            setEditor({ ...item, onDuplicate: tx => setEditor({ kind: 'transaction', duplicate: tx }) })
+          }} />}
+        {data && route.screen === 'budget' && <Budgets data={data} day={day} week={week} period={period} setWeek={setWeek} setPeriod={setPeriod} mode={mode} setMode={setMode}
           edit={setEditor} save={save} notify={notify} drillDown={drillDown} />}
-        {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed} />}
+        {data && route.screen === 'goals' && <Goals data={data} day={day} save={save} notify={notify}
+          goalId={route.filters.get('tujuan')} addPocketAccount={route.filters.get('tambahKantong')} />}
+        {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed}
+          account={account} cloudSync={cloudSync} demoWorkspace={demoWorkspace} startPersonal={startPersonal} />}
       </main>
-      {data && <button className="quick-add" aria-label="Catat transaksi" onClick={() => openTransaction()}><Plus size={23} /></button>}
     </div>
-    {editor && data && <EditorDialog editor={editor} data={data} day={day} save={save} onSaved={onSaved} close={() => setEditor(null)} />}
-    {toast && <div className="toast" role="status"><div><strong>{toast.message}</strong>{toast.details?.map(detail => <p key={detail}>{detail}</p>)}</div>
-      <button className="icon-button" onClick={() => setToast(null)} aria-label="Tutup pemberitahuan"><X size={17} /></button></div>}
+    {overviewId && data && !editor && <AccountOverview key={overviewId} data={data} id={overviewId}
+      close={() => {
+        window.history.replaceState(window.history.state, '', '#ringkasan')
+        setRoute(getRoute())
+      }} openTransaction={id => navigate(`riwayat?${new URLSearchParams({ akun: overviewId, transaksi: id })}`)} />}
+    {editor && data && <EditorDialog key={editor.kind === 'transaction' && editor.duplicate ? 'duplicate' : editor.kind}
+      editor={editor} data={data} day={day} save={save} onSaved={onSaved} close={() => setEditor(null)} />}
+    {toast && <div className="toast" data-transaction={Boolean(toast.transaction)}>
+      <div className="toast-body">
+        <div role="status">
+          <strong>{toast.message}</strong>
+          {toast.transaction && <p className="save-status"><CircleCheck size={16} aria-hidden="true" />
+            {t(cloudSync.isTransactionSynced(toast.transaction) ? "Sudah tersinkron" : "Tersimpan di perangkat")}</p>}
+          {toast.details?.map(detail => <p key={detail}>{detail}</p>)}
+        </div>
+        {toast.transaction && <a className="text-button" href={`#riwayat?${new URLSearchParams({ transaksi: toast.transaction.id })}`}
+          onClick={event => {
+            if (window.location.hash === event.currentTarget.hash) document.getElementById('history-title')?.focus({ preventScroll: true })
+            setToast(null)
+          }}>{t("Lihat di Riwayat")}</a>}
+      </div>
+      <button className="icon-button" onClick={() => setToast(null)} aria-label={t("Tutup pemberitahuan")}><X size={19} aria-hidden="true" /></button>
+    </div>}
   </div>
 }

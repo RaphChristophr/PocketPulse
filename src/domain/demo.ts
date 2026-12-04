@@ -13,13 +13,13 @@ export function demoLedger(day: string): Ledger {
       { id: 'save', name: 'Bank Tabungan', type: 'bank', openingBalanceIdr: 2800000, openingDate, isSavings: true, iconKey: 'piggy', colorKey: 'violet' },
       { id: 'digital', name: 'Bank Digital 1', type: 'digital_bank', openingBalanceIdr: 620000, openingDate, isSavings: false, iconKey: 'card', colorKey: 'blue' },
       { id: 'second', name: 'Bank Digital 2', type: 'digital_bank', openingBalanceIdr: 350000, openingDate, isSavings: false, iconKey: 'card', colorKey: 'orange' },
-      { id: 'cash', name: 'Tunai', type: 'cash', openingBalanceIdr: 165000, openingDate, isSavings: false, iconKey: 'wallet', colorKey: 'rose' },
+      { id: 'cash', name: 'Tunai', type: 'cash', openingBalanceIdr: 165000, openingDate, isSavings: false, iconKey: 'cash', colorKey: 'rose' },
     ],
     categories: [
       { id: 'makan', name: 'Makan', type: 'expense', iconKey: 'meal', colorKey: 'orange' },
       { id: 'ojek', name: 'Ojek', type: 'expense', iconKey: 'bike', colorKey: 'jade' },
       { id: 'belanja', name: 'Belanja', type: 'expense', iconKey: 'bag', colorKey: 'violet' },
-      { id: 'internet', name: 'Internet', type: 'expense', iconKey: 'zap', colorKey: 'blue' },
+      { id: 'internet', name: 'Internet', type: 'expense', iconKey: 'wifi', colorKey: 'blue' },
       { id: 'gaji', name: 'Gaji', type: 'income', iconKey: 'briefcase', colorKey: 'jade' },
     ],
     transactions: [
