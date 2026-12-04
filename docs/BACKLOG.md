@@ -2,7 +2,7 @@
 
 ## Perbaikan alur Ringkasan, form, dan budget — 3 Desember 2026
 
-**Status** — Diimplementasikan lokal. Verifikasi akhir dan commit mengikuti checklist dev.
+**Status** — Diimplementasikan dan sudah masuk commit sebelumnya di `dev`. Pengingat terjadwal masih menunggu aktivasi backend.
 
 - Tempatkan kartu Pemasukan dan Pengeluaran di bagian atas Ringkasan dengan periode dan tautan Riwayat.
 - Gunakan dropdown dengan opsi terpilih, fokus keyboard, serta tampilan yang mengikuti desain PocketPulse.
@@ -13,11 +13,11 @@
 
 ## Usulan improvement berikutnya — 3 Desember 2026
 
-**Status** — Diusulkan untuk validasi pengguna.
+**Status** — Ketiganya diimplementasikan lokal pada 4 Desember 2026 WIB.
 
-- **Cocokkan saldo rekening.** Masukkan saldo dari aplikasi bank, tampilkan selisih dengan catatan PocketPulse, lalu telusuri transaksi yang belum dicatat. Cocok untuk pencatatan manual. Referensi [rekonsiliasi Actual Budget](https://actualbudget.org/docs/accounts/reconciliation/) diakses 3 Desember 2026.
-- **Pakai kantong langsung saat belanja.** Pilih kantong di form pengeluaran dan kurangi saldo rekening sekaligus alokasi kantong. Progres Goals mengikuti dana yang tersisa. Usulan berasal dari alur Goals saat ini yang memerlukan pengurangan kantong terlebih dahulu.
-- **Duplikasi transaksi.** Dari Riwayat, gunakan transaksi lama sebagai isian baru dengan tanggal hari ini. Pengguna memeriksa nominal sebelum menekan Simpan. Usulan untuk mempercepat pengeluaran rutin yang jumlahnya berulang.
+- **Cocokkan saldo rekening.** Buka panel di Riwayat, masukkan saldo dari bank atau dompet, lalu buka transaksi rekening tersebut untuk mencari selisih. Angka pembanding tidak disimpan. Referensi [rekonsiliasi Actual Budget](https://actualbudget.org/docs/accounts/reconciliation/) diakses 3 Desember 2026.
+- **Pakai kantong langsung saat belanja.** Form pengeluaran menerima satu kantong sebagai sumber seluruh nominal. Saldo rekening, saldo kantong, dan progres Goals mengikuti nominal yang sama. Koreksi dan penghapusan mengembalikan nominal lama sebelum menghitung pengeluaran baru.
+- **Duplikasi transaksi.** Buka transaksi di Riwayat, lalu pilih **Duplikasi** untuk menyalin nominal, jenis, akun, kategori aktif, serta catatan, dengan tanggal hari ini. Pengguna memeriksa draf sebelum menyimpan. Pemilihan kantong dan alokasi Tithe diputuskan lagi untuk transaksi baru. Pembayaran Tithe tetap dicatat dari alokasinya.
 
 ## Roadmap Production
 
@@ -50,11 +50,11 @@ Gunakan istilah **Kantong dana** untuk bagian saldo yang diberi nama oleh penggu
 
 Saat ini penanda tabungan berlaku untuk seluruh akun. Usulan ini memungkinkan pengguna membuka BCA dan membagi Rp5 juta menjadi Rp2 juta Tabungan, Rp1 juta Dana Darurat, dan Rp2 juta Dana Bebas. Dana Bebas dihitung dari saldo rekening dikurangi seluruh kantong. Memindahkan alokasi antarlabel hanya mengubah pembagian. Pola beberapa kantong dalam satu rekening juga digunakan oleh [Ally](https://www.ally.com/stories/save/what-are-ally-banks-savings-buckets-and-boosters/).
 
-Saat mencatat pengeluaran, gunakan Dana Bebas secara default. Jika kurang, tampilkan selisih dan tawarkan pemilihan kantong. Sebelum rilis, uji koreksi transaksi, transfer, interaksi dengan Tithe, dan pemulihan backup lama. Akun lama bertanda tabungan perlu mempertahankan seluruh saldo sebagai dana yang disisihkan saat migrasi.
+Saat mencatat pengeluaran, gunakan Dana Bebas secara default. Jika kurang, tampilkan selisih dan tawarkan pemilihan kantong. Pembayaran Tithe dapat memakai satu kantong. Transfer tetap mengikuti Dana Bebas. Akun lama bertanda tabungan mempertahankan saldo sebagai dana yang disisihkan saat kantong pertama kali disiapkan.
 
 ## Menu Goals
 
-**Status** — Versi awal diimplementasikan di dev, 3 Desember 2026. Tujuan dan progres tersedia. Arsip tujuan serta pintasan Tambah dana langsung dari tujuan masih lanjutan.
+**Status** — Tujuan dan progres tersedia sejak 3 Desember 2026. Tambah dana, arsip tujuan, dan kebutuhan per gajian diimplementasikan lokal pada 4 Desember 2026 WIB.
 
 Buka menu **Goals**, buat tujuan dengan nama, nominal target, dan tanggal opsional, lalu hubungkan kantong dana. Setiap kantong hanya boleh mendanai satu tujuan aktif. Satu tujuan boleh memakai beberapa kantong lintas rekening. Tampilkan jumlah terkumpul, sisa target, dan rincian asal dana. Aksi **Tambah dana** memilih rekening dan mengalokasikan sebagian Dana Bebas.
 
@@ -62,7 +62,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ### Tambahan hasil riset untuk Goals
 
-**Status** — Diusulkan untuk validasi, 2 Desember 2026. Prioritas lanjutan setelah Goals dipakai.
+**Status** — Kebutuhan per gajian tersedia. Pola pembagian gaji masih menunggu validasi setelah Goals dipakai.
 
 - **Kebutuhan per gajian.** Untuk tujuan bertenggat, bagi sisa target dengan jumlah tanggal gajian yang masih tersedia sampai tenggat. Contoh Rp3 juta dalam enam kali gajian menghasilkan Rp500 ribu per gajian. Jika tenggat sebelum gajian berikutnya, tampilkan nominal yang masih diperlukan. Adaptasi dari [kalkulator tujuan tabungan Ally](https://www.ally.com/stories/save/savings-goals-calculator/).
 - **Pola pembagian gaji.** Simpan pilihan persentase untuk tujuan yang sama setiap bulan. Saat mencatat gaji, tampilkan pratinjau nominal tiap kantong dan sisa Dana Bebas untuk dikonfirmasi. Validasi dulu apakah ini menghemat waktu dibanding mengalokasikan manual. Referensi riset: [pembagian pemasukan ke beberapa kantong](https://www.ally.com/stories/save/savings-goals-calculator/).
@@ -144,7 +144,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 - Pengguna bisa menyimpan kombinasi kategori dan sumber dana yang sering dipakai. Tampilkan favorit sebagai tombol quick fill di form **Catat transaksi**. Misalnya, ketuk **Ojek → Bank Digital 1** untuk langsung mengisi kedua kolom itu.
 - Nominal tetap diisi pada setiap transaksi. Uji bahwa pintasan membuka form dengan nilai yang benar dan pengguna bisa menggantinya sebelum menyimpan.
 
-- **Nominal favorit — Diusulkan pengguna, 2 Desember 2026.** Untuk nominal yang sering diulang, simpan pilihan seperti Rp15.000 atau Rp25.000. Ketuk pilihan untuk mengisi atau mengganti nominal di form, termasuk setelah memilih quick fill kategori. Pengguna tetap dapat mengedit nominal sebelum menyimpan serta menambah atau menghapus favorit. Uji bahwa dua ketukan Rp15.000 tetap mengisi Rp15.000 dan transaksi baru tercatat saat menekan Simpan.
+- **Nominal favorit — Diimplementasikan di `dev`.** Untuk nominal yang sering diulang, simpan pilihan seperti Rp15.000 atau Rp25.000. Ketuk pilihan untuk mengisi atau mengganti nominal di form, termasuk setelah memilih quick fill kategori. Pengguna tetap dapat mengedit nominal sebelum menyimpan serta menambah atau menghapus favorit. Dua ketukan Rp15.000 tetap mengisi Rp15.000. Transaksi baru tercatat saat menekan Simpan.
 
 ## Sisa jatah yang berlaku hari ini
 
@@ -152,6 +152,17 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 - Di Ringkasan, tonjolkan sisa jatah per kategori untuk bagian minggu yang berlaku hari ini serta sisa jatah pada periode gajian 25–24.
 - Tampilkan kedua nominal secara terpisah. Contohnya pada Sabtu, tampilkan **Sisa Makan Sabtu** dan **Sisa Makan periode gajian**. Uji perpindahan Jumat ke Sabtu, Minggu ke Senin, dan tanggal 24 ke 25.
+
+## Alokasikan sisa budget ke kategori lain atau tabungan
+
+**Status** — Realokasi kategori, filter **Lewat budget awal**, dan alokasi ke tabungan diimplementasikan lokal pada 4 Desember 2026 WIB.
+
+Pengguna bisa memanfaatkan sebagian atau seluruh sisa jatah belanja. Rujuk [aturan Budget dan Goals di PRD](PRD.md) serta [perhitungan saldo dan sisa jatah](DATA_MODEL.md).
+
+- Aksi **Alokasikan sisa** di Budget menampilkan jumlah yang bisa dialokasikan dan pratinjau dampaknya sebelum pengguna mengonfirmasi.
+- **Pindah ke kategori lain.** Pilih kategori tujuan dalam periode dan bagian hari yang sama. Kurangi jatah asal dan tambah jatah tujuan sebesar nominal yang sama. Contoh, sisa Makan Rp100.000 dipindahkan Rp60.000 ke Transportasi sehingga sisa Makan menjadi Rp40.000 dan jatah Transportasi bertambah Rp60.000. Simpan penyesuaian untuk periode itu saja. Salin limit berikutnya dari rencana awal.
+- **Lihat kategori yang lewat budget awal.** Filter **Lewat budget awal** menampilkan nominal selisih walaupun kategori masih punya sisa jatah aktif. Rujuk [perilaku di PRD](PRD.md#perbandingan-dengan-budget-awal) dan [rumus di model data](DATA_MODEL.md#perbandingan-dengan-budget-awal).
+- **Sisihkan ke tabungan.** Mulai tanggal 25, alokasikan sisa periode gajian yang baru berakhir atau periode sebelumnya ke kantong yang tersedia, termasuk kantong Goals. Nominal dibatasi sisa jatah dan Dana Bebas. Koreksi setelah alokasi dapat menampilkan kelebihan terhadap jatah aktif. Dana yang sudah disisihkan tetap berada di kantong.
 
 ## Alokasi dan pembayaran Tithe
 

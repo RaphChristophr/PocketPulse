@@ -15,21 +15,25 @@ export const segments = { weekdays: 'Senin–Jumat', saturday: 'Sabtu', sunday: 
 export const transactionNames = { expense: 'Pengeluaran', income: 'Pemasukan', transfer: 'Transfer' } as const
 type Appearance = { iconKey: keyof typeof icons; colorKey: keyof typeof colors }
 export type Pocket = { id: string; name: string; amountIdr: number; goalId?: string }
-export type Goal = { id: string; name: string; targetIdr: number; deadline?: string }
+export type Goal = { id: string; name: string; targetIdr: number; deadline?: string; archived?: { date: string; collectedIdr: number } }
 export type ManualTithe = { id: string; date: string; amountIdr: number; note: string }
 export type Account = Appearance & { id: string; name: string; type: keyof typeof accountTypes; openingBalanceIdr: number; openingDate: string; isSavings: boolean; pockets?: Pocket[] }
 export type Category = Appearance & { id: string; name: string; type: 'income' | 'expense'; parentId?: string; archived?: boolean }
 type TransactionBase = { id: string; date: string; amountIdr: number; note: string }
 export type Transaction = TransactionBase & (
   { type: 'income'; accountId: string; categoryId: string; tithe?: boolean } |
-  { type: 'expense'; accountId: string; categoryId: string; titheIncomeId?: string } |
+  { type: 'expense'; accountId: string; categoryId: string; titheIncomeId?: string; pocketId?: string } |
   { type: 'transfer'; fromAccountId: string; toAccountId: string }
 )
 export type Segment = keyof typeof segments
 export type MonthlyBudget = { periodStart: string; categoryId: string; limitIdr: number }
 export type WeeklyBudget = { weekStart: string; segment: Segment; categoryId: string; limitIdr: number }
 export type Favorite = { accountId: string; categoryId: string }
-export type Ledger = { schemaVersion: 1; demo: boolean; accounts: Account[]; categories: Category[]; transactions: Transaction[]; monthlyBudgets: MonthlyBudget[]; weeklyBudgets: WeeklyBudget[]; favorites?: Favorite[]; goals?: Goal[]; manualTithes?: ManualTithe[]; pinnedAccountIds?: string[]; favoriteAmounts?: number[] }
+export type BudgetTransfer = { start: string; from: string; amountIdr: number } & (
+  { segment?: Segment; to: string; savings?: never } |
+  { segment?: never; to?: never; savings: { accountId: string; pocketId: string } }
+)
+export type Ledger = { schemaVersion: 1; demo: boolean; accounts: Account[]; categories: Category[]; transactions: Transaction[]; monthlyBudgets: MonthlyBudget[]; weeklyBudgets: WeeklyBudget[]; favorites?: Favorite[]; goals?: Goal[]; manualTithes?: ManualTithe[]; pinnedAccountIds?: string[]; favoriteAmounts?: number[]; budgetTransfers?: BudgetTransfer[] }
 export const emptyLedger = (): Ledger => ({
   schemaVersion: 1, demo: false, accounts: [], categories: [], transactions: [], monthlyBudgets: [], weeklyBudgets: [],
 })
@@ -75,6 +79,16 @@ export const periodEnd = (start: string) => addDays(addMonths(start, 1), -1)
 export const inRange = (day: string, start: string, end: string) => day >= start && day <= end
 export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
 
+export function goalPaydayAmount(day: string, deadline: string, remaining: number) {
+  const payday = `${day.slice(0, 7)}-25`
+  const first = day <= payday ? payday : addMonths(payday, 1)
+  if (deadline < first) return { count: 0, amount: remaining }
+  const last = periodStart(deadline)
+  const months = (value: string) => Number(value.slice(0, 4)) * 12 + Number(value.slice(5, 7))
+  const count = months(last) - months(first) + 1
+  return { count, amount: Math.ceil(remaining / count) }
+}
+
 export function balanceFor(account: Account, transactions: Transaction[]) {
   return transactions.reduce((balance, tx) => {
     if (tx.type === 'transfer') {
@@ -98,6 +112,26 @@ export function balanceSummary({ accounts, transactions }: Pick<Ledger, 'account
   return { sources, total: available + reserved, reserved, available }
 }
 
+export function applyPocketExpense(data: Ledger, before?: Transaction, after?: Transaction): Account[] {
+  const prior = before?.type === 'expense' && before.pocketId ? before : undefined
+  const next = after?.type === 'expense' && after.pocketId ? after : undefined
+  if (!prior && !next) return data.accounts
+  if (next && !data.accounts.find(account => account.id === next.accountId)?.pockets?.some(pocket => pocket.id === next.pocketId)) {
+    throw new Error(t('Kantong pengeluaran tidak ditemukan.'))
+  }
+  return data.accounts.map(account => {
+    if (account.id !== prior?.accountId && account.id !== next?.accountId) return account
+    return { ...account, pockets: account.pockets?.map(pocket => {
+      const refund = account.id === prior?.accountId && pocket.id === prior.pocketId ? prior.amountIdr : 0
+      const payment = account.id === next?.accountId && pocket.id === next.pocketId ? next.amountIdr : 0
+      if (!refund && !payment) return pocket
+      const amountIdr = pocket.amountIdr + (refund - payment)
+      if (!Number.isSafeInteger(amountIdr) || amountIdr < 0) throw new Error(t('Saldo kantong tidak cukup.'))
+      return { ...pocket, amountIdr }
+    }) }
+  })
+}
+
 export const categoryContains = (categories: Category[], parent: string, actual: string) =>
   parent === actual || categories.some(category => category.id === actual && category.parentId === parent)
 
@@ -110,12 +144,59 @@ export const spentBy = (transactions: Transaction[], categoryId: string, start: 
   sum(transactions.filter(tx => tx.type === 'expense' && categoryContains(categories, categoryId, tx.categoryId) && inRange(tx.date, start, end)
     && (!segment || segmentFor(tx.date) === segment)).map(tx => tx.amountIdr))
 
-export function budgetRows(data: Ledger, start: string, segment?: Segment): Array<{ categoryId: string; limitIdr: number; spent: number }> {
-  return segment
+function budgetLimits(data: Ledger, start: string, segment?: Segment) {
+  const originals = segment
     ? data.weeklyBudgets.filter(row => row.weekStart === start && row.segment === segment)
-      .map(row => ({ ...row, spent: spentBy(data.transactions, row.categoryId, start, addDays(start, 6), segment, data.categories) }))
     : data.monthlyBudgets.filter(row => row.periodStart === start)
-      .map(row => ({ ...row, spent: spentBy(data.transactions, row.categoryId, start, periodEnd(start), undefined, data.categories) }))
+  const rows = new Map(originals.map(row => [row.categoryId, { categoryId: row.categoryId, originalIdr: row.limitIdr, limitIdr: row.limitIdr } as {
+    categoryId: string; originalIdr?: number; limitIdr: number
+  }]))
+  for (const transfer of data.budgetTransfers ?? []) {
+    if (transfer.start !== start || transfer.segment !== segment) continue
+    const entries = [[transfer.from, -transfer.amountIdr]] as Array<[string, number]>
+    if (transfer.to !== undefined) entries.push([transfer.to, transfer.amountIdr])
+    for (const [categoryId, amount] of entries) {
+      const row = rows.get(categoryId) ?? { categoryId, limitIdr: 0 }
+      rows.set(categoryId, { ...row, limitIdr: row.limitIdr + amount })
+    }
+  }
+  return [...rows.values()]
+}
+
+export function budgetRows(data: Ledger, start: string, segment?: Segment) {
+  const end = segment ? addDays(start, 6) : periodEnd(start)
+  return budgetLimits(data, start, segment).map(row => ({
+    ...row,
+    spent: spentBy(data.transactions, row.categoryId, start, end, segment, data.categories),
+  }))
+}
+
+export function originalBudgetOverage(row?: { spent: number; originalIdr?: number }) {
+  return row?.originalIdr === undefined ? 0 : Math.max(0, row.spent - row.originalIdr)
+}
+
+export function moveBudget(data: Ledger, transfer: BudgetTransfer, day: string) {
+  const { from, to, start, segment, amountIdr, savings } = transfer
+  const rows = budgetRows(data, start, segment)
+  const source = rows.find(row => row.categoryId === from)
+  if (!source || !Number.isSafeInteger(amountIdr) || amountIdr <= 0 || amountIdr > source.limitIdr - source.spent) {
+    throw new Error(t('Nominal melebihi sisa jatah kategori asal.'))
+  }
+  const budgetTransfers = [...(data.budgetTransfers ?? []), transfer]
+  if (savings) {
+    if (periodEnd(start) >= day) throw new Error(t('Tabungan tersedia setelah periode gajian berakhir.'))
+    const account = balanceSummary(data).sources.find(item => item.id === savings.accountId)
+    if (!account?.pockets?.some(pocket => pocket.id === savings.pocketId)) throw new Error(t('Pilih kantong tujuan.'))
+    if (account.available < amountIdr) throw new Error(t('Dana Bebas rekening tidak cukup.'))
+    return { ...data, budgetTransfers, accounts: data.accounts.map(item => item.id === account.id ? {
+      ...item, pockets: item.pockets?.map(pocket => pocket.id === savings.pocketId ? { ...pocket, amountIdr: pocket.amountIdr + amountIdr } : pocket),
+    } : item) }
+  }
+  const target = data.categories.find(item => item.id === to)
+  if (from === to || !target || target.type !== 'expense' || target.parentId || target.archived || to === titheCategory.id) {
+    throw new Error(t('Pilih kategori tujuan yang aktif.'))
+  }
+  return { ...data, budgetTransfers }
 }
 
 export function monthlyLimitsToCopy(data: Ledger, start: string): MonthlyBudget[] {
@@ -159,14 +240,17 @@ export function validateLedger(input: unknown): Ledger {
   for (const list of [data.goals, data.manualTithes]) {
     requireValid(list === undefined || (Array.isArray(list) && list.every(item => item && isText(item.id)) && unique(list.map(item => item.id))), 'Daftar tujuan atau Tithe manual tidak valid.')
   }
-  for (const goal of data.goals ?? []) requireValid(isText(goal.name) && Number.isSafeInteger(goal.targetIdr) && goal.targetIdr > 0 && (goal.deadline === undefined || validDate(goal.deadline)), 'Tujuan tidak valid.')
+  for (const goal of data.goals ?? []) requireValid(isText(goal.name) && Number.isSafeInteger(goal.targetIdr) && goal.targetIdr > 0
+    && (goal.deadline === undefined || validDate(goal.deadline))
+    && (goal.archived === undefined || (goal.archived && validDate(goal.archived.date)
+      && Number.isSafeInteger(goal.archived.collectedIdr) && goal.archived.collectedIdr >= 0)), t('Tujuan tidak valid.'))
   for (const row of data.manualTithes ?? []) requireValid(validDate(row.date) && typeof row.note === 'string' && Number.isSafeInteger(row.amountIdr) && row.amountIdr > 0 && !data.transactions.some(tx => tx.id === row.id), 'Alokasi manual tidak valid.')
   requireValid(data.favoriteAmounts === undefined || (Array.isArray(data.favoriteAmounts) && unique(data.favoriteAmounts.map(String)) && data.favoriteAmounts.every(value => Number.isSafeInteger(value) && value > 0)), 'Nominal favorit tidak valid.')
   requireValid(data.pinnedAccountIds === undefined || (Array.isArray(data.pinnedAccountIds) && unique(data.pinnedAccountIds) && data.pinnedAccountIds.every(id => accounts.has(id))), 'Pin akun tidak valid.')
   for (const account of data.accounts) {
     if (account.pockets !== undefined) {
-      requireValid(Array.isArray(account.pockets) && account.pockets.every(pocket => pocket && isText(pocket.id) && isText(pocket.name) && Number.isSafeInteger(pocket.amountIdr) && pocket.amountIdr >= 0 && (pocket.goalId === undefined || data.goals?.some(goal => goal.id === pocket.goalId))) && unique(account.pockets.map(pocket => pocket.id)), 'Kantong dana tidak valid.')
-      requireValid(sum(account.pockets.map(pocket => pocket.amountIdr)) <= Math.max(0, balanceFor(account, data.transactions)), 'Dana bebas tidak cukup. Kurangi alokasi kantong sebelum mencatat pengeluaran atau transfer.')
+      requireValid(Array.isArray(account.pockets) && account.pockets.every(pocket => pocket && isText(pocket.id) && isText(pocket.name) && Number.isSafeInteger(pocket.amountIdr) && pocket.amountIdr >= 0 && (pocket.goalId === undefined || data.goals?.some(goal => goal.id === pocket.goalId && !goal.archived))) && unique(account.pockets.map(pocket => pocket.id)), t('Kantong dana tidak valid.'))
+      requireValid(sum(account.pockets.map(pocket => pocket.amountIdr)) <= Math.max(0, balanceFor(account, data.transactions)), t('Dana bebas tidak cukup. Pilih kantong atau kurangi alokasinya.'))
     }
     requireValid(isText(account.id) && isText(account.name) && keyOf(accountTypes, account.type)
       && Number.isSafeInteger(account.openingBalanceIdr) && validDate(account.openingDate)
@@ -204,6 +288,9 @@ export function validateLedger(input: unknown): Ledger {
       requireValid((tx.type === 'income' || tx.type === 'expense') && categories.get(tx.categoryId)?.type === tx.type,
         t("Pilih kategori yang sesuai jenis transaksi."))
       requireValid(account && tx.date >= account.openingDate, t("Pilih sumber dana dan tanggal setelah atau pada tanggal saldo awal."))
+      if (tx.type === 'expense' && tx.pocketId !== undefined) {
+        requireValid(account.pockets?.some(pocket => pocket.id === tx.pocketId), t('Kantong pengeluaran tidak ditemukan.'))
+      }
       if (tx.type === 'income') {
         requireValid(tx.tithe === undefined || typeof tx.tithe === 'boolean', t("Pilihan Tithe tidak valid."))
         if (tx.tithe) requireValid(titheAmount(tx.amountIdr) > 0, t("Pemasukan terlalu kecil untuk alokasi Tithe."))
@@ -230,6 +317,23 @@ export function validateLedger(input: unknown): Ledger {
   }
   requireValid(unique(data.monthlyBudgets.map(row => JSON.stringify([row.periodStart, row.categoryId])))
     && unique(data.weeklyBudgets.map(row => JSON.stringify([row.weekStart, row.segment, row.categoryId]))), t("Terdapat limit ganda."))
+  if (data.budgetTransfers !== undefined) {
+    const validCategory = (id: string) => id !== titheCategory.id && categories.get(id)?.type === 'expense' && !categories.get(id)?.parentId
+    requireValid(Array.isArray(data.budgetTransfers) && data.budgetTransfers.every(row => row && validDate(row.start)
+      && (row.segment === undefined ? row.start.endsWith('-25') : keyOf(segments, row.segment) && weekStart(row.start) === row.start)
+      && validCategory(row.from) && (row.savings === undefined
+        ? row.to !== undefined && row.from !== row.to && validCategory(row.to)
+        : row.savings && row.segment === undefined && row.to === undefined && isText(row.savings.accountId) && isText(row.savings.pocketId))
+      && Number.isSafeInteger(row.amountIdr) && row.amountIdr > 0), t('Pemindahan jatah tidak valid.'))
+    const periods = new Map(data.budgetTransfers.map(row => [JSON.stringify([row.start, row.segment]), row]))
+    for (const { start, segment } of periods.values()) {
+      const transfers = data.budgetTransfers.filter(row => row.start === start && row.segment === segment)
+      requireValid(Number.isSafeInteger(sum(transfers.map(row => row.amountIdr))) &&
+        budgetLimits(data, start, segment).every(row => Number.isSafeInteger(row.limitIdr) && row.limitIdr >= 0
+          && Number.isSafeInteger((row.originalIdr ?? 0) + sum(transfers.filter(transfer => transfer.to === row.categoryId).map(transfer => transfer.amountIdr)))),
+        t('Limit awal terlalu rendah untuk pemindahan jatah yang sudah dibuat.'))
+    }
+  }
   const absoluteBaseline = sum(data.accounts.map(account => Math.abs(account.openingBalanceIdr)))
   requireValid(Number.isSafeInteger(absoluteBaseline + sum(data.transactions.map(tx => tx.amountIdr))),
     t("Total nominal melebihi batas perhitungan yang aman."))

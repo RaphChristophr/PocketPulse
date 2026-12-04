@@ -49,8 +49,14 @@ Form limit Senin–Jumat menyediakan pilihan **Total Senin–Jumat** dan **Per h
 - **Mingguan.** Satu minggu berjalan Senin–Minggu. Weekdays adalah satu jatah bersama Senin–Jumat. Sabtu dan Minggu masing-masing punya jatah sendiri. Set limit per kategori di setiap bagian. Sediakan tindakan untuk menyalin limit minggu lalu ke minggu yang belum punya budget.
 - **Bulanan.** Set satu limit per kategori per periode gajian. Periode mulai tanggal 25 dan berakhir tanggal 24 bulan berikutnya, keduanya termasuk dalam periode. Tanggal 25 bulan berikutnya membuka periode baru. Misalnya, gaji yang masuk 25 November tercatat di periode 25 November–24 Desember. Tampilkan rentang tanggal yang sama pada budget dan ringkasan pengeluaran bulanan. Tampilkan pratinjau sebelum menyalin limit periode sebelumnya ke kategori aktif yang belum memiliki limit.
 - **Satu transaksi bisa memakai dua limit.** Pengeluaran Ojek Rp20.000 pada Selasa mengurangi sisa Ojek Weekdays di minggu tersebut dan Ojek di periode gajian tersebut. Ringkasan pengeluaran mencatat Rp20.000 satu kali. Tampilkan sisa kedua limit berdampingan dan hitung nominal kelebihan masing-masing.
-- **Kategori dan periode fleksibel.** Internet bisa punya budget bulanan saja. Kategori tanpa limit tetap muncul di laporan pengeluaran dan diberi status “Belum diatur” bila ditampilkan di Budget. Limit Rp0 berarti target pengeluaran nol. Sisa budget selesai di akhir periode. Menyalin limit hanya menyalin rencana nominal.
+- **Kategori dan periode fleksibel.** Internet bisa punya budget bulanan saja. Kategori tanpa limit tetap muncul di laporan pengeluaran dan diberi status “Belum diatur” bila ditampilkan di Budget. Limit Rp0 berarti target pengeluaran nol. Setiap periode punya limit sendiri. Menyalin limit hanya menyalin rencana nominal.
 - **Minggu lintas periode gajian.** Senin–Minggu tetap satu minggu yang sama. Misalnya, Selasa 24 dan Rabu 25 November 2026 memakai jatah Weekdays yang sama dan masuk ke dua budget bulanan berbeda. Sebaliknya, 30 November dan 1 Desember sama-sama masuk periode 25 November–24 Desember.
+
+### Perbandingan dengan budget awal
+
+Di Budget, tampilkan jatah awal, jatah aktif setelah penyesuaian, dan pengeluaran aktual per kategori pada periode yang dipilih. Filter **Lewat budget awal** menampilkan kategori yang pengeluarannya melampaui rencana awal. Contoh, Transportasi punya jatah awal Rp100.000 lalu mendapat tambahan Rp50.000. Jika terpakai Rp120.000, tampilkan **Lewat budget awal Rp20.000** dan **Sisa jatah aktif Rp30.000**. Rujuk [definisi perhitungan](DATA_MODEL.md#perbandingan-dengan-budget-awal).
+
+Aksi **Alokasikan sisa** memindahkan jatah aktif ke kategori pengeluaran lain dalam periode dan bagian minggu yang sama. Setelah periode gajian berakhir, sisa bulanan juga bisa disisihkan dari Dana Bebas rekening pilihan ke satu kantong. Alokasi tabungan mengurangi sisa jatah sumber dan menambah saldo kantong. Koreksi pengeluaran setelah alokasi memperbarui sisa jatah, termasuk jika hasilnya lewat jatah aktif. Saldo kantong yang telah disisihkan tetap sesuai alokasi.
 
 ## Aturan saldo dan transfer
 
@@ -62,7 +68,11 @@ Form limit Senin–Jumat menyediakan pilihan **Total Senin–Jumat** dan **Per h
 
 Pengguna dapat membuat Goals dengan nominal target dan tanggal opsional. Kantong dana per rekening menyimpan nama, nominal, dan tujuan opsional. Progres tujuan menjumlahkan kantong yang terhubung lintas rekening. Dana bebas rekening adalah saldo dikurangi jumlah kantong. Rekening lama tanpa konfigurasi kantong tetap mengikuti penanda tabungan seluruh rekening.
 
-Untuk tahap awal, pengguna mengurangi alokasi kantong sebelum pengeluaran atau transfer yang melebihi Dana Bebas. Validasi juga berlaku pada koreksi transaksi dan saldo awal. Pin akun menampilkan saldo tersedia per rekening di Ringkasan. Nominal favorit dapat dipilih dan diedit sebelum transaksi disimpan.
+Pengeluaran dan pembayaran Tithe memakai Dana Bebas secara default. Pengguna bisa memilih satu kantong untuk membayar seluruh nominal. Saldo rekening dan kantong berkurang bersama. Koreksi dan penghapusan mengembalikan saldo kantong sesuai pengeluaran lama. Transfer yang melebihi Dana Bebas memerlukan pengurangan alokasi kantong lebih dulu. Pin akun menampilkan saldo tersedia per rekening di Ringkasan.
+
+**Tambah dana** pada kartu tujuan memindahkan Dana Bebas ke kantong tujuan baru atau yang sudah terhubung pada rekening pilihan. Tujuan bertenggat menampilkan nominal yang perlu disisihkan setiap tanggal 25 yang tersisa. **Arsipkan tujuan** menyimpan nominal terkumpul saat diarsipkan dan melepas hubungan kantong. Pengguna dapat mempertahankan alokasi kantong atau mengembalikannya ke Dana Bebas.
+
+Di Riwayat, **Cocokkan saldo rekening** menampilkan selisih saldo yang dimasukkan dari bank atau dompet dengan saldo total rekening di PocketPulse. Tombol **Lihat transaksi rekening** membuka riwayat akun tersebut. **Duplikasi** membuka draf baru dari transaksi lama dengan tanggal hari ini di WIB dan meminta pengguna memeriksa isian sebelum menyimpan. Nominal favorit bisa dipilih dan diedit saat mencatat.
 
 Budget Tithe menerima tambahan alokasi manual dengan tanggal dan catatan. Pembayaran merujuk alokasi manual atau 10% pemasukan. Alokasi menjaga saldo rekening, sementara pembayaran menguranginya sesuai pengeluaran yang dicatat.
 

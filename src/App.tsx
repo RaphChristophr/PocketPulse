@@ -214,15 +214,24 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
             navigate(`cashflow?${filters}`)
           }} drillDown={drillDown} />}
         {data && route.screen === 'riwayat' && <History data={data} filters={route.filters} setFilters={setHistoryFilters}
-          edit={item => item.kind === 'transaction' && !item.titheIncomeId ? openTransaction(item.item) : setEditor(item)} />}
-        {data && route.screen === 'budget' && <Budgets data={data} week={week} period={period} setWeek={setWeek} setPeriod={setPeriod} mode={mode} setMode={setMode}
+          edit={item => {
+            if (item.kind !== 'transaction' || !item.item) {
+              if (item.kind === 'transaction') openTransaction()
+              else setEditor(item)
+              return
+            }
+            setToast(null)
+            setEditor({ ...item, onDuplicate: tx => setEditor({ kind: 'transaction', duplicate: tx }) })
+          }} />}
+        {data && route.screen === 'budget' && <Budgets data={data} day={day} week={week} period={period} setWeek={setWeek} setPeriod={setPeriod} mode={mode} setMode={setMode}
           edit={setEditor} save={save} notify={notify} drillDown={drillDown} />}
-        {data && route.screen === 'goals' && <Goals data={data} save={save} notify={notify} />}
+        {data && route.screen === 'goals' && <Goals data={data} day={day} save={save} notify={notify} />}
         {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed}
           account={account} cloudSync={cloudSync} />}
       </main>
     </div>
-    {editor && data && <EditorDialog editor={editor} data={data} day={day} save={save} onSaved={onSaved} close={() => setEditor(null)} />}
+    {editor && data && <EditorDialog key={editor.kind === 'transaction' && editor.duplicate ? 'duplicate' : editor.kind}
+      editor={editor} data={data} day={day} save={save} onSaved={onSaved} close={() => setEditor(null)} />}
     {toast && <div className="toast" data-transaction={Boolean(toast.transaction)}>
       <div className="toast-body">
         <div role="status">

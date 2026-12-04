@@ -1,15 +1,16 @@
 import { t } from './domain/language.ts'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Check, X } from 'lucide-react'
-import { accountTypes, categoryLabel, colors, icons, parseMoney, rupiah, segments, transactionNames, type Account, type Category, type Ledger, type ManualTithe, type Segment, type Transaction } from './domain/finance.ts'
+import { accountTypes, applyPocketExpense, balanceFor, balanceSummary, budgetRows, categoryLabel, colors, icons, moveBudget, parseMoney, periodEnd, rupiah, segments, sum, transactionNames, type Account, type Category, type Ledger, type ManualTithe, type Segment, type Transaction } from './domain/finance.ts'
 import { titheAllocations, titheAmount, titheCategory } from './domain/tithe.ts'
 import { AmountInput, Glyph, Select, VisualPicker } from './ui.tsx'
 
 export type Change = (current: Ledger) => Ledger
 export type Commit = (change: Change) => Promise<Ledger>
-export type Editor = { kind: 'transaction'; item?: Transaction; titheIncomeId?: string } | { kind: 'account'; item?: Account }
+export type Editor = { kind: 'transaction'; item?: Transaction; duplicate?: Transaction; titheIncomeId?: string; onDuplicate?: (tx: Transaction) => void } | { kind: 'account'; item?: Account }
   | { kind: 'manual-tithe'; item?: ManualTithe }
   | { kind: 'category'; item?: Category } | { kind: 'budget'; start: string; segment?: Segment; categoryId?: string; limit?: number }
+  | { kind: 'budget-transfer'; start: string; segment?: Segment; categoryId: string }
 
 export function replaceById<T extends { id: string }>(list: T[], item: T) {
   return list.some(row => row.id === item.id) ? list.map(row => row.id === item.id ? item : row) : [item, ...list]
@@ -25,11 +26,12 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
   const errorSummary = useRef<HTMLParagraphElement>(null)
   const [amountError, setAmountError] = useState('')
   const [busy, setBusy] = useState(false)
+  const saving = useRef(false)
   const linkedId = editor.kind === 'transaction'
     ? editor.titheIncomeId ?? (editor.item?.type === 'expense' ? editor.item.titheIncomeId : undefined)
     : undefined
   const linkedAllocation = linkedId ? titheAllocations(data.transactions, data.manualTithes).find(row => row.income.id === linkedId) : undefined
-  const initialAmount = editor.kind === 'transaction' ? editor.item?.amountIdr ?? linkedAllocation?.outstanding
+  const initialAmount = editor.kind === 'transaction' ? editor.item?.amountIdr ?? editor.duplicate?.amountIdr ?? linkedAllocation?.outstanding
     : editor.kind === 'manual-tithe' ? editor.item?.amountIdr : undefined
   const [amount, setAmount] = useState(initialAmount ?? 0)
   const isTransaction = editor.kind === 'transaction'
@@ -45,16 +47,19 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
   useEffect(() => {
     if (error) errorSummary.current?.focus({ preventScroll: true })
   }, [error])
-  const title = editor.kind === 'transaction' ? (editor.item ? t("Edit transaksi") : t("Catat transaksi"))
+  const title = editor.kind === 'transaction' ? (editor.item ? t("Edit transaksi") : editor.duplicate ? t("Duplikasi transaksi") : t("Catat transaksi"))
+    : editor.kind === 'budget-transfer' ? t('Alokasikan sisa')
     : editor.kind === 'account' ? (editor.item ? t("Edit sumber dana") : t("Tambah sumber dana"))
     : editor.kind === 'category' ? (editor.item ? t("Edit kategori") : t("Tambah kategori"))
     : editor.kind === 'manual-tithe' ? (editor.item ? t("Edit alokasi manual") : t("Tambah alokasi manual")) : t("Atur limit budget")
   async function run(action: () => Promise<void>) {
+    if (saving.current) return
+    saving.current = true
     setError('')
     setBusy(true)
     try { await action() } catch (failure) {
       setError(failure instanceof Error ? failure.message : t("Data gagal disimpan."))
-    } finally { setBusy(false) }
+    } finally { saving.current = false; setBusy(false) }
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -79,6 +84,12 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
     }
     void run(async () => {
       const result = await save(current => {
+        if (editor.kind === 'budget-transfer') {
+          const base = { start: editor.start, from: editor.categoryId, amountIdr: parseMoney(read(form, 'amount'), 1) }
+          return moveBudget(current, read(form, 'destination') === 'savings' && !editor.segment
+            ? { ...base, savings: { accountId: read(form, 'account'), pocketId: read(form, 'pocket') } }
+            : { ...base, ...(editor.segment ? { segment: editor.segment } : {}), to: read(form, 'target') }, day)
+        }
         if (editor.kind === 'manual-tithe') {
           const allocation = {
             id: editor.item?.id ?? crypto.randomUUID(), date: read(form, 'date'),
@@ -94,7 +105,9 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
           let categoryId = read(form, 'category')
           let categories = current.categories
           const titheIncomeId = read(form, 'titheIncomeId')
+          const pocketId = read(form, 'pocket')
           const prior = current.transactions.find(item => item.id === base.id)
+          if (editor.item && !prior) throw new Error(t('Transaksi sudah dihapus.'))
           if (type === 'expense' && titheIncomeId) {
             categoryId = titheCategory.id
             if (!categories.some(item => item.id === categoryId)) categories = [...categories, titheCategory]
@@ -113,9 +126,9 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
             ? { ...base, type, fromAccountId: read(form, 'from'), toAccountId: read(form, 'to') }
             : type === 'income'
               ? { ...base, type, accountId: read(form, 'account'), categoryId, ...(form.has('tithe') ? { tithe: true } : {}) }
-              : { ...base, type, accountId: read(form, 'account'), categoryId, ...(titheIncomeId ? { titheIncomeId } : {}) }
+              : { ...base, type, accountId: read(form, 'account'), categoryId, ...(titheIncomeId ? { titheIncomeId } : {}), ...(pocketId ? { pocketId } : {}) }
           form.set('savedId', tx.id)
-          const next = { ...current, categories, transactions: replaceById(current.transactions, tx) }
+          const next = { ...current, categories, accounts: applyPocketExpense(current, prior, tx), transactions: replaceById(current.transactions, tx) }
           const favorites = current.favorites ?? []
           if (tx.type === 'expense' && !tx.titheIncomeId && read(form, 'favoriteAction')) {
             const others = favorites.filter(item => item.accountId !== tx.accountId || item.categoryId !== tx.categoryId)
@@ -126,7 +139,7 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
         }
         if (editor.kind === 'account') {
           const item: Account = {
-            ...editor.item,
+            ...current.accounts.find(account => account.id === editor.item?.id),
             id: editor.item?.id ?? crypto.randomUUID(), name: read(form, 'name').trim(), type: read(form, 'type') as Account['type'],
             openingBalanceIdr: parseMoney(read(form, 'openingBalance'), Number.MIN_SAFE_INTEGER), openingDate: read(form, 'openingDate'),
             isSavings: form.has('savings'), iconKey: read(form, 'icon') as Account['iconKey'], colorKey: read(form, 'color') as Account['colorKey'],
@@ -185,7 +198,10 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
             ...(current.favorites ? { favorites: current.favorites.filter(favorite => favorite.accountId !== id) } : {}),
           }
         }
-        if (editor.kind === 'transaction') return { ...current, transactions: current.transactions.filter(row => row.id !== editor.item?.id) }
+        if (editor.kind === 'transaction') {
+          const prior = current.transactions.find(row => row.id === editor.item?.id)
+          return { ...current, accounts: applyPocketExpense(current, prior), transactions: current.transactions.filter(row => row.id !== prior?.id) }
+        }
         if (editor.kind === 'budget' && editor.segment) return { ...current, weeklyBudgets: current.weeklyBudgets.filter(row =>
           row.weekStart !== editor.start || row.segment !== editor.segment || row.categoryId !== editor.categoryId) }
         if (editor.kind === 'budget') return { ...current, monthlyBudgets: current.monthlyBudgets.filter(row =>
@@ -218,7 +234,7 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
     <form onSubmit={submit}>
       <div className={isTransaction ? "entry-scroll" : undefined}>
         <fieldset className="fields" disabled={busy}>
-          {editor.kind === 'transaction' && <TransactionFields data={data} day={day} tx={editor.item} linkedId={linkedId} linkedAllocation={linkedAllocation}
+          {editor.kind === 'transaction' && <TransactionFields data={data} day={day} tx={editor.item} duplicate={editor.duplicate} linkedId={linkedId} linkedAllocation={linkedAllocation}
             amount={amount} initialAmount={initialAmount} setAmount={value => { setAmount(value); setAmountError(''); setError('') }}
             amountError={amountError} save={save} />}
           {editor.kind === 'manual-tithe' && <>
@@ -229,12 +245,15 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
           {editor.kind === 'account' && <AccountFields day={day} account={editor.item} />}
           {editor.kind === 'category' && <CategoryFields data={data} category={editor.item} />}
           {editor.kind === 'budget' && <BudgetFields data={data} editor={editor} />}
+          {editor.kind === 'budget-transfer' && <BudgetTransferFields data={data} day={day} editor={editor} />}
         </fieldset>
       </div>
       <div className="editor-footer">
         {error && <p className="form-error" ref={errorSummary} tabIndex={-1} role="alert">{error}</p>}
         <div className="dialog-actions">
           {canDelete && <button className="button danger" type="button" onClick={remove} disabled={busy}>{t("Hapus")}</button>}
+          {editor.kind === 'transaction' && editor.item && editor.onDuplicate && !linkedId && <button className="button secondary" type="button"
+            disabled={busy} onClick={() => { if (editor.item) editor.onDuplicate?.(editor.item) }}>{t("Duplikasi")}</button>}
           {categoryItem && <button className="button secondary" type="button" onClick={() => setCategoryArchived(categoryItem)}
             disabled={busy}>{categoryItem.archived ? t("Aktifkan kembali") : t("Arsipkan")}</button>}
           <button className="button primary" type="submit" disabled={busy}>{busy ? t("Menyimpan…") : isTransaction && Number.isSafeInteger(amount) && amount > 0 ? t("Simpan {amount}", { amount: rupiah(amount) }) : t("Simpan")}</button>
@@ -248,20 +267,90 @@ function Label({ title, children }: { title: string; children: ReactNode }) {
   return <label className="field"><span>{title}</span>{children}</label>
 }
 
-function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, initialAmount, setAmount, amountError, save }: {
-  data: Ledger; day: string; tx?: Transaction; linkedId?: string; linkedAllocation?: ReturnType<typeof titheAllocations>[number];
+function BudgetTransferFields({ data, day, editor }: { data: Ledger; day: string; editor: Extract<Editor, { kind: 'budget-transfer' }> }) {
+  const [target, setTarget] = useState('')
+  const [amount, setAmount] = useState(0)
+  const [accountId, selectAccount] = useState('')
+  const [pocketId, selectPocket] = useState('')
+  const rows = budgetRows(data, editor.start, editor.segment)
+  const source = rows.find(row => row.categoryId === editor.categoryId)
+  const sourceName = data.categories.find(item => item.id === editor.categoryId)?.name
+  const available = source ? Math.max(0, source.limitIdr - source.spent) : 0
+  const targets = data.categories.filter(item => item.type === 'expense' && !item.parentId && !item.archived
+    && item.id !== editor.categoryId && item.id !== titheCategory.id)
+  const canSave = !editor.segment && periodEnd(editor.start) < day
+  const accounts = canSave ? balanceSummary(data).sources.filter(item => item.pockets?.length && item.available > 0) : []
+  const [savings, selectSavings] = useState(canSave && !targets.length)
+  const account = accounts.find(item => item.id === accountId)
+  const pocket = account?.pockets?.find(item => item.id === pocketId)
+  const destination = targets.find(item => item.id === target)
+  const destinationLimit = rows.find(row => row.categoryId === target)?.limitIdr ?? 0
+  const validAmount = Number.isSafeInteger(amount) && amount > 0 && amount <= available
+  return <>
+    <p>{sourceName} · {t('Sisa {amount}', { amount: rupiah(available) })}</p>
+    <input type="hidden" name="destination" value={savings ? 'savings' : 'category'} />
+    {canSave && targets.length > 0 && <div className="segmented" role="group" aria-label={t('Tujuan alokasi')}>
+      <button type="button" aria-pressed={!savings} onClick={() => selectSavings(false)}>{t('Kategori')}</button>
+      <button type="button" aria-pressed={savings} onClick={() => selectSavings(true)}>{t('Tabungan')}</button>
+    </div>}
+    {savings ? <>
+      <Label title={t('Sumber dana')}>
+        <Select required name="account" value={accountId} onChange={event => { selectAccount(event.target.value); selectPocket('') }}>
+          <option value="">{t('Pilih sumber dana')}</option>
+          {accounts.map(item => <option key={item.id} value={item.id}>{item.name} · {rupiah(item.available)}</option>)}
+        </Select>
+      </Label>
+      {!accounts.length && <p className="muted">{t('Butuh rekening dengan kantong dan Dana Bebas. Atur di Goals.')}</p>}
+      <Label title={t('Kantong dana')}>
+        <Select required name="pocket" value={pocketId} onChange={event => selectPocket(event.target.value)}>
+          <option value="">{t('Pilih kantong tujuan.')}</option>
+          {account?.pockets?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </Select>
+      </Label>
+    </> : <Label title={t('Kategori tujuan')}>
+      <Select required name="target" value={target} onChange={event => setTarget(event.target.value)}>
+        <option value="">{t('Pilih kategori')}</option>
+        {targets.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </Select>
+    </Label>}
+    <AmountInput name="amount" label={t('Nominal')} prefix="Rp" onAmount={raw => setAmount(Number(raw))}
+      error={amount > available ? t('Nominal melebihi sisa jatah kategori asal.')
+        : savings && account && amount > account.available ? t('Dana Bebas rekening tidak cukup.') : undefined} />
+    {validAmount && !savings && destination && <div className="muted" aria-live="polite">
+      <p>{sourceName} · {t('Sisa {amount}', { amount: rupiah(available - amount) })}</p>
+      <p>{destination.name} · {t('Jatah aktif')} {rupiah(destinationLimit)} → {rupiah(destinationLimit + amount)}</p>
+    </div>}
+    {validAmount && savings && account && pocket && account.available >= amount && <div className="muted" aria-live="polite">
+      <p>{sourceName} · {t('Sisa {amount}', { amount: rupiah(available - amount) })}</p>
+      <p>{account.name} · {t('Dana Bebas')} {rupiah(account.available)} → {rupiah(account.available - amount)}</p>
+      <p>{pocket.name} · {rupiah(pocket.amountIdr)} → {rupiah(pocket.amountIdr + amount)}</p>
+    </div>}
+  </>
+}
+
+function TransactionFields({ data, day, tx, duplicate, linkedId, linkedAllocation, amount, initialAmount, setAmount, amountError, save }: {
+  data: Ledger; day: string; tx?: Transaction; duplicate?: Transaction; linkedId?: string; linkedAllocation?: ReturnType<typeof titheAllocations>[number];
   amount: number; amountError: string; initialAmount?: number; setAmount: (amount: number) => void; save: Commit;
 }) {
   const saveFavoriteAmounts = (values: number[]) => save(current => ({ ...current, favoriteAmounts: values }))
+  const initial = tx ?? duplicate
   const [tithe, setTithe] = useState(tx?.type === 'income' && tx.tithe === true)
-  const [type, setType] = useState<Transaction['type']>(tx?.type ?? 'expense')
-  const [account, setAccount] = useState(tx?.type !== 'transfer' ? tx?.accountId ?? '' : '')
-  const [category, setCategory] = useState(tx?.type !== 'transfer' ? tx?.categoryId ?? '' : '')
-  const [from, setFrom] = useState(tx?.type === 'transfer' ? tx.fromAccountId : '')
-  const [to, setTo] = useState(tx?.type === 'transfer' ? tx.toAccountId : '')
+  const [type, setType] = useState<Transaction['type']>(initial?.type ?? 'expense')
+  const [account, setAccount] = useState(initial?.type !== 'transfer' ? initial?.accountId ?? '' : '')
+  const [pocketId, setPocketId] = useState(tx?.type === 'expense' ? tx.pocketId ?? '' : '')
+  const [category, setCategory] = useState(initial && initial.type !== 'transfer' && data.categories.some(item => item.id === initial.categoryId && (!item.archived || tx))
+    ? initial.categoryId : '')
+  const [from, setFrom] = useState(initial?.type === 'transfer' ? initial.fromAccountId : '')
+  const [to, setTo] = useState(initial?.type === 'transfer' ? initial.toAccountId : '')
   const [favoriteAction, setFavoriteAction] = useState('')
   const [categoryMode, setCategoryMode] = useState<'quick' | 'all' | 'new'>('quick')
   const [categoryQuery, setCategoryQuery] = useState('')
+  const selectedAccount = data.accounts.find(item => item.id === account)
+  const pockets = selectedAccount?.pockets ?? []
+  const priorExpense = tx?.type === 'expense' && tx.accountId === account ? tx : undefined
+  const pocketBalance = (pocket: typeof pockets[number]) => pocket.amountIdr + (priorExpense?.pocketId === pocket.id ? priorExpense.amountIdr : 0)
+  const freeFunds = selectedAccount ? balanceFor(selectedAccount, data.transactions) - sum(pockets.map(pocket => pocket.amountIdr))
+    + (priorExpense && !priorExpense.pocketId ? priorExpense.amountIdr : 0) : 0
   const originalCategory = tx?.type !== 'transfer' ? tx?.categoryId : undefined
   const matched = data.categories.filter(item => item.type === type && item.id !== titheCategory.id
     && (!item.archived || item.id === originalCategory))
@@ -290,10 +379,14 @@ function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, 
   }
   const favoriteButton = (item: typeof favorites[number]) => <button className="button secondary" type="button" key={JSON.stringify(item)}
     aria-pressed={!creating && item.accountId === account && item.categoryId === category} onClick={() => {
-    setAccount(item.accountId)
+    chooseAccount(item.accountId)
     chooseCategory(item.categoryId)
   }}><span>{data.categories.find(category => category.id === item.categoryId)?.name}</span>
     <small>{data.accounts.find(account => account.id === item.accountId)?.name}</small></button>
+  function chooseAccount(value: string) {
+    if (value !== account) setPocketId('')
+    setAccount(value)
+  }
   const accountField = (title: string, inputName: string, value: string, update: (value: string) => void) =>
     <VisualPicker label={title} name={inputName} value={value} placeholder={t("Pilih sumber dana")} options={data.accounts}
       onChange={value => { update(value); setFavoriteAction('') }} />
@@ -306,6 +399,8 @@ function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, 
         <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" onAmount={raw => setAmount(Number(raw))}
           error={amountError} favorites={data.favoriteAmounts ?? []} onFavoritesChange={saveFavoriteAmounts} />
       </div>
+      {duplicate && duplicate.type !== 'transfer' && data.categories.some(item => item.id === duplicate.categoryId && item.archived)
+        && !category && <p className="muted">{t("Kategori asal diarsipkan. Pilih kategori aktif.")}</p>}
       <input type="hidden" name="type" value={type} />
       {type === 'expense' && !tx && !linkedId && favorites.length > 0 && <div className="favorite-buttons" role="group" aria-label={t("Favorit transaksi")}>
         <span className="favorite-label">{t("Favorit transaksi")}</span>
@@ -350,10 +445,20 @@ function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, 
         </>}
       </fieldset>}
       <div className="form-columns transaction-details">
-        {type !== 'transfer' && accountField(t("Sumber dana"), 'account', account, setAccount)}
+        {type !== 'transfer' && accountField(t("Sumber dana"), 'account', account, chooseAccount)}
         <Label title={t("Tanggal")}><input required name="date" type="date" min={linkedAllocation?.income.date} max={day} defaultValue={tx?.date ?? day} /></Label>
       </div>
-      <Label title={t("Catatan (opsional)")}><input name="note" placeholder={t("Contoh: makan siang")} maxLength={160} defaultValue={tx?.note} /></Label>
+      {type === 'expense' && pockets.length > 0 && <>
+        <Label title={t('Bayar dari')}>
+          <Select name="pocket" value={pocketId} onChange={event => setPocketId(event.target.value)}>
+            <option value="">{t('Dana Bebas')} · {rupiah(freeFunds)}</option>
+            {pockets.map(pocket => <option key={pocket.id} value={pocket.id}>{pocket.name} · {rupiah(pocketBalance(pocket))}</option>)}
+          </Select>
+        </Label>
+        {!pocketId && amount > freeFunds && pockets.some(pocket => pocket.amountIdr > 0) && <p className="muted">
+          {t('Dana Bebas kurang {amount}. Pilih kantong atau ubah nominal.', { amount: rupiah(amount - freeFunds) })}</p>}
+      </>}
+      <Label title={t("Catatan (opsional)")}><input name="note" placeholder={t("Contoh: makan siang")} maxLength={160} defaultValue={initial?.note} /></Label>
       {type === 'expense' && !linkedId && account && activeCategoryIds.has(category) && !creating && <>
         <input type="hidden" name="favoriteAction" value={favoriteAction} />
         <label className="checkbox"><input type="checkbox" checked={isFavorite} onChange={event => {
@@ -402,6 +507,7 @@ function CategoryFields({ category, data }: { category?: Category; data: Ledger 
   const [type, setType] = useState(category?.type ?? 'expense')
   const hasChildren = data.categories.some(item => item.parentId === category?.id && item.parentId)
   const hasBudget = [...data.weeklyBudgets, ...data.monthlyBudgets].some(item => item.categoryId === category?.id)
+    || data.budgetTransfers?.some(item => item.from === category?.id || item.to === category?.id)
   return <>
     <Label title={t("Nama kategori")}><input required name="name" maxLength={60} defaultValue={category?.name} /></Label>
     <Label title={t("Jenis")}><Select name="type" value={type} onChange={event => setType(event.target.value as Category['type'])}>

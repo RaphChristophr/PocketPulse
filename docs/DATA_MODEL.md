@@ -64,3 +64,16 @@ Kategori dengan `archived: true` tetap tersimpan dengan ID yang sama. Riwayat da
 - Cashflow mengelompokkan pemasukan dan pengeluaran menurut periode yang dipilih berdasarkan tanggal transaksi. Defaultnya tanggal 25–24. Pilihan lain memakai Senin–Minggu atau tanggal 1 sampai akhir bulan kalender. Arus kas bersih adalah pemasukan dikurangi pengeluaran, tanpa saldo awal dan transfer. Pengeluaran subkategori masuk satu kali ke kategori induk.
 - Progres **To payday** adalah bagian hari kalender yang sudah lewat sejak tanggal 25 sebelumnya menuju tanggal 25 berikutnya, berdasarkan hari di WIB. Pada tanggal gajian, tampilkan 100% dan nol hari lagi.
 - Turunkan periode dan bagian minggu dari tanggal transaksi. Hitung saldo dan rekap dari catatan yang tersimpan setiap kali datanya berubah.
+
+### Perbandingan dengan budget awal
+
+- Limit awal tetap di `weeklyBudgets` atau `monthlyBudgets`. Setiap `budgetTransfers` mencatat awal periode, bagian minggu jika ada, kategori asal, nominal, dan tujuan berupa kategori atau referensi rekening dan kantong. Hitung limit aktif dari limit awal ditambah transfer masuk, dikurangi transfer keluar dan tabungan. Gunakan pengeluaran aktual yang sama untuk kedua pembanding. CSV budget memakai jatah aktif.
+- Hitung `kelebihanAwal = max(0, terpakai - limitAwal)` dan `sisaAktif = limitAktif - terpakai`. Hanya kategori dengan `kelebihanAwal > 0` masuk filter **Lewat budget awal**. Limit awal kosong tampil sebagai **Belum diatur**. Limit awal Rp0 tetap merupakan pembanding yang sah.
+- Untuk data lama tanpa riwayat, gunakan limit tersimpan sebagai titik awal sejak fitur mulai berlaku. Riwayat limit sebelum itu tidak bisa direkonstruksi dari snapshot. Salin rencana awal ke periode berikutnya tanpa membawa penyesuaian dari periode sebelumnya.
+- Saat konfirmasi, baca ulang snapshot dan batasi alokasi ke sisa jatah aktif. Alokasi tabungan hanya tersedia untuk periode 25–24 yang sudah ditutup dan juga dibatasi Dana Bebas. Simpan pengurangan jatah dan penambahan kantong dalam satu operasi. Koreksi belanja berikutnya dapat membuat sisa aktif negatif tanpa membatalkan alokasi tabungan. Rujuk [keputusan alokasi setelah penutupan periode](decisions/2026-12-04-alokasi-sisa-budget.md).
+
+### Pengeluaran dari kantong dan arsip tujuan
+
+- Pengeluaran dapat menyimpan `pocketId` yang merujuk kantong pada `accountId`. Simpan pengeluaran dan pengurangan nominal kantong dalam satu operasi. Koreksi mengembalikan debit kantong lama dan menerapkan debit baru. Penghapusan mengembalikan debit lama. Kantong yang masih dirujuk transaksi harus tersedia untuk koreksi.
+- `goals[].archived` opsional dan menyimpan tanggal serta nominal terkumpul saat arsip. Pengarsipan melepas hubungan kantong pada operasi yang sama. Untuk tujuan aktif, hitung kebutuhan per gajian dengan membagi sisa target dengan jumlah tanggal 25 sejak hari ini hingga tenggat, lalu bulatkan ke atas. Jika tidak ada tanggal gajian tersisa, tampilkan seluruh sisa target.
+- Pencocokan saldo menghitung saldo bank atau dompet yang dimasukkan dikurangi saldo total rekening yang tercatat. Angka pembanding hanya berada di form.

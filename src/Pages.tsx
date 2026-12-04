@@ -1,10 +1,10 @@
 import { getLanguage, setLanguage, t } from './domain/language.ts'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileUp, ListFilter, Plus, Search, Smartphone, X } from 'lucide-react'
-import { accountTypes, addDays, addMonths, budgetRows, categoryContains, categoryLabel, csv, emptyLedger, monthlyLimitsToCopy, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, spentBy, today, transactionNames, validateLedger, type Ledger, type Segment } from './domain/finance.ts'
+import { accountTypes, addDays, addMonths, balanceFor, budgetRows, categoryContains, categoryLabel, csv, emptyLedger, monthlyLimitsToCopy, originalBudgetOverage, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, spentBy, today, transactionNames, validateLedger, type Ledger, type Segment } from './domain/finance.ts'
 import { TransactionRow } from './Dashboard'
 import { type Commit, type Editor } from './Editors'
-import { download, Empty, Glyph, Select } from './ui'
+import { AmountInput, download, Empty, Glyph, Select } from './ui'
 import { Tithe } from './Tithe'
 import { titheCategory } from './domain/tithe.ts'
 import { ReminderSettings } from './ReminderSettings'
@@ -63,6 +63,41 @@ const historyKinds = [
   { id: 'income', Icon: ArrowDownLeft, color: 'jade' },
   { id: 'transfer', Icon: ArrowLeftRight, color: 'slate' },
 ] as const
+
+function ReconcileBalance({ data, account, showTransactions }: {
+  data: Ledger; account: string; showTransactions: (accountId: string) => void;
+}) {
+  const [selectedId, select] = useState(account)
+  const [reported, setReported] = useState('')
+  const source = data.accounts.find(item => item.id === selectedId)
+  const recorded = source ? balanceFor(source, data.transactions) : 0
+  const difference = Number(reported) - recorded
+  return <details className="panel history-reconcile">
+    <summary>{t("Cocokkan saldo rekening")}</summary>
+    <div className="fields">
+      <div className="form-columns">
+        <label className="field"><span>{t("Sumber dana")}</span>
+          <Select value={selectedId} onChange={event => { select(event.target.value); setReported('') }}>
+            <option value="">{t("Pilih sumber dana")}</option>
+            {data.accounts.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
+          </Select>
+        </label>
+        {source && <AmountInput key={source.id} name="reportedBalance" label={t("Saldo dari bank atau dompet")} prefix="Rp" signed onAmount={setReported} />}
+      </div>
+      {source && <>
+        <div aria-live="polite">
+          <p>{t("Saldo PocketPulse")} <strong>{rupiah(recorded)}</strong></p>
+          {/^-?\d+$/.test(reported) && <p>{Number.isSafeInteger(Number(reported)) && Number.isSafeInteger(difference)
+            ? difference === 0 ? t("Saldo cocok.") : t("Saldo bank atau dompet {amount} {direction} dari PocketPulse.", {
+              amount: rupiah(Math.abs(difference)), direction: t(difference > 0 ? "lebih tinggi" : "lebih rendah"),
+            })
+            : t("Nominal di luar batas yang diperbolehkan.")}</p>}
+        </div>
+        <div><button className="button secondary" onClick={() => showTransactions(source.id)}>{t("Lihat transaksi rekening")}</button></div>
+      </>}
+    </div>
+  </details>
+}
 
 export function History({ data, filters, setFilters, edit }: {
   data: Ledger; filters: URLSearchParams; setFilters: (filters: URLSearchParams) => void; edit: (editor: Editor) => void;
@@ -129,6 +164,8 @@ export function History({ data, filters, setFilters, edit }: {
         {segment && <><span>{t(segments[segment])}</span><button className="text-button" onClick={() => change('bagian', '')}>{t("Hapus filter bagian")}</button></>}
         <button className="text-button" onClick={() => setFilters(new URLSearchParams())}>{t("Hapus semua filter")}</button>
       </div>}
+      {data.accounts.length > 0 && <ReconcileBalance data={data} account={account}
+        showTransactions={accountId => setFilters(new URLSearchParams({ akun: accountId }))} />}
       <div className="history-rows">
         {rows.length ? rows.map(tx => <TransactionRow key={tx.id} tx={tx} data={data} onClick={() => edit({ kind: 'transaction', item: tx })} />)
           : <Empty>{t("Tidak ada transaksi untuk filter ini.")}</Empty>}
@@ -137,13 +174,14 @@ export function History({ data, filters, setFilters, edit }: {
   </>
 }
 
-export function Budgets({ data, week, period, setWeek, setPeriod, mode, setMode, edit, save, notify, drillDown }: {
-  data: Ledger; week: string; period: string; setWeek: (day: string) => void; setPeriod: (day: string) => void;
+export function Budgets({ data, day, week, period, setWeek, setPeriod, mode, setMode, edit, save, notify, drillDown }: {
+  data: Ledger; day: string; week: string; period: string; setWeek: (day: string) => void; setPeriod: (day: string) => void;
   mode: 'weekly' | 'monthly'; setMode: (mode: 'weekly' | 'monthly') => void; edit: (editor: Editor) => void;
   save: Commit; notify: (message: string) => void; drillDown: (category: string, start: string, end: string, section?: Segment) => void;
 }) {
   const [copying, setCopying] = useState(false)
   const [previewPeriod, setPreviewPeriod] = useState('')
+  const [overOriginal, setOverOriginal] = useState(false)
   const weekly = mode === 'weekly'
   const start = weekly ? week : period
   const end = weekly ? addDays(start, 6) : periodEnd(start)
@@ -191,6 +229,8 @@ export function Budgets({ data, week, period, setWeek, setPeriod, mode, setMode,
       <div className="date-control"><button className="icon-button" aria-label={t("Periode sebelumnya")} onClick={() => step(-1)}><ChevronLeft size={18} /></button>
         <span><CalendarDays size={16} />{rangeLabel(start, end)}</span>
         <button className="icon-button" aria-label={t("Periode berikutnya")} onClick={() => step(1)}><ChevronRight size={18} /></button></div>
+      <button className="button secondary budget-original-filter" type="button" aria-pressed={overOriginal}
+        onClick={() => setOverOriginal(value => !value)}>{t('Lewat budget awal')}</button>
       {weekly && !weekHasLimits && lastWeekHasLimits && <button className="button secondary" disabled={copying} onClick={() => void copy()}>{t("Salin limit minggu lalu")}</button>}
       {monthlyPreview.length > 0 && <button className="button secondary" type="button" disabled={copying} aria-expanded={previewPeriod === period}
         onClick={() => setPreviewPeriod(previewPeriod === period ? '' : period)}>{t("Salin limit periode lalu")}</button>}
@@ -208,9 +248,12 @@ export function Budgets({ data, week, period, setWeek, setPeriod, mode, setMode,
     </section>}
     <div className="budget-stack">{blocks.map(segment => {
       const rows = budgetRows(data, start, segment)
-      const listed = categories.filter(item => rows.some(row => row.categoryId === item.id)
-        || spentBy(data.transactions, item.id, start, end, segment, data.categories) > 0)
-      const canAdd = categories.some(item => !item.archived && !rows.some(row => row.categoryId === item.id))
+      const listed = categories.filter(item => {
+        const row = rows.find(row => row.categoryId === item.id)
+        if (overOriginal) return originalBudgetOverage(row) > 0
+        return row || spentBy(data.transactions, item.id, start, end, segment, data.categories) > 0
+      })
+      const canAdd = !overOriginal && categories.some(item => !item.archived && !rows.some(row => row.categoryId === item.id && row.originalIdr !== undefined))
       return <section className="panel budget-panel" key={segment ?? 'monthly'}>
         <div className="panel-heading"><div><h2>{segment ? t(segments[segment]) : t("Periode gajian")}</h2>
           <p>{segment ? t("Jatah per kategori") : rangeLabel(start, end)}</p></div>
@@ -219,15 +262,24 @@ export function Budgets({ data, week, period, setWeek, setPeriod, mode, setMode,
           const row = rows.find(item => item.categoryId === category.id)
           const spent = row?.spent ?? spentBy(data.transactions, category.id, start, end, segment, data.categories)
           const remaining = row ? row.limitIdr - spent : 0
+          const originalOverage = originalBudgetOverage(row)
           const detail = segment === 'weekdays' ? [start, addDays(start, 4)] : segment === 'saturday' ? [addDays(start, 5), addDays(start, 5)] : segment === 'sunday' ? [end, end] : [start, end]
           return <div className="budget-row" key={category.id}>
             <button className="budget-category" onClick={() => drillDown(category.id, detail[0], detail[1], segment)}><Glyph item={category} /><strong>{category.name}</strong></button>
-            <div className="budget-row-value"><span>{t("Jatah")}</span><strong>{row ? rupiah(row.limitIdr) : t("Belum diatur")}</strong></div>
+            <div className="budget-row-value"><span>{t("Jatah aktif")}</span><strong>{row ? rupiah(row.limitIdr) : t("Belum diatur")}</strong>
+              {row && (row.originalIdr !== row.limitIdr || overOriginal) && <small>{t('Budget awal')} {row.originalIdr === undefined ? t('Belum diatur') : rupiah(row.originalIdr)}</small>}</div>
             <div className="budget-row-value"><span>{t("Terpakai")}</span><strong>{rupiah(spent)}</strong></div>
-            <div className="budget-row-value"><span>{t("Sisa")}</span><strong className={remaining < 0 ? 'danger-text' : ''}>{row ? remaining < 0 ? t("Lewat {amount}", { amount: rupiah(-remaining) }) : rupiah(remaining) : '—'}</strong></div>
-            {(row || !category.archived) && <button className="text-button" onClick={() => edit({ kind: 'budget', start, segment, categoryId: category.id, limit: row?.limitIdr })}>{row ? 'Edit' : t("Atur")}</button>}
+            <div className="budget-row-value"><span>{t("Sisa")}</span><strong className={remaining < 0 ? 'danger-text' : ''}>{row ? remaining < 0 ? t("Lewat {amount}", { amount: rupiah(-remaining) }) : rupiah(remaining) : '—'}</strong>
+              {originalOverage > 0 && <small className="danger-text">{t('Lewat budget awal {amount}', { amount: rupiah(originalOverage) })}</small>}</div>
+            <div className="budget-row-actions">
+              {(row?.originalIdr !== undefined || !category.archived) && <button className="text-button" onClick={() => edit({ kind: 'budget', start, segment, categoryId: category.id, limit: row?.originalIdr })}>
+                {row?.originalIdr === undefined ? t("Atur") : t('Edit')}</button>}
+              {remaining > 0 && ((!segment && end < day) || categories.some(item => item.id !== category.id && !item.archived)) &&
+                <button className="text-button" onClick={() => edit({ kind: 'budget-transfer', start, segment, categoryId: category.id })}>{t('Alokasikan sisa')}</button>}
+            </div>
           </div>
-        }) : <Empty>{categories.length ? t("Belum ada limit atau pengeluaran di bagian ini.") : t("Tambahkan kategori pengeluaran di Pengaturan.")}</Empty>}
+        }) : <Empty>{overOriginal ? t('Tidak ada kategori yang lewat budget awal.')
+          : categories.length ? t("Belum ada limit atau pengeluaran di bagian ini.") : t("Tambahkan kategori pengeluaran di Pengaturan.")}</Empty>}
       </section>
     })}{!weekly && <Tithe data={data} period={period} edit={edit} />}</div>
   </>
@@ -246,17 +298,22 @@ export function exportRecords(data: Ledger, kind: 'transactions' | 'weekly' | 'm
           account(tx.type === 'transfer' ? tx.fromAccountId : tx.accountId), tx.type === 'transfer' ? account(tx.toAccountId) : '',
           t(segments[segmentFor(tx.date)]), periodStart(tx.date), tx.note])])
   }
-  if (kind === 'weekly') return csv([[t("Awal minggu"), t("Akhir minggu"), 'Bagian', t("Kategori"), t("Jatah IDR"), t("Terpakai IDR"), t("Sisa IDR")],
-    ...data.weeklyBudgets.map(row => {
-      const end = addDays(row.weekStart, 6)
-      const spent = spentBy(data.transactions, row.categoryId, row.weekStart, end, row.segment, data.categories)
-      return [row.weekStart, end, t(segments[row.segment]), category(row.categoryId), row.limitIdr, spent, row.limitIdr - spent]
-    })])
-  return csv([[t("Awal periode"), t("Akhir periode"), t("Kategori"), t("Jatah IDR"), t("Terpakai IDR"), t("Sisa IDR")], ...data.monthlyBudgets.map(row => {
-    const end = periodEnd(row.periodStart)
-    const spent = spentBy(data.transactions, row.categoryId, row.periodStart, end, undefined, data.categories)
-    return [row.periodStart, end, category(row.categoryId), row.limitIdr, spent, row.limitIdr - spent]
-  })])
+  const amounts = (row: ReturnType<typeof budgetRows>[number]) => [category(row.categoryId), row.limitIdr, row.spent, row.limitIdr - row.spent]
+  const columns = [t("Kategori"), t("Jatah IDR"), t("Terpakai IDR"), t("Sisa IDR")]
+  if (kind === 'weekly') {
+    const scopes = new Map<string, { start: string; segment: Segment }>()
+    for (const { weekStart: start, segment } of data.weeklyBudgets) scopes.set(`${start}:${segment}`, { start, segment })
+    for (const { start, segment } of data.budgetTransfers ?? []) {
+      if (segment) scopes.set(`${start}:${segment}`, { start, segment })
+    }
+    return csv([[t("Awal minggu"), t("Akhir minggu"), t("Bagian"), ...columns],
+      ...[...scopes.values()].flatMap(({ start, segment }) => budgetRows(data, start, segment)
+        .map(row => [start, addDays(start, 6), t(segments[segment]), ...amounts(row)]))])
+  }
+  const periods = new Set(data.monthlyBudgets.map(row => row.periodStart))
+  for (const { start, segment } of data.budgetTransfers ?? []) if (!segment) periods.add(start)
+  return csv([[t("Awal periode"), t("Akhir periode"), ...columns],
+    ...[...periods].flatMap(start => budgetRows(data, start).map(row => [start, periodEnd(start), ...amounts(row)]))])
 }
 
 export function Settings({ data, save, edit, notify, install, installed, account, cloudSync }: {

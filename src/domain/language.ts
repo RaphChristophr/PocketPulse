@@ -428,6 +428,56 @@ Tambahkan sumber dana di Pengaturan terlebih dahulu.|Add an account in Settings 
 Seluruh saldo rekening ini masih disisihkan. Atur kantong untuk mengubah pembagiannya.|This account is fully reserved. Set up pockets to change its allocation.
 Atur kantong untuk mulai menyisihkan sebagian saldo.|Set up pockets to reserve part of the balance.
 Tambahkan alokasi manual atau centang Sisihkan Tithe (10%) saat mencatat pemasukan.|Add a manual allocation or select Set aside Tithe (10%) when recording income.
+Duplikasi|Duplicate
+Duplikasi transaksi|Duplicate transaction
+Kategori asal diarsipkan. Pilih kategori aktif.|The original category is archived. Choose an active category.
+Transaksi sudah dihapus.|The transaction has been deleted.
+Bayar dari|Pay from
+Dana Bebas kurang {amount}. Pilih kantong atau ubah nominal.|Free funds are short by {amount}. Select a pocket or change the amount.
+Dana bebas tidak cukup. Pilih kantong atau kurangi alokasinya.|Free funds are insufficient. Select a pocket or reduce its allocation.
+Kantong pengeluaran tidak ditemukan.|The spending pocket could not be found.
+Saldo kantong tidak cukup.|The pocket balance is insufficient.
+Kantong masih digunakan oleh transaksi.|Transactions still use this pocket.
+Cocokkan saldo rekening|Reconcile account balance
+Saldo dari bank atau dompet|Bank or wallet balance
+Saldo PocketPulse|PocketPulse balance
+Saldo cocok.|Balances match.
+Saldo bank atau dompet {amount} {direction} dari PocketPulse.|The bank or wallet balance is {amount} {direction} than PocketPulse.
+lebih tinggi|higher
+lebih rendah|lower
+Lihat transaksi rekening|View account transactions
+Tambah dana|Add funds
+Arsipkan tujuan|Archive goal
+Tujuan diarsipkan|Archived goals
+Tujuan sudah tidak aktif.|This goal is no longer active.
+Tujuan tidak valid.|Invalid goal.
+Kantong dana tidak valid.|Invalid money pocket.
+Dana Bebas rekening tidak cukup.|This account has insufficient free funds.
+Kantong tujuan tidak ditemukan.|The goal pocket could not be found.
+Dana ditambahkan ke tujuan|Funds added to the goal
+Buat kantong baru|Create a pocket
+Belum ada rekening dengan Dana Bebas.|No account has free funds.
+Progres saat ini disimpan ke arsip. Pilih penggunaan dana di kantong tujuan.|The archive keeps your current progress. Choose what to do with the funds in the goal's pockets.
+Penggunaan dana|Use of funds
+Tetap disisihkan di kantong|Keep funds in their pockets
+Kembalikan ke Dana Bebas|Return to free funds
+{amount} per gajian ({count} tersisa)|{amount} per payday ({count} remaining)
+Masih perlu {amount} sebelum tenggat.|You still need {amount} by the deadline.
+Alokasikan sisa|Allocate remaining budget
+Kategori tujuan|Destination category
+Tujuan alokasi|Allocation destination
+Jatah aktif|Active limit
+Budget awal|Original budget
+Lewat budget awal|Over original budget
+Lewat budget awal {amount}|{amount} over original budget
+Tidak ada kategori yang lewat budget awal.|No categories are over their original budgets.
+Pilih kategori tujuan yang aktif.|Choose an active destination category.
+Nominal melebihi sisa jatah kategori asal.|The amount exceeds the source category's remaining budget.
+Pemindahan jatah tidak valid.|Invalid budget allocation.
+Limit awal terlalu rendah untuk pemindahan jatah yang sudah dibuat.|The original limit is too low for the existing budget allocations.
+Tabungan tersedia setelah periode gajian berakhir.|Saving is available after the pay period ends.
+Pilih kantong tujuan.|Choose a destination pocket.
+Butuh rekening dengan kantong dan Dana Bebas. Atur di Goals.|Set up an account with a money pocket and free funds in Goals.
 `.trim().split('\n').map(line => line.split('|') as [string, string]))
 
 export function t(source: string, params?: Record<string, string | number>, selected = getLanguage()) {

@@ -11,11 +11,13 @@ export function TransactionRow({ tx, data, onClick }: { tx: Transaction; data: L
   const category = tx.type === 'transfer' ? undefined : data.categories.find(item => item.id === tx.categoryId)
   const name = (id: string) => data.accounts.find(account => account.id === id)?.name
   const account = tx.type === 'transfer' ? `${name(tx.fromAccountId)} → ${name(tx.toAccountId)}` : name(tx.accountId)
+  const pocket = tx.type === 'expense' && tx.pocketId
+    ? data.accounts.find(item => item.id === tx.accountId)?.pockets?.find(item => item.id === tx.pocketId)?.name : undefined
   const prefix = tx.type === 'expense' ? '−' : tx.type === 'income' ? '+' : ''
   const label = category ? categoryLabel(data.categories, category) : t(transactionNames[tx.type])
   return <button className="transaction-row" onClick={onClick}>
     {tx.type === 'transfer' ? <span className="glyph" data-color="slate"><ArrowLeftRight size={17} aria-hidden="true" /></span> : <Glyph item={category} />}
-    <span className="item-main"><strong>{tx.note || label}</strong><small>{account}{tx.note && <><br />{label}</>}</small></span>
+    <span className="item-main"><strong>{tx.note || label}</strong><small>{account}{pocket && ` · ${pocket}`}{tx.note && <><br />{label}</>}</small></span>
     <span className="item-end"><strong className={tx.type === 'income' ? 'income-text' : ''}>{prefix}{rupiah(tx.amountIdr)}</strong><small>{shortDate(tx.date)}</small></span>
     <Pencil className="row-edit-icon" size={16} aria-hidden="true" /><span className="sr-only">{t("Edit transaksi")}</span>
   </button>

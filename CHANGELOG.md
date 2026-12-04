@@ -4,6 +4,13 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Alokasi budget, Goals, dan Riwayat
+
+- Pindahkan sisa budget ke kategori lain atau sisihkan sisa periode gajian yang sudah ditutup ke kantong. Filter **Lewat budget awal** tetap membandingkan pengeluaran dengan rencana awal. Salin limit tetap memakai rencana awal.
+- Tambah dana dari Goals, lihat kebutuhan per gajian, arsipkan tujuan, dan bayar pengeluaran langsung dari satu kantong. Koreksi atau penghapusan transaksi mengembalikan debit kantong lama.
+- Cocokkan saldo rekening serta buat draf duplikasi transaksi dari Riwayat.
+- 27 tes dan build lulus. Chromium pada lebar 320 dan 1440 px memverifikasi alur, validasi, navigasi keyboard, dan buka ulang offline. Unduh dan pemulihan backup mempertahankan seluruh snapshot di profil bersih. Snapshot JSONB yang sudah ada menerima field opsional. Vercel Preview dan uji cloud lintas perangkat masih tertunda.
+
 ### 4 Desember 2026 WIB — Tambahkan pilihan tema
 
 - Pilih **Ikuti perangkat**, **Terang**, atau **Gelap** di Pengaturan. Tema mengikuti perangkat secara default dan pilihan tersimpan lokal, termasuk saat aplikasi dibuka offline.
