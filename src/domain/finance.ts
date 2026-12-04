@@ -1,3 +1,4 @@
+import type { SalaryAllocation, SalaryPlan } from './salary.ts'
 import { getLocale, t } from './language.ts'
 import { isTitheIncome, titheAllocations, titheAmount, titheCategory } from './tithe.ts'
 
@@ -22,7 +23,7 @@ export type Account = Appearance & { id: string; name: string; type: keyof typeo
 export type Category = Appearance & { id: string; name: string; type: 'income' | 'expense'; parentId?: string; archived?: boolean }
 type TransactionBase = { id: string; date: string; amountIdr: number; note: string }
 export type Transaction = TransactionBase & (
-  { type: 'income'; accountId: string; categoryId: string; tithe?: boolean } |
+  { type: 'income'; accountId: string; categoryId: string; tithe?: boolean; salaryAllocations?: SalaryAllocation[] } |
   { type: 'expense'; accountId: string; categoryId: string; titheIncomeId?: string; pocketId?: string } |
   { type: 'transfer'; fromAccountId: string; toAccountId: string }
 )
@@ -34,7 +35,7 @@ export type BudgetTransfer = { start: string; from: string; amountIdr: number } 
   { segment?: Segment; to: string; savings?: never } |
   { segment?: never; to?: never; savings: { accountId: string; pocketId: string } }
 )
-export type Ledger = { schemaVersion: 1; demo: boolean; accounts: Account[]; categories: Category[]; transactions: Transaction[]; monthlyBudgets: MonthlyBudget[]; weeklyBudgets: WeeklyBudget[]; favorites?: Favorite[]; goals?: Goal[]; manualTithes?: ManualTithe[]; pinnedAccountIds?: string[]; favoriteAmounts?: number[]; budgetTransfers?: BudgetTransfer[] }
+export type Ledger = { schemaVersion: 1; demo: boolean; accounts: Account[]; categories: Category[]; transactions: Transaction[]; monthlyBudgets: MonthlyBudget[]; weeklyBudgets: WeeklyBudget[]; favorites?: Favorite[]; goals?: Goal[]; manualTithes?: ManualTithe[]; pinnedAccountIds?: string[]; favoriteAmounts?: number[]; budgetTransfers?: BudgetTransfer[]; salaryPlan?: SalaryPlan }
 export const emptyLedger = (): Ledger => ({
   schemaVersion: 1, demo: false, accounts: [], categories: [], transactions: [], monthlyBudgets: [], weeklyBudgets: [],
 })
@@ -278,6 +279,15 @@ export function validateLedger(input: unknown): Ledger {
     requireValid(category.type === 'expense' && parent?.type === 'expense' && parent.id !== category.id && !parent.parentId,
       t("Pilih kategori induk pengeluaran yang valid."))
   }
+  if (data.salaryPlan !== undefined) {
+    const plan = data.salaryPlan
+    const pockets = accounts.get(plan?.accountId)?.pockets ?? []
+    requireValid(plan && typeof plan.enabled === 'boolean' && categories.get(plan.categoryId)?.type === 'income'
+      && Array.isArray(plan.rules) && plan.rules.length > 0 && plan.rules.every(rule => rule && pockets.some(pocket => pocket.id === rule.pocketId)
+        && (rule.mode === 'percent' || rule.mode === 'fixed') && Number.isSafeInteger(rule.value) && rule.value > 0)
+      && unique(plan.rules.map(rule => rule.pocketId)) && sum(plan.rules.filter(rule => rule.mode === 'percent').map(rule => rule.value)) <= 10_000,
+    t('Aturan pembagian gaji tidak valid atau total persentase melebihi 100%.'))
+  }
   if (data.favorites !== undefined) {
     requireValid(Array.isArray(data.favorites) && data.favorites.every(item => item && accounts.has(item.accountId)
       && categories.get(item.categoryId)?.type === 'expense'), t("Favorit transaksi tidak valid."))
@@ -302,6 +312,12 @@ export function validateLedger(input: unknown): Ledger {
         requireValid(account.pockets?.some(pocket => pocket.id === tx.pocketId), t('Kantong pengeluaran tidak ditemukan.'))
       }
       if (tx.type === 'income') {
+        if (tx.salaryAllocations !== undefined) {
+          const allocations = tx.salaryAllocations
+          requireValid(Array.isArray(allocations) && allocations.every(item => item && account.pockets?.some(pocket => pocket.id === item.pocketId)
+            && Number.isSafeInteger(item.amountIdr) && item.amountIdr > 0) && unique(allocations.map(item => item.pocketId))
+            && sum(allocations.map(item => item.amountIdr)) <= tx.amountIdr, t('Alokasi gaji melebihi pemasukan atau kantong tidak tersedia.'))
+        }
         requireValid(tx.tithe === undefined || typeof tx.tithe === 'boolean', t("Pilihan Tithe tidak valid."))
         if (tx.tithe) requireValid(titheAmount(tx.amountIdr) > 0, t("Pemasukan terlalu kecil untuk alokasi Tithe."))
       }

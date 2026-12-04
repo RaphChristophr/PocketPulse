@@ -676,3 +676,12 @@ p { line-height: 1.5; }
 .overview-goal { display: grid; gap: var(--space-sm); margin-block: var(--space-sm); }
 .overview-goal:hover { border-color: var(--accent); }
 .reconcile-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+
+.auth-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); margin-top: var(--space-sm); }
+.auth-actions .text-button { min-height: 44px; }
+.auth-notice { padding: var(--space-sm); margin-top: var(--space-sm); background: var(--accent-light); border-radius: var(--control); }
+
+.salary-toggle { min-height: 44px; }
+.salary-rule, .salary-preview { min-width: 0; padding: var(--space-md); border: 1px solid var(--line); border-radius: var(--control); background: var(--wash); }
+.salary-preview { display: grid; gap: var(--space-sm); }
+.salary-preview ul { display: grid; gap: var(--space-xs); padding-inline-start: var(--space-lg); margin: 0; }

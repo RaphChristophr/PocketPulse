@@ -159,6 +159,11 @@ export function Goals({ data, day, save, notify, goalId, addPocketAccount }: {
   function removePocket(accountId: string, id: string) {
     if (!window.confirm(t('Hapus kantong ini? Alokasinya kembali menjadi Dana Bebas dan progres tujuan ikut berubah.'))) return
     void commit(current => {
+      if (current.salaryPlan?.accountId === accountId && current.salaryPlan.rules.some(rule => rule.pocketId === id)) {
+        throw new Error(t('Hapus kantong dari aturan pembagian gaji terlebih dahulu.'))
+      }
+      if (current.transactions.some(tx => tx.type === 'income' && tx.accountId === accountId
+        && tx.salaryAllocations?.some(item => item.pocketId === id))) throw new Error(t('Kantong masih digunakan oleh transaksi.'))
       if (current.transactions.some(tx => tx.type === 'expense' && tx.accountId === accountId && tx.pocketId === id)) {
         throw new Error(t('Kantong masih digunakan oleh transaksi.'))
       }

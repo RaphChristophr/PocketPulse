@@ -7,6 +7,7 @@ import { reconciliationDigest, reconciliationInput } from './domain/reconciliati
 import { type Commit, type Editor } from './Editors'
 import { AmountInput, download, Empty, Glyph, Select } from './ui'
 import { Tithe } from './Tithe'
+import { SalarySettings } from './SalarySettings'
 import { StatementImport } from './StatementImport'
 import { titheCategory } from './domain/tithe.ts'
 import { ReminderSettings } from './ReminderSettings'
@@ -432,6 +433,7 @@ export function Settings({ data, save, edit, notify, install, installed, account
         </Select>
       </section>
       {account && <><CloudSettings account={account} synchronization={cloudSync} notify={notify} /><ReminderSettings ownerId={account.id} /></>}
+      <SalarySettings key={JSON.stringify(data.salaryPlan)} data={data} save={save} notify={notify} />
       <section className="panel"><div className="panel-heading"><div><h2>{t("Sumber dana")}</h2><p>{t("Bank, bank digital, dan tunai")}</p></div>
         <button className="button secondary" onClick={() => edit({ kind: 'account' })}><Plus size={16} /> {t("Tambah")}</button></div>
         {data.accounts.length ? data.accounts.map(item => <button key={item.id} className="manage-row" onClick={() => edit({ kind: 'account', item })}>

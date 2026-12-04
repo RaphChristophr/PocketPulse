@@ -83,3 +83,8 @@ Kategori dengan `archived: true` tetap tersimpan dengan ID yang sama. Riwayat da
 - Foto, hasil OCR mentah, dan draf berada di memori perangkat saat peninjauan. Simpan hanya record transaksi yang disetujui. Nominal tetap Rupiah utuh dan transfer tetap satu record dengan dua akun.
 - ID transaksi impor berasal dari akun, format, hash SHA-256 file, dan posisi baris. Saat menyimpan batch, baca snapshot terbaru lalu lewati ID yang sudah ada. Cocokkan kemungkinan duplikat lain berdasarkan akun, tanggal, nominal dan arah, termasuk kedua sisi transfer. Kemungkinan duplikat dapat disimpan dengan konfirmasi.
 - Seluruh batch melewati validasi akun, kategori, tanggal, dan saldo pada satu transaksi IndexedDB. Model OCR di-cache secara lokal. Rujuk [keputusan pemrosesan OCR](decisions/2026-12-04-ocr-mutasi-lokal.md).
+
+### Aturan pembagian gaji
+
+- `salaryPlan` opsional menyimpan status aktif, rekening penerima, kategori pemasukan, serta aturan per kantong. Persentase disimpan dalam basis point, dengan 100 basis point sama dengan 1%. Pembagian persentase dibulatkan ke bawah ke Rupiah utuh. Nominal tetap menggunakan Rupiah utuh. Jumlah alokasi dibatasi nominal pemasukan.
+- Pemasukan yang menerapkan aturan menyimpan `salaryAllocations` dengan ID kantong dan nominal aktual. Simpan pemasukan dan penambahan kantong dalam satu transaksi IndexedDB. Koreksi menggunakan nominal yang sudah disimpan dan penghapusan membaliknya. Saldo kantong yang sudah digunakan perlu dipulihkan sebelum alokasi lama dapat dibatalkan.

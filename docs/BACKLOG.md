@@ -28,6 +28,15 @@
 - **Release 1.2:** Tithe, subkategori, dan pengingat malam setelah risiko model data serta backend selesai diuji.
 - **Tahap lanjutan:** Google Sheets, impor mutasi, transaksi berulang, multi-user, multi-mata uang, dan aplikasi native.
 
+### Pendaftaran akun dengan email dan Google
+
+**Status** — Pendaftaran publik dipilih pengguna. Form daftar, masuk dengan Google, dan pemulihan kata sandi tersedia lokal. Aktivasi hosted memerlukan konfigurasi email, Google OAuth, dan URL kembali di Supabase.
+
+- **Daftar manual.** Tambahkan **Buat akun** dengan email dan kata sandi. Setelah mendaftar, pandu pengguna memverifikasi email sebelum masuk. Sediakan **Lupa kata sandi** dan penanganan tautan kedaluwarsa. Referensi [Supabase Auth dengan kata sandi](https://supabase.com/docs/guides/auth/passwords).
+- **Lanjutkan dengan Google.** Gunakan Supabase Auth. Tombol yang sama melayani pendaftaran pertama dan login berikutnya. Setelah otorisasi, kembalikan pengguna ke PocketPulse. Tangani pembatalan dan kegagalan tanpa kehilangan akses login email. Referensi [Google OAuth di Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+- **Data akun.** Pertahankan pemisahan data lokal dan cloud berdasarkan ID pengguna. Uji bahwa akun email lama dengan identitas Google yang sesuai tetap membuka catatan lama saat Supabase menautkannya. Jangan gabungkan catatan atau pindahkan data lokal secara otomatis. Rujuk [alur di PRD](PRD.md#pendaftaran-akun-cloud) dan [penautan identitas Supabase](https://supabase.com/docs/guides/auth/auth-identity-linking).
+- **Rencana validasi.** Uji verifikasi email, reset kata sandi, daftar dan masuk Google di PWA iPhone serta Android, ganti akun pada satu perangkat, dan akses data antara dua akun berbeda. Sebelum aktivasi, siapkan pengiriman email dan konfigurasi Google OAuth dengan URL kembali yang sesuai untuk lingkungan uji dan Production.
+
 ## Riset improvement fitur
 
 **Status** — Aktif. Item ini menjadi wadah hasil riset sebelum fitur dipilih untuk diimplementasikan.
@@ -76,10 +85,10 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ### Tambahan hasil riset untuk Goals
 
-**Status** — Kebutuhan per gajian tersedia. Pola pembagian gaji masih menunggu validasi setelah Goals dipakai.
+**Status** — Kebutuhan per gajian dan pembagian gaji tersedia lokal.
 
 - **Kebutuhan per gajian.** Untuk tujuan bertenggat, bagi sisa target dengan jumlah tanggal gajian yang masih tersedia sampai tenggat. Contoh Rp3 juta dalam enam kali gajian menghasilkan Rp500 ribu per gajian. Jika tenggat sebelum gajian berikutnya, tampilkan nominal yang masih diperlukan. Adaptasi dari [kalkulator tujuan tabungan Ally](https://www.ally.com/stories/save/savings-goals-calculator/).
-- **Pola pembagian gaji.** Simpan pilihan persentase untuk tujuan yang sama setiap bulan. Saat mencatat gaji, tampilkan pratinjau nominal tiap kantong dan sisa Dana Bebas untuk dikonfirmasi. Validasi dulu apakah ini menghemat waktu dibanding mengalokasikan manual. Referensi riset: [pembagian pemasukan ke beberapa kantong](https://www.ally.com/stories/save/savings-goals-calculator/).
+- **Pola pembagian gaji.** Pengaturan mengaktifkan atau mematikan satu aturan menurut rekening dan kategori pemasukan gaji. Setiap kantong tujuan bisa memakai persen atau nominal tetap. Pratinjau menunjukkan nominal tiap kantong dan sisa untuk Dana Bebas. Pengguna memilih apakah akan menerapkan pembagian sebelum menyimpan transaksi.
 
 ## Menu Cashflow dan hitung mundur gajian
 
@@ -102,7 +111,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ## Pengingat mencatat transaksi setiap malam
 
-**Status** — Kode tersedia di `dev`. Pengiriman HP memerlukan konfigurasi Supabase dan izin notifikasi.
+**Status** — Kode dan [skrip konfigurasi Cron](../supabase/configure-reminders.sql) tersedia. Proyek Supabase dev masih perlu menerapkan konfigurasi dan menguji pengiriman di HP.
 
 - Sediakan opsi aktif dan nonaktifkan pengingat di Pengaturan. Saat aktif, kirim satu notifikasi setiap malam pukul **20.00 WIB (Asia/Jakarta)**.
 - Gunakan teks seperti “Sudah catat transaksi hari ini?” dan buka form **Catat transaksi** ketika notifikasi diketuk.

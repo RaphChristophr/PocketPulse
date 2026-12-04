@@ -2,6 +2,7 @@ import { t } from './domain/language.ts'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Check, X } from 'lucide-react'
 import { accountTypes, applyPocketExpense, balanceFor, balanceSummary, budgetRows, categoryLabel, colors, icons, moveBudget, parseMoney, periodEnd, rupiah, segments, sum, transactionNames, type Account, type Category, type Ledger, type ManualTithe, type Segment, type Transaction } from './domain/finance.ts'
+import { changeSalaryPockets, salaryPreview, validatedSalaryPlan } from './domain/salary.ts'
 import { titheAllocations, titheAmount, titheCategory } from './domain/tithe.ts'
 import { AmountInput, Glyph, Select, VisualPicker } from './ui.tsx'
 
@@ -122,13 +123,29 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
           }
           if (type !== 'transfer' && categories.find(item => item.id === categoryId)?.archived
             && (prior?.type === 'transfer' || prior?.categoryId !== categoryId)) throw new Error(t("Kategori ini sudah diarsipkan."))
+          const accountId = read(form, 'account')
+          let salaryAllocations: Extract<Transaction, { type: 'income' }>['salaryAllocations']
+          if (type === 'income' && form.has('applySalary')) {
+            if (prior?.type === 'income' && prior.accountId === accountId && prior.salaryAllocations?.length) {
+              salaryAllocations = prior.salaryAllocations
+            } else if (!prior) {
+              const plan = validatedSalaryPlan(current.salaryPlan, current)
+              if (!plan || plan.accountId !== accountId || plan.categoryId !== categoryId || JSON.stringify(plan) !== read(form, 'salaryPlan')) {
+                throw new Error(t('Aturan pembagian gaji berubah. Buka ulang form untuk meninjau alokasi.'))
+              }
+              const preview = salaryPreview(plan.rules, base.amountIdr)
+              if (!preview) throw new Error(t('Alokasi melebihi nominal gaji. Ubah aturan atau lewati pembagian.'))
+              salaryAllocations = preview.allocations
+            }
+          }
           const tx: Transaction = type === 'transfer'
             ? { ...base, type, fromAccountId: read(form, 'from'), toAccountId: read(form, 'to') }
             : type === 'income'
-              ? { ...base, type, accountId: read(form, 'account'), categoryId, ...(form.has('tithe') ? { tithe: true } : {}) }
+              ? { ...base, type, accountId, categoryId, ...(form.has('tithe') ? { tithe: true } : {}),
+                ...(salaryAllocations?.length ? { salaryAllocations } : {}) }
               : { ...base, type, accountId: read(form, 'account'), categoryId, ...(titheIncomeId ? { titheIncomeId } : {}), ...(pocketId ? { pocketId } : {}) }
           form.set('savedId', tx.id)
-          const next = { ...current, categories, accounts: applyPocketExpense(current, prior, tx), transactions: replaceById(current.transactions, tx) }
+          const next = { ...current, categories, accounts: changeSalaryPockets(applyPocketExpense(current, prior, tx), prior, tx), transactions: replaceById(current.transactions, tx) }
           const favorites = current.favorites ?? []
           if (tx.type === 'expense' && !tx.titheIncomeId && read(form, 'favoriteAction')) {
             const others = favorites.filter(item => item.accountId !== tx.accountId || item.categoryId !== tx.categoryId)
@@ -194,13 +211,14 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
           return {
             ...current,
             accounts: current.accounts.filter(account => account.id !== id),
+            ...(current.salaryPlan?.accountId === id ? { salaryPlan: undefined } : {}),
             ...(current.pinnedAccountIds ? { pinnedAccountIds: current.pinnedAccountIds.filter(accountId => accountId !== id) } : {}),
             ...(current.favorites ? { favorites: current.favorites.filter(favorite => favorite.accountId !== id) } : {}),
           }
         }
         if (editor.kind === 'transaction') {
           const prior = current.transactions.find(row => row.id === editor.item?.id)
-          return { ...current, accounts: applyPocketExpense(current, prior), transactions: current.transactions.filter(row => row.id !== prior?.id) }
+          return { ...current, accounts: changeSalaryPockets(applyPocketExpense(current, prior), prior), transactions: current.transactions.filter(row => row.id !== prior?.id) }
         }
         if (editor.kind === 'budget' && editor.segment) return { ...current, weeklyBudgets: current.weeklyBudgets.filter(row =>
           row.weekStart !== editor.start || row.segment !== editor.segment || row.categoryId !== editor.categoryId) }
@@ -331,6 +349,7 @@ function TransactionFields({ data, day, tx, duplicate, expenseAccountId, linkedI
   const [tithe, setTithe] = useState(tx?.type === 'income' && tx.tithe === true)
   const [type, setType] = useState<Transaction['type']>(initial?.type ?? 'expense')
   const [account, setAccount] = useState(initial?.type !== 'transfer' ? initial?.accountId ?? expenseAccountId ?? '' : '')
+  const [applySalary, setApplySalary] = useState(tx?.type === 'income' && Boolean(tx.salaryAllocations?.length))
   const [pocketId, setPocketId] = useState(tx?.type === 'expense' ? tx.pocketId ?? '' : '')
   const [category, setCategory] = useState(initial && initial.type !== 'transfer' && data.categories.some(item => item.id === initial.categoryId && (!item.archived || tx))
     ? initial.categoryId : '')
@@ -341,6 +360,11 @@ function TransactionFields({ data, day, tx, duplicate, expenseAccountId, linkedI
   const [categoryQuery, setCategoryQuery] = useState('')
   const selectedAccount = data.accounts.find(item => item.id === account)
   const pockets = selectedAccount?.pockets ?? []
+  const plan = validatedSalaryPlan(data.salaryPlan, data)
+  const newSalary = !tx && type === 'income' && plan && plan.accountId === account && plan.categoryId === category && categoryMode !== 'new' ? plan : undefined
+  const priorSalary = tx?.type === 'income' ? tx.salaryAllocations : undefined
+  const retainSalary = type === 'income' && tx?.type === 'income' && tx.accountId === account && priorSalary?.length
+  const preview = newSalary ? salaryPreview(newSalary.rules, amount) : undefined
   const priorExpense = tx?.type === 'expense' && tx.accountId === account ? tx : undefined
   const pocketBalance = (pocket: typeof pockets[number]) => pocket.amountIdr + (priorExpense?.pocketId === pocket.id ? priorExpense.amountIdr : 0)
   const freeFunds = selectedAccount ? balanceFor(selectedAccount, data.transactions) - sum(pockets.map(pocket => pocket.amountIdr))
@@ -458,6 +482,19 @@ function TransactionFields({ data, day, tx, duplicate, expenseAccountId, linkedI
         }} /> {t("Simpan sebagai favorit")}</label>
       </>}
       {type === 'income' && <label className="checkbox"><input type="checkbox" name="tithe" checked={tithe} onChange={event => setTithe(event.target.checked)} />{t("Sisihkan Tithe (10%)")}{tithe && Number.isSafeInteger(amount) && amount >= 0 ? ` · ${rupiah(titheAmount(amount))}` : ''}</label>}
+      {(newSalary || retainSalary) && <div className="salary-preview">
+        <label className="checkbox salary-toggle"><input type="checkbox" name="applySalary" checked={applySalary}
+          onChange={event => setApplySalary(event.target.checked)} />{t(retainSalary ? 'Pertahankan alokasi gaji' : 'Terapkan pembagian gaji')}</label>
+        {newSalary && <input type="hidden" name="salaryPlan" value={JSON.stringify(newSalary)} />}
+        {newSalary && amount > 0 && !preview && <p className="form-error" role="alert">{t('Alokasi melebihi nominal gaji. Ubah aturan atau lewati pembagian.')}</p>}
+        {(retainSalary ? priorSalary : preview?.allocations)?.length ? <ul aria-label={t('Tujuan pembagian gaji')}>
+          {(retainSalary ? priorSalary : preview?.allocations)?.map(item => <li key={item.pocketId}>
+            {pockets.find(pocket => pocket.id === item.pocketId)?.name} · <strong>{rupiah(item.amountIdr)}</strong>
+          </li>)}
+        </ul> : null}
+        {newSalary && preview && <p>{t('Sisa gaji ke Dana Bebas')} <strong>{rupiah(preview.remaining)}</strong></p>}
+      </div>}
+      {priorSalary?.length && !retainSalary ? <p className="muted">{t('Alokasi gaji sebelumnya akan dibatalkan.')}</p> : null}
     </div>
   </>
 }

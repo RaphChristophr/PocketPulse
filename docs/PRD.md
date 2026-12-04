@@ -90,6 +90,18 @@ Tinjau jumlah dan tanggal transaksi terhadap gambar. Koreksi hasil yang tidak pa
 
 Simpan baris terpilih setelah lengkap. Draf belum memengaruhi saldo, Budget, atau Cashflow. Baris yang telah diimpor dari gambar yang sama ditandai. Kemungkinan duplikat dari gambar lain atau catatan manual memerlukan konfirmasi per baris.
 
+## Pembagian gaji
+
+Di **Pengaturan → Pembagian gaji**, tentukan rekening penerima, kategori pemasukan, dan tujuan berupa kantong di rekening tersebut. Setiap kantong menerima persentase dari nominal gaji sebelum Tithe atau nominal Rupiah tetap. Pengguna dapat mematikan aturan dan mempertahankan pengaturannya.
+
+Untuk pemasukan baru yang cocok, form menampilkan nominal per tujuan dan sisa gaji setelah pembagian. Pilih **Terapkan pembagian gaji** untuk menggunakan pratinjau pada transaksi tersebut. Alokasi memindahkan dana dari Dana Bebas ke kantong tanpa mencatat transfer rekening. Koreksi pemasukan mempertahankan nominal alokasi lama selama masih mencukupi atau membatalkannya jika pengguna melepas pilihan. Penghapusan pemasukan membalikkan alokasi.
+
+## Pendaftaran akun cloud
+
+Pengguna baru dapat memilih **Buat akun** dengan email dan kata sandi, lalu memverifikasi email sebelum masuk, atau memilih **Lanjutkan dengan Google** untuk daftar dan masuk. Pengguna lama tetap bisa masuk dengan email dan kata sandi serta memulihkan akses lewat **Lupa kata sandi**. Jika Supabase menautkan dua metode masuk ke identitas pengguna yang sama, keduanya membuka catatan yang sama.
+
+Pendaftaran dibuka untuk publik. Setiap akun cloud memiliki catatan keuangan sendiri. Pendaftaran tidak memindahkan catatan dari mode lokal secara otomatis. Rujuk [keputusan pendaftaran publik](decisions/2026-12-04-pendaftaran-publik.md).
+
 ## Asumsi rilis pertama
 
 Satu pengguna, Rupiah tanpa pecahan, dan tanggal lokal Indonesia dengan default Asia/Jakarta. Jatah mingguan diatur tersendiri dari jatah bulanan. Versi awal memakai penanda tabungan seluruh rekening. Pembaruan Goals menambahkan pembagian sebagian saldo melalui kantong.

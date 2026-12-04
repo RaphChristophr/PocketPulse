@@ -4,6 +4,13 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Pendaftaran publik, pembagian gaji, dan konfigurasi pengingat
+
+- Tambah pendaftaran email, masuk lewat Google, permintaan reset kata sandi, dan form pemulihan. Kebijakan pendaftaran publik ditetapkan. Proyek hosted masih membutuhkan SMTP, pengaturan provider Google, dan URL kembali.
+- Atur pembagian gaji berdasarkan rekening dan kategori. Pilih persentase atau nominal tetap per kantong dan konfirmasi pratinjau saat mencatat. Sakelar global dan pilihan per transaksi memungkinkan pembagian dilewati.
+- Tambah skrip Cron pukul 20.00 WIB berbasis Vault. Endpoint dev masih mengembalikan 404 dan konfigurasi hosted menunggu akses admin.
+- 35 tes dan build lulus. Chromium pada 320 dan 1440 px memverifikasi pembagian gaji serta alur auth dengan respons simulasi. Vercel Preview menunggu push.
+
 ### 4 Desember 2026 WIB — Overview sumber dana dan pencocokan saldo
 
 - Buka rincian rekening dari daftar sumber dana atau kartu sematan. Lihat saldo, kantong, kontribusi setiap Goal, serta transaksi terbaru dengan arah transfer.

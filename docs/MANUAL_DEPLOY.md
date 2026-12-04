@@ -47,6 +47,13 @@ supabase db push --remote
 supabase migration list --remote
 ```
 
+### Kalau mau mengaktifkan pendaftaran email dan Google
+
+- Di Authentication, izinkan pengguna baru mendaftar, aktifkan pendaftaran email, dan minta konfirmasi email. Atur SMTP untuk mengirim verifikasi dan tautan reset ke pengguna publik.
+- Tambahkan URL aplikasi yang digunakan pengguna ke daftar redirect. Sertakan URL halaman utama serta versi dengan `?auth=reset`. Gunakan URL dev dan Production masing-masing di proyek yang sesuai.
+- Di Google Cloud, gunakan URL callback Supabase sebagai redirect OAuth. Masukkan Client ID dan Client Secret di provider Google pada Dashboard Supabase. Uji pendaftaran baru, verifikasi, lupa kata sandi, dan akses data setelah berganti akun. [Konfigurasi Google](https://supabase.com/docs/guides/auth/social-login/auth-google), [Redirect URL](https://supabase.com/docs/guides/auth/redirect-urls), [SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+- Pengaturan `[auth]` dan `[auth.email]` di repo dipakai untuk Supabase lokal. Terapkan konfigurasi hosted pada proyek yang akan menerima pendaftaran.
+
 ### Kalau mau mengaktifkan atau memperbarui pengingat pukul 20.00 WIB
 
 1. Pastikan tabel `pocketpulse_reminders` sudah ada setelah langkah migrasi di atas.
@@ -60,22 +67,7 @@ curl -fsS https://pyhhusupwlynslfgessy.supabase.co/functions/v1/nightly-reminder
 
 GET seharusnya mengembalikan JSON dengan `publicKey` yang terisi. Langkah itu memeriksa bahwa perangkat bisa mengambil kunci untuk berlangganan.
 
-4. Simpan **nilai yang sama** dengan `POCKETPULSE_CRON_SECRET` di **Vault** dengan nama `pocketpulse_cron_secret`. Aktifkan integrasi **Cron** dan ekstensi `pg_net` jika belum tersedia. Di **Integrations → Cron → Jobs**, cek apakah sudah ada job yang memanggil `nightly-reminders`. Kalau ada, edit job itu supaya hanya satu yang berjalan. Pakai jadwal `0 13 * * *` pada scheduler UTC, setara pukul 20.00 WIB. Buat job jenis **SQL snippet** dan isi dengan SQL ini agar nilai secret dibaca dari Vault saat job berjalan. [Panduan Supabase Cron](https://supabase.com/docs/guides/cron/quickstart), [Edge Functions terjadwal dan Vault](https://supabase.com/docs/guides/functions/schedule-functions)
-
-```sql
-select net.http_post(
-  url := 'https://pyhhusupwlynslfgessy.supabase.co/functions/v1/nightly-reminders',
-  headers := jsonb_build_object(
-    'Content-Type', 'application/json',
-    'Authorization', 'Bearer ' || (
-      select decrypted_secret
-      from vault.decrypted_secrets
-      where name = 'pocketpulse_cron_secret'
-    )
-  ),
-  body := '{}'::jsonb
-) as request_id;
-```
+4. Aktifkan integrasi **Cron** dan ekstensi `pg_net`. Di **Vault**, simpan URL Supabase proyek sebagai `pocketpulse_project_url` dan nilai secret yang sama dengan `POCKETPULSE_CRON_SECRET` sebagai `pocketpulse_cron_secret`. Periksa apakah sudah ada job pengingat dengan nama lain sebelum menjalankan [skrip konfigurasi](../supabase/configure-reminders.sql) di SQL Editor. Skrip memasang atau memperbarui job `pocketpulse-nightly-reminders` pada `0 13 * * *`, setara pukul 20.00 WIB pada scheduler UTC. [Panduan Supabase Cron](https://supabase.com/docs/guides/cron/quickstart)
 
 5. Di PWA pada perangkat uji, buka **Pengaturan → Pengingat harian**, beri izin, dan aktifkan pengingat. Setelah jadwal berjalan, cek riwayat Cron, respons di log **Edge Functions**, dan notifikasi yang diterima perangkat. Status sukses Cron menunjukkan permintaan sudah masuk antrean. Respons fungsi dan notifikasi di perangkat yang memastikan pengiriman berhasil.
 

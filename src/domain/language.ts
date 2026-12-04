@@ -542,6 +542,54 @@ Pencocokan saldo tersimpan.|Reconciliation saved.
 Riwayat pencocokan saldo tidak valid.|Invalid reconciliation history.
 Catat pengeluaran|Record expense
 Catat pengeluaran jika mutasi menunjukkan transaksi yang belum masuk.|Record an expense if your statement shows a missing transaction.
+Buat akun|Create account
+Lupa kata sandi|Forgot password
+Atur kata sandi baru|Set a new password
+Ulangi kata sandi|Repeat password
+Kedua kata sandi harus sama.|Both passwords must match.
+Sedang memproses…|Processing…
+Kirim tautan|Send link
+Simpan kata sandi|Save password
+Kembali ke masuk|Back to sign in
+Lanjutkan dengan Google|Continue with Google
+Google belum bisa digunakan. Coba lagi atau masuk lewat email.|Google sign-in is unavailable. Try again or use email.
+Periksa email untuk memverifikasi akun. Setelah itu, kamu bisa masuk.|Check your email to verify your account. You can then sign in.
+Jika email terdaftar, tautan pengaturan ulang akan dikirim.|If the email is registered, a reset link will be sent.
+Pendaftaran gagal. Periksa email dan kata sandi, lalu coba lagi.|Could not sign up. Check your email and password, then try again.
+Tautan belum dikirim. Coba lagi nanti.|The link could not be sent. Try again later.
+Tautan masuk gagal atau kedaluwarsa. Coba lagi.|The sign-in link failed or expired. Try again.
+Tautan pemulihan tidak berlaku. Minta tautan baru.|This recovery link is invalid. Request a new one.
+Kata sandi gagal diperbarui. Coba lagi atau minta tautan baru.|Could not update your password. Try again or request a new link.
+Sesi pemulihan belum bisa ditutup. Coba lagi.|Could not close the recovery session. Try again.
+Pembagian gaji|Salary allocation
+Sisihkan bagian gaji ke kantong di rekening penerima.|Set aside part of your salary in pockets in the receiving account.
+Aktifkan pembagian gaji|Enable salary allocation
+Rekening penerima gaji|Salary account
+Kategori gaji|Salary category
+Pilih rekening, kategori gaji, dan minimal satu kantong.|Choose an account, salary category, and at least one pocket.
+Buat kantong di Goals untuk rekening ini terlebih dahulu.|Create a pocket in Goals for this account first.
+Tujuan {number}|Destination {number}
+Kantong tujuan|Destination pocket
+Cara pembagian|Allocation method
+Persentase|Percentage
+Persentase (%)|Percentage (%)
+Nominal tetap|Fixed amount
+Masukkan persentase antara 0,01 dan 100.|Enter a percentage between 0.01 and 100.
+Tambah tujuan alokasi|Add destination
+Hapus tujuan alokasi|Remove destination
+Simpan pembagian gaji|Save salary allocation
+Pengaturan pembagian gaji tersimpan.|Salary allocation settings saved.
+Aturan pembagian gaji tidak valid atau total persentase melebihi 100%.|Invalid salary rules or the total percentage exceeds 100%.
+Alokasi gaji melebihi pemasukan atau kantong tidak tersedia.|The salary allocation exceeds income or a pocket is unavailable.
+Aturan pembagian gaji berubah. Buka ulang form untuk meninjau alokasi.|Salary rules changed. Reopen the form to review the allocation.
+Alokasi melebihi nominal gaji. Ubah aturan atau lewati pembagian.|The allocation exceeds the salary. Change the rules or skip allocation.
+Saldo kantong sudah terpakai. Pulihkan alokasinya sebelum mengoreksi pembagian gaji.|Pocket funds were spent. Restore the allocation before correcting the salary split.
+Hapus kantong dari aturan pembagian gaji terlebih dahulu.|Remove the pocket from your salary allocation rules first.
+Tujuan pembagian gaji|Salary allocation destinations
+Terapkan pembagian gaji|Apply salary allocation
+Pertahankan alokasi gaji|Keep salary allocation
+Sisa gaji ke Dana Bebas|Salary remaining as free funds
+Alokasi gaji sebelumnya akan dibatalkan.|The previous salary allocation will be reversed.
 `.trim().split('\n').map(line => line.split('|') as [string, string]))
 
 export function t(source: string, params?: Record<string, string | number>, selected = getLanguage()) {
