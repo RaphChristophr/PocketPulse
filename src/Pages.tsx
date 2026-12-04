@@ -1,7 +1,7 @@
 import { getLanguage, setLanguage, t } from './domain/language.ts'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileUp, ListFilter, Plus, Search, Smartphone, X } from 'lucide-react'
-import { accountTypes, addDays, addMonths, balanceFor, budgetRows, categoryContains, categoryLabel, csv, emptyLedger, monthlyLimitsToCopy, originalBudgetOverage, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, spentBy, today, transactionNames, transactionTouchesAccount, validateLedger, type Ledger, type Segment } from './domain/finance.ts'
+import { accountTypes, addDays, addMonths, balanceFor, budgetRows, categoryContains, categoryLabel, csv, monthlyLimitsToCopy, originalBudgetOverage, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, spentBy, today, transactionNames, transactionTouchesAccount, validateLedger, type Ledger, type Segment } from './domain/finance.ts'
 import { TransactionRow } from './Dashboard'
 import { reconciliationDigest, reconciliationInput } from './domain/reconciliation.ts'
 import { type Commit, type Editor } from './Editors'
@@ -387,9 +387,10 @@ export function exportRecords(data: Ledger, kind: 'transactions' | 'weekly' | 'm
     ...[...periods].flatMap(start => budgetRows(data, start).map(row => [start, periodEnd(start), ...amounts(row)]))])
 }
 
-export function Settings({ data, save, edit, notify, install, installed, account, cloudSync, demoWorkspace }: {
+export function Settings({ data, save, edit, notify, install, installed, account, cloudSync, demoWorkspace, startPersonal }: {
   data: Ledger; save: Commit; edit: (editor: Editor) => void; notify: (message: string) => void;
   install: (() => void) | undefined; installed: boolean; account?: CloudAccount; cloudSync: CloudSync; demoWorkspace: boolean;
+  startPersonal: () => Promise<void>;
 }) {
   const upload = useRef<HTMLInputElement>(null)
   const [restoring, setRestoring] = useState(false)
@@ -404,13 +405,6 @@ export function Settings({ data, save, edit, notify, install, installed, account
       notify(t("Backup berhasil dipulihkan"))
     } catch (error) { notify(error instanceof Error ? error.message : t("Backup tidak dapat dibaca.")) }
     finally { setRestoring(false) }
-  }
-  async function startPersonal() {
-    if (!window.confirm(t("Ganti data contoh dengan ruang pencatatan kosong?"))) return
-    try {
-      await save(() => emptyLedger())
-      notify(t("Ruang pribadi siap. Tambahkan sumber dana pertamamu."))
-    } catch (error) { notify(error instanceof Error ? error.message : t("Ruang pribadi gagal dibuat.")) }
   }
   return <>
     <div className="page-title"><div><h1>{t("Pengaturan")}</h1><p>{t("Kelola tampilan akun, kategori, dan data PocketPulse.")}</p></div></div>

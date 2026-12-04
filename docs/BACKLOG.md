@@ -39,10 +39,10 @@
 
 #### Ajakan masuk untuk pengunjung demo
 
-**Status** — Diimplementasikan lokal pada 4 Desember 2026 (WIB). Aktivasi pendaftaran dan uji akun langsung mengikuti konfigurasi Supabase hosted.
+**Status** — Alur tanpa akun diimplementasikan lokal pada 4 Desember 2026 (WIB). Aktivasi pendaftaran dan uji akun langsung mengikuti konfigurasi Supabase hosted.
 
-- **Saat login tersedia.** Layar masuk menyediakan **Coba demo**. Ringkasan dan Pengaturan demo menyediakan **Buat akun** dan **Masuk**, dengan penjelasan tentang sinkronisasi saat online.
-- **Mode lokal.** Ringkasan menjelaskan bahwa perubahan tersimpan di browser ini dan menyediakan pintasan **Data dan backup**. Jika build kemudian terhubung ke Supabase pada alamat yang sama, catatan yang sudah tersimpan bisa dibuka lewat **Buka catatan lokal**.
+- **Buka tanpa akun.** Ringkasan langsung memuat catatan lokal, atau data contoh jika browser belum punya catatan. **Mulai ruang pribadi** memberi pilihan untuk mengganti contoh dengan ruang kosong. **Data dan backup** membuka alat cadangan.
+- **Saat login tersedia.** Ringkasan dan Pengaturan menyediakan **Buat akun** dan **Masuk** untuk sinkronisasi. **Lanjut tanpa akun** mengembalikan pengguna ke catatan lokal. **Coba demo** membuka ruang contoh yang terpisah.
 - **Saat beralih ke akun.** Demo cloud, catatan lokal, dan catatan per akun disimpan terpisah. Pengguna dapat memindahkan sendiri catatan pribadi lokal melalui cadangan JSON. Rujuk [alur akun di PRD](PRD.md#pendaftaran-akun-cloud).
 
 ## Riset improvement fitur

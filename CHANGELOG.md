@@ -4,6 +4,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Pencatatan tanpa akun
+
+- Buka Ringkasan langsung tanpa sesi. **Mulai ruang pribadi** tersedia di Ringkasan untuk menyiapkan catatan lokal. **Buat akun** dan **Masuk** tersedia untuk sinkronisasi.
+- Pilih **Lanjut tanpa akun** dari form masuk untuk kembali ke catatan lokal. **Coba demo** tetap membuka data contoh yang terpisah.
+- 35 tes dan kedua build lulus. Chromium pada 320 dan 1440 px memverifikasi data lokal setelah muat ulang, navigasi keyboard, demo offline, dan masuk dengan Supabase simulasi. Vercel Preview menunggu push. Perubahan ini memakai skema yang sudah ada.
+
 ### 4 Desember 2026 WIB — Ajakan masuk dari demo
 
 - Pilih **Coba demo** dari layar masuk. Kembali ke **Buat akun** atau **Masuk** dari Ringkasan dan Pengaturan demo. Ringkasan mode lokal menjelaskan penyimpanan browser dan membuka **Data dan backup**.

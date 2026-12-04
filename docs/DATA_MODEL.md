@@ -16,7 +16,7 @@ Jumlah kantong dibatasi saldo rekening positif. Setiap kantong merujuk paling ba
 
 ### Penyimpanan lokal dan akun cloud
 
-IndexedDB memakai kunci `primary` untuk ledger mode lokal, `demo` untuk demo yang dipilih dari layar masuk, dan `cloud:<userId>` untuk cache masing-masing akun. Ledger `primary` tetap bisa dibuka pada origin yang sama setelah build beralih ke mode cloud. Sinkronisasi hanya membaca ledger akun aktif. Pengguna dapat memindahkan catatan pribadi lokal melalui cadangan JSON. Rujuk [alur demo di PRD](PRD.md#demo-dan-ajakan-masuk).
+IndexedDB memakai kunci `primary` untuk ruang lokal yang dibuka saat pengguna belum masuk, `demo` untuk demo terpisah yang dipilih dari layar masuk, dan `cloud:<userId>` untuk cache masing-masing akun. Ledger `primary` tetap tersedia pada origin yang sama setelah build terhubung ke Supabase. Sinkronisasi hanya membaca ledger akun aktif. Pengguna dapat memindahkan catatan pribadi lokal melalui cadangan JSON. Rujuk [alur demo di PRD](PRD.md#demo-dan-ajakan-masuk).
 
 ## Entitas
 

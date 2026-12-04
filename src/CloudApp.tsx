@@ -2,8 +2,7 @@ import { getLanguage, subscribeLanguage, t } from './domain/language.ts'
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { Activity } from 'lucide-react'
 import { App } from './App'
-import { cloudMisconfigured, supabase, type CloudAccount } from './storage/cloud.ts'
-import { readLedger } from './storage/ledger.ts'
+import { supabase, type CloudAccount } from './storage/cloud.ts'
 import { usePwa } from './usePwa'
 
 type View = 'login' | 'signup' | 'forgot' | 'recover'
@@ -27,8 +26,7 @@ export function CloudApp() {
   const pwa = usePwa()
   const [account, setAccount] = useState<CloudAccount | null | undefined>(supabase ? undefined : null)
   const [view, setView] = useState<View>(() => recoveryRequest() ? 'recover' : 'login')
-  const [guest, setGuest] = useState<'demo' | 'local' | null>(null)
-  const [hasLocalLedger, setHasLocalLedger] = useState(false)
+  const [guest, setGuest] = useState<'demo' | 'local' | null>(() => callbackFailed() ? null : 'local')
   const authHeading = useRef<HTMLHeadingElement>(null)
   const focusAuth = useRef(false)
   const [recoveryOwner, setRecoveryOwner] = useState(() => recoveryRequest() ? sessionStorage.getItem(recoveryKey) : null)
@@ -52,7 +50,7 @@ export function CloudApp() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       const user = session?.user
       setAccount(user ? { id: user.id, email: user.email ?? '' } : null)
-      if (user) setGuest(null)
+      if (user) setGuest('local')
       if (event === 'PASSWORD_RECOVERY' && user) {
         sessionStorage.setItem(recoveryKey, user.id)
         setRecoveryOwner(user.id)
@@ -69,20 +67,12 @@ export function CloudApp() {
     }
   }, [])
   useEffect(() => {
-    if (!supabase || account !== null || guest) return
-    let active = true
-    void readLedger().then(ledger => {
-      if (active) setHasLocalLedger(Boolean(ledger))
-    }).catch(() => { if (active) setHasLocalLedger(false) })
-    return () => { active = false }
-  }, [account, guest])
-  useEffect(() => {
     if (focusAuth.current && authHeading.current) {
       authHeading.current.focus()
       focusAuth.current = false
     }
   }, [guest, view])
-  if (!supabase && !cloudMisconfigured) return <App pwa={pwa} />
+  if (!supabase) return <App pwa={pwa} />
   if (account && view !== 'recover') return <App key={account.id} account={account} pwa={pwa} />
   if (account === null && guest && view !== 'recover') return <App key={guest} pwa={pwa} demoWorkspace={guest === 'demo'}
     onAuth={next => {
@@ -173,7 +163,10 @@ export function CloudApp() {
       setBusy(false)
       if (failure) { setError('Sesi pemulihan belum bisa ditutup. Coba lagi.'); return }
     }
-    if (view === 'recover') window.history.replaceState(window.history.state, '', window.location.pathname)
+    if (view === 'recover') {
+      window.history.replaceState(window.history.state, '', window.location.pathname)
+      setGuest(null)
+    }
     switchView('login')
   }
 
@@ -183,8 +176,7 @@ export function CloudApp() {
   return <main className="cloud-login">
     <div className="panel">
       <div className="brand"><span className="brand-mark"><Activity size={22} /></span><span>PocketPulse</span></div>
-      {cloudMisconfigured ? <><h1>{t("Konfigurasi belum lengkap")}</h1><p>{t("Isi URL Supabase dan publishable key untuk mengaktifkan login.")}</p></>
-        : account === undefined ? <p>{t("Memuat sesi…")}</p> : <>
+      {account === undefined ? <p>{t("Memuat sesi…")}</p> : <>
           <h1 ref={authHeading} tabIndex={-1}>{t(title)}</h1>
           {(view === 'login' || view === 'signup') && <p className="muted">{t('Simpan catatanmu ke akun dan sinkronkan saat online.')}</p>}
           {view === 'recover' && !recoverable && <p>{t('Tautan pemulihan tidak berlaku. Minta tautan baru.')}</p>}
@@ -209,9 +201,9 @@ export function CloudApp() {
               <button className="text-button" disabled={busy} onClick={() => switchView('forgot')}>{t('Lupa kata sandi')}</button>
             </> : <button className="text-button" disabled={busy} onClick={() => void returnToLogin()}>{t('Kembali ke masuk')}</button>}
           </div>
-          {(view === 'login' || view === 'signup') && <div className="auth-guest-actions">
-            <button className="button secondary" type="button" disabled={busy} onClick={() => openGuest('demo')}>{t('Coba demo')}</button>
-            {hasLocalLedger && <button className="text-button" type="button" disabled={busy} onClick={() => openGuest('local')}>{t('Buka catatan lokal')}</button>}
+          {view !== 'recover' && <div className="auth-guest-actions">
+            <button className="button secondary" type="button" disabled={busy} onClick={() => openGuest('local')}>{t('Lanjut tanpa akun')}</button>
+            {view !== 'forgot' && <button className="text-button" type="button" disabled={busy} onClick={() => openGuest('demo')}>{t('Coba demo')}</button>}
           </div>}
           {view === 'login' && pwa.install && !pwa.installed && <button className="button secondary cloud-actions" onClick={() => {
             void pwa.install?.().catch(() => setInstallError(true))

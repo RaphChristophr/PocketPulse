@@ -14,7 +14,7 @@ Layar di `src/` menggunakan perhitungan bersama di `src/domain/`. Saat pengguna 
 
 ## Autentikasi dan sinkronisasi Supabase
 
-Tanpa kedua variabel Supabase, aplikasi membuka mode lokal. Dengan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` yang valid, CloudApp memakai sesi Supabase Auth dan menyediakan login email serta kata sandi. Konfigurasi parsial menampilkan pesan kesalahan.
+CloudApp membuka ruang lokal jika belum ada sesi atau konfigurasi Supabase belum lengkap. Dengan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` yang valid, pengguna dapat memilih masuk dan membuka ruang akun dengan sinkronisasi. Rujuk [alur tanpa akun di PRD](PRD.md#demo-dan-ajakan-masuk).
 
 Saat aplikasi aktif dan online, `src/useCloudSync.ts` membandingkan ledger lokal dan snapshot server dengan salinan dari sinkronisasi terakhir. Jika satu sisi berubah, aplikasi mengunggah atau menarik snapshot. Jika perubahan kedua sisi bertentangan, Pengaturan menampilkan konflik untuk diselesaikan pengguna.
 

@@ -544,12 +544,13 @@ Catat pengeluaran|Record expense
 Catat pengeluaran jika mutasi menunjukkan transaksi yang belum masuk.|Record an expense if your statement shows a missing transaction.
 Buat akun|Create account
 Coba demo|Try the demo
-Buka catatan lokal|Open local records
+Lanjut tanpa akun|Continue without an account
 Kamu sedang mencoba demo|You're trying the demo
 Catatan lokal|Local records
 Demo berisi data contoh. Perubahan demo tersimpan di browser ini.|The demo uses sample data. Changes to the demo are saved in this browser.
 Catatan ini tersimpan di browser ini. Gunakan backup JSON untuk memindahkannya.|These records are saved in this browser. Use a JSON backup to move them.
 Simpan catatanmu ke akun dan sinkronkan saat online.|Save your records to your account and sync when online.
+Gunakan akun jika ingin menyinkronkan catatan antarperangkat.|Use an account to sync your records across devices.
 Lupa kata sandi|Forgot password
 Atur kata sandi baru|Set a new password
 Ulangi kata sandi|Repeat password

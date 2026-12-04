@@ -152,6 +152,16 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
     setData(updated)
     return updated
   }
+  async function startPersonal() {
+    if (!window.confirm(t('Ganti data contoh dengan ruang pencatatan kosong?'))) return
+    try {
+      await save(latest => latest.demo ? emptyLedger() : latest)
+      notify(t('Ruang pribadi siap. Tambahkan sumber dana pertamamu.'))
+      content.current?.focus({ preventScroll: true })
+    } catch (error) {
+      notify(error instanceof Error ? error.message : t('Ruang pribadi gagal dibuat.'))
+    }
+  }
   const cloudSync = useCloudSync({ ownerId: account?.id, storageKey, data, save, online, paused: Boolean(editor) })
   function openTransaction(tx?: Transaction) {
     setToast(null)
@@ -223,13 +233,15 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
             <div>
               <h2 id="guest-title">{t(data.demo ? 'Kamu sedang mencoba demo' : 'Catatan lokal')}</h2>
               <p>{t(data.demo ? 'Demo berisi data contoh. Perubahan demo tersimpan di browser ini.' : 'Catatan ini tersimpan di browser ini. Gunakan backup JSON untuk memindahkannya.')}</p>
-              {onAuth && <p>{t('Simpan catatanmu ke akun dan sinkronkan saat online.')}</p>}
+              {onAuth && <p>{t('Gunakan akun jika ingin menyinkronkan catatan antarperangkat.')}</p>}
             </div>
             <div className="guest-actions">
-              {onAuth ? <>
-                <button className="button primary" onClick={() => onAuth('signup')}>{t('Buat akun')}</button>
+              {data.demo && !demoWorkspace && route.screen === 'ringkasan' &&
+                <button className="button primary" onClick={() => void startPersonal()}>{t('Mulai ruang pribadi')}</button>}
+              {onAuth && <>
+                <button className="button secondary" onClick={() => onAuth('signup')}>{t('Buat akun')}</button>
                 <button className="button secondary" onClick={() => onAuth('login')}>{t('Masuk')}</button>
-              </> : null}
+              </>}
               {!demoWorkspace && route.screen === 'ringkasan' && <a className="button secondary" href="#pengaturan?bagian=backup">{t('Data dan backup')}</a>}
             </div>
           </section>}
@@ -257,7 +269,7 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
         {data && route.screen === 'goals' && <Goals data={data} day={day} save={save} notify={notify}
           goalId={route.filters.get('tujuan')} addPocketAccount={route.filters.get('tambahKantong')} />}
         {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed}
-          account={account} cloudSync={cloudSync} demoWorkspace={demoWorkspace} />}
+          account={account} cloudSync={cloudSync} demoWorkspace={demoWorkspace} startPersonal={startPersonal} />}
       </main>
     </div>
     {overviewId && data && !editor && <AccountOverview key={overviewId} data={data} id={overviewId}

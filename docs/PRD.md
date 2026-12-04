@@ -104,7 +104,9 @@ Pendaftaran dibuka untuk publik. Setiap akun cloud memiliki catatan keuangan sen
 
 ### Demo dan ajakan masuk
 
-Saat login tersedia, pengunjung tanpa sesi dapat memilih **Buat akun**, **Masuk**, atau **Coba demo**. Ringkasan dan Pengaturan demo menampilkan ajakan membuat akun atau masuk agar catatan pribadi bisa tersinkron saat online. Saat build berjalan dalam mode lokal, Ringkasan menjelaskan bahwa perubahan hanya tersimpan di browser ini dan menyediakan pintasan **Data dan backup**. Setelah login diaktifkan pada alamat yang sama, pengguna dengan catatan lokal dapat membukanya dari layar masuk dan memindahkan catatan pribadi ke akun secara manual melalui cadangan JSON. Data contoh tetap terpisah dari catatan akun.
+Pengunjung tanpa sesi langsung membuka ruang lokal. Ringkasan menampilkan catatan yang sudah ada atau data contoh pada kunjungan pertama. **Mulai ruang pribadi** menyiapkan catatan kosong setelah pengguna mengonfirmasi. Pengguna bisa mencatat, membuka riwayat, dan membuat cadangan di browser tanpa akun.
+
+Ketika Supabase tersedia, **Buat akun** dan **Masuk** menjadi pilihan untuk sinkronisasi antarperangkat. Dari form masuk, **Lanjut tanpa akun** membuka kembali catatan lokal dan **Coba demo** membuka ruang contoh terpisah. Catatan pribadi lokal dapat dipindahkan ke akun secara manual melalui cadangan JSON.
 
 ## Asumsi rilis pertama
 
