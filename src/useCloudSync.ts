@@ -100,8 +100,22 @@ export function useCloudSync({ ownerId, storageKey, data, save, online, paused }
 
   useEffect(() => {
     if (!ownerId || !data || !online || paused) return
-    const timer = window.setTimeout(() => { void sync() }, 800)
-    return () => clearTimeout(timer)
+    let timer: number | undefined
+    function scheduleSync() {
+      if (document.visibilityState !== 'visible') return
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => { void sync() }, 800)
+    }
+    scheduleSync()
+    document.addEventListener('visibilitychange', scheduleSync)
+    window.addEventListener('focus', scheduleSync)
+    window.addEventListener('pageshow', scheduleSync)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', scheduleSync)
+      window.removeEventListener('focus', scheduleSync)
+      window.removeEventListener('pageshow', scheduleSync)
+    }
   }, [ownerId, data, online, paused, rerun, sync])
 
   const pending = Boolean(data && !sameLedger(data, baseline ?? emptyLedger()))

@@ -4,6 +4,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Sematan Ringkasan dan sinkronisasi saat kembali
+
+- PP-007 mengembalikan ikon pin di samping saldo sumber dana, dengan target sentuh 44 px, label aksesibel, dan tooltip. Baris sumber dana dan kartu sematan membuka overview akun.
+- PP-021 memeriksa sinkronisasi saat aplikasi aktif kembali. Validasi pada Supabase dev dan dua perangkat fisik masih tertunda.
+- Verifikasi lokal mencakup 35 tes, build lokal dan cloud, serta alur sematan di Chromium pada lebar 320 dan 1440 px. Dua profil browser dengan Supabase simulasi memverifikasi edit offline, sinkronisasi saat koneksi kembali, tarik perubahan saat aplikasi aktif kembali, penghapusan, dan konflik yang mempertahankan kedua versi.
+
 ### 4 Desember 2026 WIB — Pencatatan tanpa akun
 
 - Buka Ringkasan langsung tanpa sesi. **Mulai ruang pribadi** tersedia di Ringkasan untuk menyiapkan catatan lokal. **Buat akun** dan **Masuk** tersedia untuk sinkronisasi.

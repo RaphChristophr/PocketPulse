@@ -176,13 +176,11 @@ p { line-height: 1.5; }
 .account-row > strong { font-variant-numeric: tabular-nums; }
 .account-row small { display: block; color: var(--muted); font-size: .72rem; }
 .home-account-detail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-md); min-width: 0; }
-.home-account-amount { font-variant-numeric: tabular-nums; }
-.account-pin { min-width: 104px; padding-inline: var(--space-sm); font-size: .78rem; }
-.account-pin svg { flex: none; }
-.account-pin[data-pinned="true"] { color: var(--accent-ink); background: var(--accent-light); border-color: var(--accent); }
-@media (max-width: 480px) {
-  .home-account-detail { display: grid; }
-}
+.home-account-name { display: flex; align-items: center; gap: 4px; }
+.home-account-name svg { flex: none; color: var(--muted); }
+.home-account-amount { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.account-pin { width: 44px; height: 44px; color: var(--muted); }
+.account-pin[data-pinned="true"] { color: var(--accent-ink); background: var(--accent-light); }
 .progress { height: 6px; margin-bottom: 8px; background: var(--accent-light); border-radius: 8px; }
 .progress i { height: 100%; border-radius: inherit; display: block; background: var(--accent); }
 .progress .over { background: var(--danger); }
@@ -655,9 +653,8 @@ p { line-height: 1.5; }
 }
 
 .home-balances .account-row { grid-template-columns: minmax(0, 1fr) auto; }
-.home-account-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); min-height: 48px; border-radius: var(--control); }
+.home-account-link { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-sm); min-height: 48px; border-radius: var(--control); }
 .home-account-link:hover { background: var(--wash); }
-.home-account-link > svg { color: var(--muted); }
 .account-overview { width: min(640px, calc(100% - 24px)); scroll-padding-top: 72px; }
 .account-overview .dialog-heading { position: sticky; top: 0; z-index: 1; background: var(--paper); gap: var(--space-sm); }
 .account-overview-heading { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }

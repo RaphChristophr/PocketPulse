@@ -1,8 +1,10 @@
 # Backlog PocketPulse
 
+Deskripsi, batasan, dan kriteria penerimaan tiap item disimpan di sini. Gunakan [Backlog Tracker](BACKLOG_TRACKER.md) untuk status, prioritas, dan milestone.
+
 ## Perbaikan alur Ringkasan, form, dan budget — 3 Desember 2026
 
-**Status** — Diimplementasikan dan sudah masuk commit sebelumnya di `dev`. Pengingat terjadwal masih menunggu aktivasi backend.
+<a id="pp-001"></a>
 
 - Tempatkan kartu Pemasukan dan Pengeluaran di bagian atas Ringkasan dengan periode dan tautan Riwayat.
 - Gunakan dropdown dengan opsi terpilih, fokus keyboard, serta tampilan yang mengikuti desain PocketPulse.
@@ -13,7 +15,7 @@
 
 ## Usulan improvement berikutnya — 3 Desember 2026
 
-**Status** — Ketiganya diimplementasikan lokal pada 4 Desember 2026 WIB.
+<a id="pp-002"></a>
 
 - **Cocokkan saldo rekening.** Buka panel di Riwayat, masukkan saldo dari bank atau dompet, lalu buka transaksi rekening tersebut untuk mencari selisih. Angka pembanding tidak disimpan. Referensi [rekonsiliasi Actual Budget](https://actualbudget.org/docs/accounts/reconciliation/) diakses 3 Desember 2026.
 - **Pakai kantong langsung saat belanja.** Form pengeluaran menerima satu kantong sebagai sumber seluruh nominal. Saldo rekening, saldo kantong, dan progres Goals mengikuti nominal yang sama. Koreksi dan penghapusan mengembalikan nominal lama sebelum menghitung pengeluaran baru.
@@ -21,16 +23,15 @@
 
 ## Roadmap Production
 
-**Status** — Diputuskan 2 Desember 2026. Pembagian lengkap dan gate rilis ada di [Roadmap Production](PRODUCTION_ROADMAP.md).
-
 - **Production Core:** alur transaksi, saldo, budget, ringkasan, PWA offline, backup, ekspor, autentikasi, dan sinkronisasi yang aman.
 - **Release 1.1:** quick fill, input nominal cepat, ikon/warna, grafik, sisa jatah hari ini, salin limit, bahasa English, dan hitung mundur gajian.
 - **Release 1.2:** Tithe, subkategori, dan pengingat malam setelah risiko model data serta backend selesai diuji.
 - **Tahap lanjutan:** Google Sheets, impor mutasi, transaksi berulang, multi-user, multi-mata uang, dan aplikasi native.
+- <a id="pp-003"></a> **Transaksi berulang.** Tampilkan **Tagihan sebelum gajian** berdasarkan tanggal jatuh tempo dan perkiraan nominal. Siapkan draf saat mau mencatat pembayaran atau tautkan transaksi yang sudah masuk dari OCR. Tanggal jatuh tempo saja tidak mengubah saldo, Budget, atau Cashflow. Uji tagihan yang berubah nominal, dibayar lebih awal, dan sudah tercatat. Pertimbangkan setelah alur pencocokan saldo dan impor stabil. Referensi [jadwal transaksi YNAB](https://support.ynab.com/scheduled-transactions-a-guide-BygrAIFA9), ditinjau 4 Desember 2026 (WIB).
 
 ### Pendaftaran akun dengan email dan Google
 
-**Status** — Pendaftaran publik dipilih pengguna. Form daftar, masuk dengan Google, dan pemulihan kata sandi tersedia lokal. Aktivasi hosted memerlukan konfigurasi email, Google OAuth, dan URL kembali di Supabase.
+<a id="pp-004"></a>
 
 - **Daftar manual.** Tambahkan **Buat akun** dengan email dan kata sandi. Setelah mendaftar, pandu pengguna memverifikasi email sebelum masuk. Sediakan **Lupa kata sandi** dan penanganan tautan kedaluwarsa. Referensi [Supabase Auth dengan kata sandi](https://supabase.com/docs/guides/auth/passwords).
 - **Lanjutkan dengan Google.** Gunakan Supabase Auth. Tombol yang sama melayani pendaftaran pertama dan login berikutnya. Setelah otorisasi, kembalikan pengguna ke PocketPulse. Tangani pembatalan dan kegagalan tanpa kehilangan akses login email. Referensi [Google OAuth di Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
@@ -39,7 +40,7 @@
 
 #### Ajakan masuk untuk pengunjung demo
 
-**Status** — Alur tanpa akun diimplementasikan lokal pada 4 Desember 2026 (WIB). Aktivasi pendaftaran dan uji akun langsung mengikuti konfigurasi Supabase hosted.
+<a id="pp-005"></a>
 
 - **Buka tanpa akun.** Ringkasan langsung memuat catatan lokal, atau data contoh jika browser belum punya catatan. **Mulai ruang pribadi** memberi pilihan untuk mengganti contoh dengan ruang kosong. **Data dan backup** membuka alat cadangan.
 - **Saat login tersedia.** Ringkasan dan Pengaturan menyediakan **Buat akun** dan **Masuk** untuk sinkronisasi. **Lanjut tanpa akun** mengembalikan pengguna ke catatan lokal. **Coba demo** membuka ruang contoh yang terpisah.
@@ -47,21 +48,22 @@
 
 ## Riset improvement fitur
 
-**Status** — Aktif. Item ini menjadi wadah hasil riset sebelum fitur dipilih untuk diimplementasikan.
-
-- Untuk setiap usulan improvement, catat masalah pengguna yang ingin diselesaikan, bukti atau sumber riset beserta tanggalnya, perilaku produk yang diusulkan, ruang lingkup, prioritas, dan status keputusan.
+- **Batasan agent riset — 3 Desember 2026 (WIB).** Sesi agent ini khusus untuk riset improvement, menyusun rencana, dan mencatat hasilnya dalam Markdown, terutama backlog ini. Jika permintaan meluas ke implementasi kode, perubahan backend, commit/push, atau deployment, ingatkan pengguna bahwa permintaan tersebut melewati batasan agent ini sebelum melakukan tindakan tersebut. Implementasi diarahkan ke sesi pengembangan; batasan sesi ini hanya berubah jika pengguna secara eksplisit mengubahnya.
+- Untuk setiap usulan improvement, catat masalah pengguna yang ingin diselesaikan, bukti atau sumber riset beserta tanggalnya, perilaku produk yang diusulkan, ruang lingkup, dan hasil keputusan. Catat prioritas pekerjaan di [Backlog Tracker](BACKLOG_TRACKER.md).
 - Bandingkan usulan dengan PRD, model data, roadmap production, dan fitur yang sudah ada agar tidak membuat duplikasi atau melanggar aturan budget.
-- Tandai hasil sebagai **Perlu riset**, **Diusulkan**, **Diputuskan**, **Ditunda**, atau **Ditolak**. Jangan mengubah kode hanya karena sebuah usulan masuk backlog; implementasi memerlukan permintaan terpisah.
+- Kategorikan hasil riset sebagai **Perlu riset**, **Diusulkan**, **Diputuskan**, **Ditunda**, atau **Ditolak**. Label ini menjelaskan keputusan riset, bukan status pengerjaan. Jangan mengubah kode hanya karena sebuah usulan masuk backlog; implementasi memerlukan permintaan terpisah.
 
 ## Sematkan saldo pilihan di Ringkasan
 
-**Status** — Diimplementasikan di dev, 3 Desember 2026. Pada 4 Desember, aksi **Sematkan** dan **Lepas pin** mendapat label serta konfirmasi langsung di Ringkasan.
+<a id="pp-006"></a>
 
 Pilih **Sematkan** pada baris sumber dana untuk menampilkan kartu nama dan saldo tersedia di Ringkasan. Urutan kartu mengikuti urutan sematan. Kartu membuka overview rekening terkait. **Lepas pin** menghapus kartu, dan pilihan tersimpan saat aplikasi dibuka ulang.
 
+- <a id="pp-007"></a> **Kembalikan tombol sematan ke tampilan awal.** Gunakan ikon pin kecil di samping nominal saldo pada baris sumber dana di Ringkasan, seperti sebelum perubahan `6f907b4`. Tampilkan ikon sesuai status dengan label aksesibel dan tooltip. Ketukan pada pin hanya mengubah sematan. Ketukan pada baris atau kartu tetap membuka overview akun.
+
 ### Overview sumber dana dari Ringkasan
 
-**Status** — Diimplementasikan lokal pada 4 Desember 2026 WIB, termasuk draf pengeluaran dan penyimpanan titik terakhir saldo cocok.
+<a id="pp-008"></a>
 
 - Ketuk baris sumber dana atau kartu yang disematkan di Ringkasan untuk membuka overview akun yang dipilih. Tombol pin tetap menjadi aksi tersendiri.
 - Tampilkan **Saldo total**, **Dana Bebas**, dan **Dana disisihkan**, lalu daftar kantong beserta nominalnya. Gunakan aturan saldo dari [PRD](PRD.md#goals-dan-kantong-dana--pembaruan-3-desember-2026), termasuk untuk rekening lama yang seluruh saldonya ditandai sebagai tabungan. Jika belum ada kantong, sediakan pintasan **Tambah kantong** dengan akun sudah terpilih.
@@ -75,7 +77,7 @@ Pilih **Sematkan** pada baris sumber dana untuk menampilkan kartu nama dan saldo
 
 ## Kantong dana dalam satu rekening
 
-**Status** — Diimplementasikan di dev, 3 Desember 2026. Breakdown dan pengelolaan kantong tersedia di Goals.
+<a id="pp-009"></a>
 
 Gunakan istilah **Kantong dana** untuk bagian saldo yang diberi nama oleh pengguna. Di rincian rekening, tampilkan nama dan nominal setiap kantong, sisa Dana Bebas, serta total rekening agar pembagiannya mudah diperiksa.
 
@@ -83,9 +85,18 @@ Saat ini penanda tabungan berlaku untuk seluruh akun. Usulan ini memungkinkan pe
 
 Saat mencatat pengeluaran, gunakan Dana Bebas secara default. Jika kurang, tampilkan selisih dan tawarkan pemilihan kantong. Pembayaran Tithe dapat memakai satu kantong. Transfer tetap mengikuti Dana Bebas. Akun lama bertanda tabungan mempertahankan saldo sebagai dana yang disisihkan saat kantong pertama kali disiapkan.
 
+### Penyegaran panel Kantong dana di Goals
+
+<a id="pp-010"></a>
+
+- Pisahkan tiap rekening dengan jarak atau garis tipis. Pada baris utama, tampilkan ikon, nama rekening, dan saldo total. Di bawahnya, tampilkan Dana Bebas dan Disisihkan sebagai dua nilai berlabel. Untuk saldo positif, pertimbangkan satu batang kecil yang menunjukkan pembagiannya. Tampilkan nominal secara langsung pada semua kondisi.
+- Untuk rekening tanpa kantong, ringkas menjadi satu baris **Belum ada kantong** dan aksi **Atur kantong**. Pindahkan penjelasan umum ke bagian atas panel. Jika saldo lama seluruhnya disisihkan, tetap jelaskan kondisi itu sebelum pengguna mengatur pembagiannya.
+- Untuk rekening yang sudah punya kantong, tampilkan tiap kantong sebagai baris di bawah rekeningnya, lengkap dengan nominal dan Goal jika terhubung. Jadikan baris sebagai akses ke editor dan tempatkan **Hapus** di dalam editor dengan konfirmasi. Pertahankan **Tambah kantong** di kelompok rekening yang tepat. Gunakan pola yang sama pada [overview sumber dana](#overview-sumber-dana-dari-ringkasan).
+- Uji keterbacaan di HP pada tema terang dan gelap, rekening tanpa kantong, tabungan lama, beberapa kantong dalam satu rekening, serta tindakan edit dan hapus dengan sentuhan atau keyboard.
+
 ## Menu Goals
 
-**Status** — Tujuan dan progres tersedia sejak 3 Desember 2026. Tambah dana, arsip tujuan, dan kebutuhan per gajian diimplementasikan lokal pada 4 Desember 2026 WIB.
+<a id="pp-011"></a>
 
 Buka menu **Goals**, buat tujuan dengan nama, nominal target, dan tanggal opsional, lalu hubungkan kantong dana. Setiap kantong hanya boleh mendanai satu tujuan aktif. Satu tujuan boleh memakai beberapa kantong lintas rekening. Tampilkan jumlah terkumpul, sisa target, dan rincian asal dana. Aksi **Tambah dana** memilih rekening dan mengalokasikan sebagian Dana Bebas.
 
@@ -93,23 +104,31 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ### Tambahan hasil riset untuk Goals
 
-**Status** — Kebutuhan per gajian dan pembagian gaji tersedia lokal.
-
 - **Kebutuhan per gajian.** Untuk tujuan bertenggat, bagi sisa target dengan jumlah tanggal gajian yang masih tersedia sampai tenggat. Contoh Rp3 juta dalam enam kali gajian menghasilkan Rp500 ribu per gajian. Jika tenggat sebelum gajian berikutnya, tampilkan nominal yang masih diperlukan. Adaptasi dari [kalkulator tujuan tabungan Ally](https://www.ally.com/stories/save/savings-goals-calculator/).
 - **Pola pembagian gaji.** Pengaturan mengaktifkan atau mematikan satu aturan menurut rekening dan kategori pemasukan gaji. Setiap kantong tujuan bisa memakai persen atau nominal tetap. Pratinjau menunjukkan nominal tiap kantong dan sisa untuk Dana Bebas. Pengguna memilih apakah akan menerapkan pembagian sebelum menyimpan transaksi.
 
 ## Menu Cashflow dan hitung mundur gajian
 
-**Status** — Cashflow dan Insight sudah digabung. Perubahan ini masuk dalam batch pembaruan alur harian.
+<a id="pp-012"></a>
 
 - Tambahkan menu **Cashflow** dengan grafik batang yang bisa dipilih, arus kas bersih, total pemasukan dan pengeluaran, serta rincian kategori yang membuka Riwayat.
 - Tempatkan kartu Pemasukan dan Pengeluaran dekat arus kas bersih, di atas grafik.
 - Gunakan merah untuk kartu Pengeluaran agar mudah dibedakan dari Pemasukan.
 - Gabungkan tren Insight ke Cashflow. Pakai periode gajian 25–24 sebagai default dan sediakan pilihan Minggu ini serta Bulan kalender. **To payday** menghitung sisa hari ke tanggal 25 berdasarkan hari ini di WIB.
 
+## Halaman Sumber dana dan komposisi saldo
+
+<a id="pp-013"></a>
+
+- Buka halaman **Sumber dana** dari pintasan **Lihat semua** di Ringkasan. Halaman ini menampilkan saldo terkini untuk semua sumber dana, termasuk rekening tabungan, dompet digital, dan tunai. Gunakan saldo total tiap akun, termasuk dana di kantong. Rujuk [aturan saldo di PRD](PRD.md#aturan-saldo-dan-transfer) dan [overview akun](#overview-sumber-dana-dari-ringkasan) untuk rincian tiap akun.
+- **Arah desain.** Jadikan total saldo bersih angka utama. Letakkan Dana Bebas dan dana disisihkan sebagai ringkasan pendamping, lalu buat daftar komposisi sebagai bagian utama halaman. Gunakan ikon dan warna akun yang sudah dipilih pengguna. Tampilkan nominal dan label langsung pada baris agar bisa dibaca tanpa membuka legenda. Pastikan tampilan terang dan gelap, nama rekening panjang, dan area sentuh nyaman di HP. Tinjau rancangan halaman sebelum implementasi.
+- **Rekomendasi: batang horizontal per akun.** Urutkan saldo dari terbesar, tampilkan nama, nominal, dan persentase di tiap baris, lalu buka overview akun saat baris diketuk. Batang berawal dari skala yang sama sehingga saldo dengan porsi berdekatan lebih mudah dibandingkan. Pie atau donat cocok untuk melihat pembagian secara sekilas saat akun sedikit. Batang bertumpuk hemat ruang, tetapi segmen kecil tetap perlu daftar label. Referensi [studi persepsi grafik Cleveland dan McGill](https://www.tandfonline.com/doi/abs/10.1080/01621459.1984.10478080).
+- **Usulan perhitungan.** Persentase akun positif memakai total saldo positif sebagai penyebut. Jika ada saldo negatif, tampilkan nominal negatif di bagian tersendiri dan beri label **% dari saldo positif**. Saldo nol tetap terlihat tanpa batang. Total bersih tetap menjumlahkan semua akun, termasuk yang negatif. Jika tidak ada saldo positif, tampilkan daftar nominal tanpa persentase.
+- **Rencana validasi.** Uji navigasi Ringkasan → Sumber dana → overview akun, saldo akun yang hampir sama, nama panjang di HP, saldo nol dan negatif, serta akun yang punya kantong. Uji transfer internal yang mengubah proporsi tanpa mengubah total bersih. Pastikan grafik dan kontrol periode Cashflow tetap berfungsi setelah halaman baru ditambahkan.
+
 ## Layout mobile untuk Ringkasan dan Catat transaksi
 
-**Status** — Redesign dan penyesuaian Rad Spacing diverifikasi lokal pada 4 Desember 2026 WIB. Alur pengeluaran, koreksi, dan transfer lulus di Chromium dengan data contoh. Rujuk [alur utama di PRD](PRD.md#alur-utama).
+<a id="pp-014"></a>
 
 - **Ringkasan.** Tampilkan saldo tersedia dan dana disisihkan bersama nominal sisa jatah. Letakkan transaksi terbaru sebelum rekap periode.
 - **Catat transaksi.** Tampilkan nominal serta favorit sebelum pemilihan kategori, sumber dana, dan tanggal. Pertahankan Simpan saat form digulir serta tautan ke transaksi yang baru disimpan.
@@ -117,9 +136,19 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 - **Riwayat.** Tampilkan pencarian dan baris transaksi langsung. Buka filter rincian saat dibutuhkan dan beri tanda bahwa baris transaksi bisa dikoreksi.
 - **Budget.** Tampilkan pratinjau sebelum menyalin limit periode gajian sebelumnya ke kategori aktif yang belum memiliki limit.
 
+### Penyegaran tampilan sheet Catat transaksi
+
+<a id="pp-015"></a>
+
+- Dari tangkapan layar, pemilih jenis sudah jelas, tetapi tinggi tab dan bingkai input membuat area nominal terasa berat. Coba satukan pemilih jenis dan nominal dalam satu panel. Pilihan aktif punya aksen warna, ikon, dan label. Pakai palet PocketPulse dan pastikan semua status tetap jelas pada tema terang dan gelap.
+- Jadikan **Rp dan angka** satu bidang input dengan angka rata kiri. Pertahankan **000** di samping input sebagai aksi sekali ketuk. Tempatkan bintang bersama chip favorit tepat di bawah nominal dan beri nama aksesibel **Simpan nominal favorit**. Kelompokkan kategori, sumber dana, dan tanggal setelah area nominal. Untuk transfer, tampilkan **Dari → Ke** dengan nama akun yang mudah dibandingkan.
+- Pertahankan **Simpan** dalam jangkauan dan pastikan keyboard HP tidak menutupi input aktif atau pesan validasi. Uji input pengeluaran dengan favorit, pemasukan dengan Tithe aktif, transfer, dan koreksi transaksi pada layar kecil. Bandingkan jumlah ketukan untuk pencatatan rutin dengan alur sekarang.
+
 ## Pengingat mencatat transaksi setiap malam
 
-**Status** — Kode dan [skrip konfigurasi Cron](../supabase/configure-reminders.sql) tersedia. Proyek Supabase dev masih perlu menerapkan konfigurasi dan menguji pengiriman di HP.
+<a id="pp-016"></a>
+
+Kode dan [skrip konfigurasi Cron](../supabase/configure-reminders.sql) tersedia. Proyek Supabase dev masih perlu menerapkan konfigurasi dan menguji pengiriman di HP.
 
 - Sediakan opsi aktif dan nonaktifkan pengingat di Pengaturan. Saat aktif, kirim satu notifikasi setiap malam pukul **20.00 WIB (Asia/Jakarta)**.
 - Gunakan teks seperti “Sudah catat transaksi hari ini?” dan buka form **Catat transaksi** ketika notifikasi diketuk.
@@ -127,7 +156,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ## Pemilih ikon visual
 
-**Status** — Diimplementasikan di branch `dev`.
+<a id="pp-017"></a>
 
 - Tampilkan semua pilihan ikon dalam kisi di form tambah dan edit **kategori** serta **sumber dana**.
 - Tampilkan ikon yang sedang dipilih dengan penanda yang terlihat. Pilihan warna tetap terpisah dan pratinjau langsung mengikuti kedua pilihan. Beri setiap ikon nama aksesibel untuk pembaca layar.
@@ -137,7 +166,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ## Pilihan warna tambahan untuk ikon
 
-**Status** — Diimplementasikan di branch `dev`.
+<a id="pp-018"></a>
 
 - Perluas palet warna ikon untuk **kategori** dan **sumber dana**. Tambahkan pilihan yang mudah dibedakan dari enam warna saat ini, misalnya merah, kuning, toska, dan cokelat. Pilihan akhir mengikuti keterbacaan warna ikon pada latar terang.
 - Tampilkan palet sebagai swatch berlabel dengan tanda centang pada warna terpilih. Pratinjau memperlihatkan ikon dengan warna pilihan sebelum disimpan.
@@ -145,7 +174,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ## Grafik pengeluaran di Ringkasan
 
-**Status** — Diimplementasikan di branch `dev`.
+<a id="pp-019"></a>
 
 - Tambahkan grafik batang pengeluaran per hari agar terlihat kapan belanja paling besar. Sediakan pilihan **Minggu ini (Senin–Minggu)** dan **Periode gajian (25–24)**.
 - Tampilkan nominal saat batang dipilih dan sediakan akses ke transaksi pada hari itu. Pertahankan daftar **Pengeluaran terbesar** untuk melihat kategori yang paling banyak terpakai.
@@ -153,7 +182,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ## Pilihan bahasa Indonesia dan English
 
-**Status** — Diimplementasikan di branch `dev`.
+<a id="pp-020"></a>
 
 - Tambahkan pemilih bahasa di **Pengaturan** dengan pilihan **Bahasa Indonesia** dan **English**. Gunakan Bahasa Indonesia untuk pengguna baru. Terapkan perubahan segera dan ingat pilihan saat PWA dibuka kembali, termasuk saat offline.
 - Terjemahkan navigasi, form, status, pesan kesalahan, dan petunjuk pemasangan. Gunakan format tanggal sesuai bahasa pilihan dan pertahankan Rupiah sebagai mata uang.
@@ -161,7 +190,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ## Status sinkronisasi dan sinkronisasi otomatis
 
-**Status** — Diimplementasikan di branch `dev`. Sinkronisasi otomatis aktif saat aplikasi terbuka dan online.
+<a id="pp-021"></a>
 
 - Tampilkan status **Belum tersinkron**, **Sedang menyinkronkan**, atau waktu **Terakhir berhasil sinkron**. Jelaskan hasilnya, misalnya “1 transaksi ditarik dari cloud”. Simpan keterangan kegagalan di Pengaturan agar bisa dibaca lagi setelah pemberitahuan hilang.
 - Setelah transaksi disimpan, tampilkan status penyimpanan di perangkat dan perbarui setelah versi transaksi tersebut dikonfirmasi di cloud.
@@ -170,23 +199,23 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ## Quick fill transaksi favorit
 
-**Status** — Diimplementasikan di branch `dev`.
+<a id="pp-022"></a>
 
 - Pengguna bisa menyimpan kombinasi kategori dan sumber dana yang sering dipakai. Tampilkan favorit sebagai tombol quick fill di form **Catat transaksi**. Misalnya, ketuk **Ojek → Bank Digital 1** untuk langsung mengisi kedua kolom itu.
 - Nominal tetap diisi pada setiap transaksi. Uji bahwa pintasan membuka form dengan nilai yang benar dan pengguna bisa menggantinya sebelum menyimpan.
 
-- **Nominal favorit — Diimplementasikan di `dev`.** Untuk nominal yang sering diulang, simpan pilihan seperti Rp15.000 atau Rp25.000. Ketuk pilihan untuk mengisi atau mengganti nominal di form, termasuk setelah memilih quick fill kategori. Pengguna tetap dapat mengedit nominal sebelum menyimpan serta menambah atau menghapus favorit. Dua ketukan Rp15.000 tetap mengisi Rp15.000. Transaksi baru tercatat saat menekan Simpan.
+- **Nominal favorit.** Untuk nominal yang sering diulang, simpan pilihan seperti Rp15.000 atau Rp25.000. Ketuk pilihan untuk mengisi atau mengganti nominal di form, termasuk setelah memilih quick fill kategori. Pengguna tetap dapat mengedit nominal sebelum menyimpan serta menambah atau menghapus favorit. Dua ketukan Rp15.000 tetap mengisi Rp15.000. Transaksi baru tercatat saat menekan Simpan.
 
 ## Sisa jatah yang berlaku hari ini
 
-**Status** — Diimplementasikan di branch `dev`.
+<a id="pp-023"></a>
 
 - Di Ringkasan, tonjolkan sisa jatah per kategori untuk bagian minggu yang berlaku hari ini serta sisa jatah pada periode gajian 25–24.
 - Tampilkan kedua nominal secara terpisah. Contohnya pada Sabtu, tampilkan **Sisa Makan Sabtu** dan **Sisa Makan periode gajian**. Uji perpindahan Jumat ke Sabtu, Minggu ke Senin, dan tanggal 24 ke 25.
 
 ## Alokasikan sisa budget ke kategori lain atau tabungan
 
-**Status** — Realokasi kategori, filter **Lewat budget awal**, dan alokasi ke tabungan diimplementasikan lokal pada 4 Desember 2026 WIB.
+<a id="pp-024"></a>
 
 Pengguna bisa memanfaatkan sebagian atau seluruh sisa jatah belanja. Rujuk [aturan Budget dan Goals di PRD](PRD.md) serta [perhitungan saldo dan sisa jatah](DATA_MODEL.md).
 
@@ -197,16 +226,19 @@ Pengguna bisa memanfaatkan sebagian atau seluruh sisa jatah belanja. Rujuk [atur
 
 ## Impor mutasi rekening dengan OCR dan kategori manual
 
-**Status** — Diimplementasikan lokal pada 4 Desember 2026 WIB untuk format tangkapan layar BNI, GoPay, dan BCA yang dicontohkan pengguna. Rujuk [alur impor di PRD](PRD.md#impor-mutasi-dari-tangkapan-layar).
+<a id="pp-025"></a>
 
 - **Pilih rekening dan pindai.** Riwayat menerima satu PNG atau JPG yang diproses di perangkat. Pengguna dapat mengisi tahun jika gambar tidak menampilkannya. Parser membaca tanggal, nominal, arah, dan catatan serta mengabaikan baris rekap. Baris GoPay yang dibatalkan atau berupa Coins dilewati jika dikenali.
 - **Periksa dan kategorikan.** Edit draf, periksa baris yang ditandai, beri kategori per transaksi atau sekaligus sesuai jenis, dan pilih akun lawan untuk transfer internal. Nominal pecahan memerlukan input Rupiah utuh. Baris yang terlewat bisa ditambahkan manual.
 - **Simpan sekaligus.** Tinjauan menampilkan jumlah baris siap simpan. Konfirmasi kemungkinan duplikat jika transaksinya memang terpisah. Baris dari gambar yang sama tetap dikenali setelah muat ulang.
 - **Cakupan berikutnya.** Variasi tampilan lain, PDF, dan foto buram memerlukan sampel tambahan. Gambar uji dengan informasi pribadi disimpan di luar repo.
+- <a id="pp-026"></a> **Cocokkan dua sisi transfer saat impor.** Saat mutasi BCA dan GoPay sama-sama diimpor, tawarkan untuk menautkan baris kedua ke transfer yang sudah dicatat atau memasangkan dua baris debit dan kredit menjadi satu transfer. Untuk versi awal, sarankan pasangan pada akun berbeda dengan nominal dan tanggal sama, lalu minta konfirmasi. Jika ada beberapa kandidat, biarkan pengguna memilih. Biaya admin tetap masuk sebagai pengeluaran tersendiri sesuai PRD. Uji urutan impor terbalik, impor ulang, dan dua transfer dengan nominal sama pada hari yang sama. Referensi [transfer Actual Budget](https://master.www.actualbudget.org/docs/transactions/transfers/), ditinjau 4 Desember 2026 (WIB).
 
 ## Alokasi dan pembayaran Tithe
 
-**Status** — Alokasi 10%, tambahan manual, koreksi alokasi manual, dan pembayaran tersedia di dev pada 3 Desember 2026.
+<a id="pp-027"></a>
+
+- <a id="pp-028"></a> **Sakelar Tithe di Pengaturan.** Usulan perilaku saat nonaktif adalah menyembunyikan pilihan Tithe pada pemasukan baru dan menonaktifkan tambah alokasi manual. Riwayat dan penyelesaian alokasi lama tetap bisa diakses. Uji matikan, buka ulang PWA, bayar alokasi lama, dan aktifkan kembali. Rujuk [aturan di PRD](PRD.md#pengaturan-tithe--rencana) dan [penyimpanan preferensi](DATA_MODEL.md#preferensi-tithe--rencana).
 
 - **Tambah alokasi manual.** Di Budget Tithe, pengguna dapat memasukkan nominal sendiri, tanggal, dan catatan opsional, termasuk ketika tidak ada pemasukan baru. Tampilkan asal **Manual** atau **10% pemasukan** pada riwayat. Keduanya masuk total alokasi dan bisa dipilih saat mencatat pembayaran.
 - **Contoh uji.** Gaji Rp5 juta menghasilkan alokasi Rp500.000 saat opsi 10% dicentang. Tambahan manual Rp100.000 membuat total alokasi Rp600.000. Jika alokasi manual dibayar Rp40.000, sisanya Rp60.000 dan total belum dibayar Rp560.000. Saldo rekening berkurang Rp40.000 saat pembayaran dicatat.
@@ -219,7 +251,7 @@ Pengguna bisa memanfaatkan sebagian atau seluruh sisa jatah belanja. Rujuk [atur
 
 ## Dropdown kategori dan sumber dana
 
-**Status** — Diimplementasikan di branch `dev`.
+<a id="pp-029"></a>
 
 - Rapikan pemilih kategori dan sumber dana di form transaksi. Tampilkan ikon berwarna dan nama pada setiap opsi serta beri penanda pada pilihan yang aktif.
 - Klik label dropdown, termasuk **Jenis** pada form kategori, untuk membuka pilihan PocketPulse dengan fokus keyboard pada tombol pilihan.
@@ -228,7 +260,7 @@ Pengguna bisa memanfaatkan sebagian atau seluruh sisa jatah belanja. Rujuk [atur
 
 ## Input nominal dengan pemisah ribuan dan tombol 000
 
-**Status** — Diimplementasikan di branch `dev`.
+<a id="pp-030"></a>
 
 - Format nominal secara otomatis saat diketik, dengan pemisah setiap tiga digit. Contoh `25000` tampil sebagai `25.000` dalam Bahasa Indonesia dan `25,000` jika English aktif. Simpan nilai sebagai 25000 Rupiah.
 - Sediakan tombol **000** untuk menambahkan tiga nol dengan sekali ketuk. Contoh ketik `25` lalu tekan **000** untuk memasukkan Rp25.000.
@@ -236,7 +268,7 @@ Pengguna bisa memanfaatkan sebagian atau seluruh sisa jatah belanja. Rujuk [atur
 
 ## Subkategori pengeluaran
 
-**Status** — Diimplementasikan di branch `dev`.
+<a id="pp-031"></a>
 
 - Izinkan kategori induk seperti **Transportasi** punya subkategori, misalnya **GoRide, GoCar, GrabBike, KRL, dan MRT**. Pengguna bisa memilih subkategori saat mencatat transaksi dan melihat rinciannya di Riwayat.
 - Usulan awalnya menggunakan satu jatah untuk kategori induk. Pengeluaran setiap subkategori mengurangi jatah Transportasi yang relevan pada periode mingguan dan bulanan. Di ringkasan, jumlahkan pengeluaran ke kategori induk satu kali, lalu sediakan rincian per subkategori.

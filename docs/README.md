@@ -10,7 +10,9 @@ PocketPulse menggantikan catatan keuangan di Notes dengan pencatatan cepat dari 
 - [Data Model](DATA_MODEL.md) mendefinisikan struktur data dan aturan perhitungan.
 - [Arsitektur dan keputusan build](ARCHITECTURE.md) menjelaskan PWA, penyimpanan lokal, autentikasi, sinkronisasi, serta alasan membangun aplikasi sendiri.
 - [Catatan keputusan](decisions/README.md) menyediakan format ADR untuk keputusan besar berikutnya.
-- [Backlog](BACKLOG.md) mencatat fitur dan perbaikan yang direncanakan berikutnya.
+- [Backlog](BACKLOG.md) menyimpan deskripsi, aturan, dan kriteria penerimaan fitur.
+- [Backlog tracker](BACKLOG_TRACKER.md) menjadi sumber status, prioritas, dan milestone pekerjaan.
+- [Roadmap Production](PRODUCTION_ROADMAP.md) membagi fitur berdasarkan tahap rilis dan gate kesiapan Production.
 - [Changelog](../CHANGELOG.md) mencatat riwayat PocketPulse, fitur per versi, dan pembaruan di Preview.
 - [Checklist setelah perubahan dev](DEV_RELEASE_CHECKLIST.md) menjelaskan langkah GitHub, Supabase, dan Vercel setelah pekerjaan siap.
 - [Panduan deploy manual](MANUAL_DEPLOY.md) berisi langkah dan perintah untuk deploy sendiri ke Supabase dev dan Vercel Preview.
