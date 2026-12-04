@@ -164,6 +164,15 @@ Pengguna bisa memanfaatkan sebagian atau seluruh sisa jatah belanja. Rujuk [atur
 - **Lihat kategori yang lewat budget awal.** Filter **Lewat budget awal** menampilkan nominal selisih walaupun kategori masih punya sisa jatah aktif. Rujuk [perilaku di PRD](PRD.md#perbandingan-dengan-budget-awal) dan [rumus di model data](DATA_MODEL.md#perbandingan-dengan-budget-awal).
 - **Sisihkan ke tabungan.** Mulai tanggal 25, alokasikan sisa periode gajian yang baru berakhir atau periode sebelumnya ke kantong yang tersedia, termasuk kantong Goals. Nominal dibatasi sisa jatah dan Dana Bebas. Koreksi setelah alokasi dapat menampilkan kelebihan terhadap jatah aktif. Dana yang sudah disisihkan tetap berada di kantong.
 
+## Impor mutasi rekening dengan OCR dan kategori manual
+
+**Status** — Diimplementasikan lokal pada 4 Desember 2026 WIB untuk format tangkapan layar BNI, GoPay, dan BCA yang dicontohkan pengguna. Rujuk [alur impor di PRD](PRD.md#impor-mutasi-dari-tangkapan-layar).
+
+- **Pilih rekening dan pindai.** Riwayat menerima satu PNG atau JPG yang diproses di perangkat. Pengguna dapat mengisi tahun jika gambar tidak menampilkannya. Parser membaca tanggal, nominal, arah, dan catatan serta mengabaikan baris rekap. Baris GoPay yang dibatalkan atau berupa Coins dilewati jika dikenali.
+- **Periksa dan kategorikan.** Edit draf, periksa baris yang ditandai, beri kategori per transaksi atau sekaligus sesuai jenis, dan pilih akun lawan untuk transfer internal. Nominal pecahan memerlukan input Rupiah utuh. Baris yang terlewat bisa ditambahkan manual.
+- **Simpan sekaligus.** Tinjauan menampilkan jumlah baris siap simpan. Konfirmasi kemungkinan duplikat jika transaksinya memang terpisah. Baris dari gambar yang sama tetap dikenali setelah muat ulang.
+- **Cakupan berikutnya.** Variasi tampilan lain, PDF, dan foto buram memerlukan sampel tambahan. Gambar uji dengan informasi pribadi disimpan di luar repo.
+
 ## Alokasi dan pembayaran Tithe
 
 **Status** — Alokasi 10%, tambahan manual, koreksi alokasi manual, dan pembayaran tersedia di dev pada 3 Desember 2026.

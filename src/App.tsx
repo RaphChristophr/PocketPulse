@@ -213,7 +213,7 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
             if (date) filters.set('tanggal', date)
             navigate(`cashflow?${filters}`)
           }} drillDown={drillDown} />}
-        {data && route.screen === 'riwayat' && <History data={data} filters={route.filters} setFilters={setHistoryFilters}
+        {data && route.screen === 'riwayat' && <History data={data} day={day} save={save} notify={notify} filters={route.filters} setFilters={setHistoryFilters}
           edit={item => {
             if (item.kind !== 'transaction' || !item.item) {
               if (item.kind === 'transaction') openTransaction()

@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Impor mutasi BNI, GoPay, dan BCA
+
+- Pindai tangkapan layar PNG atau JPG dari Riwayat. OCR berjalan di perangkat. Tinjau tanggal, jenis, dan nominal, pilih kategori per baris atau sekaligus, tandai transfer internal, lalu simpan batch. Deteksi duplikat mencocokkan draf dan Riwayat serta menandai baris dari file yang sama.
+- 32 tes dan build lulus. Chromium memeriksa 11 baris BNI, 8 GoPay, dan 9 BCA pada lebar 320 px, termasuk konfirmasi tanggal GoPay dan nominal pecahan BCA. Simpan massal dan impor ulang offline diverifikasi pada 1440 px. Vercel Preview menunggu push. Tidak diperlukan migrasi Supabase.
+
 ### 4 Desember 2026 WIB — Alokasi budget, Goals, dan Riwayat
 
 - Pindahkan sisa budget ke kategori lain atau sisihkan sisa periode gajian yang sudah ditutup ke kantong. Filter **Lewat budget awal** tetap membandingkan pengeluaran dengan rencana awal. Salin limit tetap memakai rencana awal.

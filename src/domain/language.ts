@@ -478,6 +478,41 @@ Limit awal terlalu rendah untuk pemindahan jatah yang sudah dibuat.|The original
 Tabungan tersedia setelah periode gajian berakhir.|Saving is available after the pay period ends.
 Pilih kantong tujuan.|Choose a destination pocket.
 Butuh rekening dengan kantong dan Dana Bebas. Atur di Goals.|Set up an account with a money pocket and free funds in Goals.
+Impor mutasi|Import statement
+Pindai tangkapan layar di perangkat, lalu tinjau transaksi sebelum menyimpan.|Scan a screenshot on your device, then review the transactions before saving.
+Format mutasi|Statement format
+Tangkapan layar (PNG atau JPG)|Screenshot (PNG or JPG)
+Tahun jika gambar tidak menampilkannya (opsional)|Year if missing from the image (optional)
+Membaca gambar…|Reading image…
+Pindai gambar|Scan image
+Gambar gagal dibaca. Coba PNG atau JPG yang lebih jelas saat koneksi tersedia.|Could not read the image. Try a clearer PNG or JPG while online.
+Pilih tanggal di antara saldo awal dan hari ini.|Choose a date between the opening date and today.
+Tinjau draf|Review draft
+Lihat gambar sumber|View source image
+Gambar mutasi sumber|Statement source image
+Belum ada transaksi yang terbaca. Tambah baris manual atau ulangi dengan gambar yang lebih jelas.|No transactions were found. Add a row manually or try a clearer image.
+Kategori beberapa baris|Category for multiple rows
+Terapkan ke baris terpilih|Apply to selected rows
+Baris {count}|Row {count}
+Sudah diimpor dari gambar ini|Already imported from this image
+Sertakan baris|Include row
+Nominal (Rp)|Amount (Rp)
+Terbaca {amount}. Masukkan Rupiah utuh.|Read as {amount}. Enter whole Rupiah.
+Pilih jenis|Choose a type
+Arah transfer|Transfer direction
+Pilih arah|Choose direction
+Keluar dari rekening ini|Out of this account
+Masuk ke rekening ini|Into this account
+Akun lawan transfer|Other account
+Hasil pindai kurang jelas. Saya sudah memeriksa baris ini.|The scan was unclear. I have checked this row.
+Kemungkinan duplikat. Simpan sebagai transaksi terpisah.|Possible duplicate. Save as a separate transaction.
+Tambah baris manual|Add a row manually
+{ready} dari {selected} baris terpilih siap disimpan|{ready} of {selected} selected rows ready to save
+Simpan transaksi impor|Save imported transactions
+{count} transaksi impor tersimpan|{count} imported transactions saved
+Semua baris terpilih sudah tersimpan.|All selected rows are already saved.
+Data akun atau kategori berubah. Tinjau ulang draf.|An account or category changed. Review the draft again.
+Ada kemungkinan duplikat baru. Periksa dan konfirmasi barisnya.|Some new possible duplicates were found. Review and confirm their rows.
 `.trim().split('\n').map(line => line.split('|') as [string, string]))
 
 export function t(source: string, params?: Record<string, string | number>, selected = getLanguage()) {

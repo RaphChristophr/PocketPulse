@@ -77,3 +77,9 @@ Kategori dengan `archived: true` tetap tersimpan dengan ID yang sama. Riwayat da
 - Pengeluaran dapat menyimpan `pocketId` yang merujuk kantong pada `accountId`. Simpan pengeluaran dan pengurangan nominal kantong dalam satu operasi. Koreksi mengembalikan debit kantong lama dan menerapkan debit baru. Penghapusan mengembalikan debit lama. Kantong yang masih dirujuk transaksi harus tersedia untuk koreksi.
 - `goals[].archived` opsional dan menyimpan tanggal serta nominal terkumpul saat arsip. Pengarsipan melepas hubungan kantong pada operasi yang sama. Untuk tujuan aktif, hitung kebutuhan per gajian dengan membagi sisa target dengan jumlah tanggal 25 sejak hari ini hingga tenggat, lalu bulatkan ke atas. Jika tidak ada tanggal gajian tersisa, tampilkan seluruh sisa target.
 - Pencocokan saldo menghitung saldo bank atau dompet yang dimasukkan dikurangi saldo total rekening yang tercatat. Angka pembanding hanya berada di form.
+
+### Impor mutasi
+
+- Foto, hasil OCR mentah, dan draf berada di memori perangkat saat peninjauan. Simpan hanya record transaksi yang disetujui. Nominal tetap Rupiah utuh dan transfer tetap satu record dengan dua akun.
+- ID transaksi impor berasal dari akun, format, hash SHA-256 file, dan posisi baris. Saat menyimpan batch, baca snapshot terbaru lalu lewati ID yang sudah ada. Cocokkan kemungkinan duplikat lain berdasarkan akun, tanggal, nominal dan arah, termasuk kedua sisi transfer. Kemungkinan duplikat dapat disimpan dengan konfirmasi.
+- Seluruh batch melewati validasi akun, kategori, tanggal, dan saldo pada satu transaksi IndexedDB. Model OCR di-cache secara lokal. Rujuk [keputusan pemrosesan OCR](decisions/2026-12-04-ocr-mutasi-lokal.md).

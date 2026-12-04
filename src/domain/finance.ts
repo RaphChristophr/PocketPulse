@@ -211,7 +211,7 @@ export function monthlyLimitsToCopy(data: Ledger, start: string): MonthlyBudget[
 const keyOf = <T extends object>(catalog: T, value: unknown): value is keyof T =>
   typeof value === 'string' && Object.hasOwn(catalog, value)
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0
-const validDate = (value: unknown): value is string => {
+export const validDate = (value: unknown): value is string => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const date = toDate(value)
   return !Number.isNaN(date.valueOf()) && toISO(date) === value

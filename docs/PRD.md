@@ -76,6 +76,14 @@ Di Riwayat, **Cocokkan saldo rekening** menampilkan selisih saldo yang dimasukka
 
 Budget Tithe menerima tambahan alokasi manual dengan tanggal dan catatan. Pembayaran merujuk alokasi manual atau 10% pemasukan. Alokasi menjaga saldo rekening, sementara pembayaran menguranginya sesuai pengeluaran yang dicatat.
 
+## Impor mutasi dari tangkapan layar
+
+Di **Riwayat → Impor mutasi**, pilih sumber dana, format BNI, GoPay, atau BCA, lalu pilih tangkapan layar PNG atau JPG. Pemindaian berjalan di perangkat. Model OCR diunduh dari PocketPulse saat pertama diperlukan dan dapat digunakan kembali dari cache PWA.
+
+Tinjau jumlah dan tanggal transaksi terhadap gambar. Koreksi hasil yang tidak pasti dan isi Rupiah utuh jika mutasi menampilkan pecahan. Pilih kategori per baris atau terapkan satu kategori ke beberapa baris dengan jenis yang sama. Tandai top-up atau perpindahan antar akun sendiri sebagai transfer dan pilih akun pasangannya. Baris yang dibatalkan, berupa Coins, atau merupakan rekap dapat dilewati.
+
+Simpan baris terpilih setelah lengkap. Draf belum memengaruhi saldo, Budget, atau Cashflow. Baris yang telah diimpor dari gambar yang sama ditandai. Kemungkinan duplikat dari gambar lain atau catatan manual memerlukan konfirmasi per baris.
+
 ## Asumsi rilis pertama
 
 Satu pengguna, Rupiah tanpa pecahan, dan tanggal lokal Indonesia dengan default Asia/Jakarta. Jatah mingguan diatur tersendiri dari jatah bulanan. Versi awal memakai penanda tabungan seluruh rekening. Pembaruan Goals menambahkan pembagian sebagian saldo melalui kantong.

@@ -6,6 +6,7 @@ import { TransactionRow } from './Dashboard'
 import { type Commit, type Editor } from './Editors'
 import { AmountInput, download, Empty, Glyph, Select } from './ui'
 import { Tithe } from './Tithe'
+import { StatementImport } from './StatementImport'
 import { titheCategory } from './domain/tithe.ts'
 import { ReminderSettings } from './ReminderSettings'
 import { CloudSettings } from './CloudSettings'
@@ -99,8 +100,8 @@ function ReconcileBalance({ data, account, showTransactions }: {
   </details>
 }
 
-export function History({ data, filters, setFilters, edit }: {
-  data: Ledger; filters: URLSearchParams; setFilters: (filters: URLSearchParams) => void; edit: (editor: Editor) => void;
+export function History({ data, day, filters, setFilters, edit, save, notify }: {
+  data: Ledger; day: string; save: Commit; notify: (message: string) => void; filters: URLSearchParams; setFilters: (filters: URLSearchParams) => void; edit: (editor: Editor) => void;
 }) {
   const account = filters.get('akun') ?? ''
   const category = filters.get('kategori') ?? ''
@@ -164,8 +165,10 @@ export function History({ data, filters, setFilters, edit }: {
         {segment && <><span>{t(segments[segment])}</span><button className="text-button" onClick={() => change('bagian', '')}>{t("Hapus filter bagian")}</button></>}
         <button className="text-button" onClick={() => setFilters(new URLSearchParams())}>{t("Hapus semua filter")}</button>
       </div>}
-      {data.accounts.length > 0 && <ReconcileBalance data={data} account={account}
-        showTransactions={accountId => setFilters(new URLSearchParams({ akun: accountId }))} />}
+      {data.accounts.length > 0 && <>
+        <StatementImport data={data} day={day} account={account} save={save} notify={notify} />
+        <ReconcileBalance data={data} account={account} showTransactions={accountId => setFilters(new URLSearchParams({ akun: accountId }))} />
+      </>}
       <div className="history-rows">
         {rows.length ? rows.map(tx => <TransactionRow key={tx.id} tx={tx} data={data} onClick={() => edit({ kind: 'transaction', item: tx })} />)
           : <Empty>{t("Tidak ada transaksi untuk filter ini.")}</Empty>}
