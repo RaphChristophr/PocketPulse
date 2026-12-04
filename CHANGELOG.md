@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Rapikan pemilih ikon
+
+- Tampilkan pilihan awal bernama sesuai jenis sumber dana atau kategori. Simpan katalog lengkap di **Ikon lainnya** dan tampilkan nama ikon terpilih di pratinjau.
+- 23 tes dan build lulus. Uji Chromium mencakup pilihan, navigasi keyboard, dan simpan lalu buka ulang pada lebar 320, 375, dan 1440 px. Perubahan ini tidak memerlukan aktivasi backend.
+
 ### 4 Desember 2026 WIB — Bedakan ikon navigasi dan sumber dana
 
 - Gunakan ikon daftar untuk Budget dan target untuk Goals. Perbarui ikon makan, belanja bahan pokok, dan tagihan.
