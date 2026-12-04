@@ -241,24 +241,7 @@ p { line-height: 1.5; }
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .swatches button { border: 1px solid var(--line); border-radius: 8px; width: 41px; height: 41px; display: grid; place-items: center; background: var(--soft); color: var(--tone); }
 .swatches button[aria-pressed="true"] { border: 2px solid var(--tone); }
-.appearance-dialog {
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 12px;
-  --space-lg: 16px;
-  --space-xl: 24px;
-  --editor-gutter: var(--space-xl);
-}
-.appearance-dialog .dialog-heading, .appearance-dialog form { padding-inline: var(--editor-gutter); }
-.appearance-dialog .fields, .appearance-dialog .form-columns { gap: var(--space-md); }
-.appearance-dialog .field, .appearance-dialog .swatches { gap: var(--space-sm); }
-.appearance-dialog .swatches button { width: 44px; height: 44px; }
-.appearance-dialog .dialog-actions { margin-top: var(--space-xl); }
-.appearance-fields { display: grid; gap: var(--space-lg); margin-block-start: var(--space-md); }
-.appearance-colors { display: grid; gap: var(--space-md); }
-.reserve-option { display: grid; gap: var(--space-xs); }
-.appearance-preview { display: flex; gap: var(--space-sm); align-items: center; color: var(--muted); font-size: .85rem; }
-.appearance-preview strong { display: block; color: var(--ink); }
+.appearance-preview { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .85rem; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .dialog-actions .primary { min-width: 112px; }
 .form-error { color: var(--danger); background: var(--danger-bg); padding: 8px; border-radius: 8px; margin-top: 12px; font-size: .86rem; }
@@ -327,7 +310,6 @@ p { line-height: 1.5; }
   .goals-title { flex-wrap: wrap; }
   .goals-title .button { display: inline-flex; }
   .panel { padding: 16px; }
-  .appearance-dialog { --editor-gutter: var(--space-lg); }
   .settings-grid { grid-template-columns: minmax(0, 1fr); }
   .data-panel { grid-column: auto; }
   .budget-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 8px; }
@@ -353,20 +335,9 @@ p { line-height: 1.5; }
 [data-color="yellow"] { --tone: var(--tone-yellow); --soft: var(--soft-yellow); }
 [data-color="teal"] { --tone: var(--tone-teal); --soft: var(--soft-teal); }
 [data-color="brown"] { --tone: var(--tone-brown); --soft: var(--soft-brown); }
-.favorite-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
-.icon-chooser { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-.icon-chooser legend { padding: 0; margin-bottom: var(--space-xs); font-size: .87rem; font-weight: 640; }
-.icon-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-md); }
-.icon-picker button { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: var(--space-xs) var(--space-sm); border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: start; font-size: .875rem; }
-.icon-picker button:hover { background: var(--wash); }
-.icon-picker button[aria-pressed="true"] { background: var(--accent-light); color: var(--accent-deep); border-bottom-color: var(--accent); font-weight: 650; }
-.icon-picker button span { min-width: 0; overflow-wrap: anywhere; }
-.icon-picker .glyph { width: 20px; height: 24px; background: transparent; }
-.icon-choice-check { flex: none; margin-inline-start: auto; }
-.icon-picker-more summary { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding-inline: var(--space-sm); list-style: none; color: var(--accent); font-size: .875rem; font-weight: 650; cursor: pointer; }
-.icon-picker-more summary::-webkit-details-marker { display: none; }
-.icon-picker-more summary:hover { background: var(--wash); }
-.icon-picker-more[open] summary svg { transform: rotate(180deg); }
+.icon-picker, .favorite-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.icon-picker button { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 4px; }
+.icon-picker button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .visual-picker { border: 1px solid var(--line); border-radius: 8px; background: var(--wash); }
 .visual-picker summary { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; padding: 4px 8px; list-style: none; }
 .visual-picker summary::-webkit-details-marker, .visual-picker:not([open]) .picker-options { display: none; }

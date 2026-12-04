@@ -168,8 +168,7 @@ Catatan (opsional)|Note (optional)
 Contoh: makan siang|Example: lunch
 Ikon|Icon
 Warna|Color
-Ikon lainnya|More icons
-Ikon terpilih|Selected icon
+Pratinjau ikon|Icon preview
 Kereta|Train
 Mobil|Car
 Taksi|Taxi

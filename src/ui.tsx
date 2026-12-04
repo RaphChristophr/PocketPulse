@@ -1,8 +1,8 @@
 import { getLanguage, t } from './domain/language.ts'
 import {
-  ArrowLeftRight, Banknote, Bike, BriefcaseBusiness, BusFront, CarFront, CarTaxiFront, Check, ChevronDown,
-  CircleParking, Coffee, CookingPot, CreditCard, Dumbbell, Film, Fuel, Gift, GraduationCap, HeartPulse, House, Landmark,
-  PawPrint, PiggyBank, Plane, ReceiptText, Ship, Shirt, ShoppingBag, ShoppingBasket, Star, TrainFront, Wallet, Wifi, X,
+  ArrowLeftRight, Banknote, Bike, Briefcase, Building, BusFront, Car, CarTaxiFront, Check, ChevronDown,
+  CircleParking, Coffee, Coins, CreditCard, Dumbbell, Film, Fuel, Gift, GraduationCap, HeartPulse, House,
+  PawPrint, Plane, Receipt, Ship, Shirt, ShoppingBasket, ShoppingCart, Star, TrainFront, UtensilsCrossed, WalletMinimal, Wifi, X,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
@@ -10,9 +10,9 @@ import { digitsFromAmount, groupedAmount, type Language } from './domain/amount.
 import type { Account, Category } from './domain/finance.ts'
 
 export const glyphs = {
-  bank: Landmark, card: CreditCard, cash: Banknote, wallet: Wallet, piggy: PiggyBank,
-  meal: CookingPot, bag: ShoppingBag, coffee: Coffee, house: House, briefcase: BriefcaseBusiness, zap: ReceiptText, gift: Gift,
-  bike: Bike, train: TrainFront, car: CarFront, bus: BusFront, taxi: CarTaxiFront,
+  bank: Building, card: CreditCard, cash: Banknote, wallet: WalletMinimal, piggy: Coins,
+  meal: UtensilsCrossed, bag: ShoppingCart, coffee: Coffee, house: House, briefcase: Briefcase, zap: Receipt, gift: Gift,
+  bike: Bike, train: TrainFront, car: Car, bus: BusFront, taxi: CarTaxiFront,
   plane: Plane, ship: Ship, fuel: Fuel, parking: CircleParking,
   cart: ShoppingBasket, health: HeartPulse, education: GraduationCap, wifi: Wifi,
   pet: PawPrint, clothing: Shirt, fitness: Dumbbell, film: Film,

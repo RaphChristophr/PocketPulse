@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Perbarui bentuk ikon pada kisi
+
+- Kembalikan susunan kisi dan jarak form kategori serta sumber dana. Ganti bentuk ikon Bank, Dompet, Tabungan, Makan, Belanja, Pekerjaan, Tagihan, dan Mobil dengan bentuk Lucide yang lebih mudah dibedakan. Pilihan yang disimpan tetap memakai kunci yang sama.
+- 23 tes dan build lulus. Uji Chromium di HP dan desktop mencakup kisi, pemilihan ikon, dan pemulihan backup lama. Perubahan ini tidak memerlukan aktivasi backend.
+
 ### 4 Desember 2026 WIB — Rapikan jarak form tampilan
 
 - Kelompokkan ikon, warna, dan pratinjau di form kategori dan sumber dana. Pakai jarak 4, 8, 12, 16, dan 24 px dari elemen terkecil sampai batas antarbagian. Target warna menjadi 44 × 44 px.
