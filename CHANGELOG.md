@@ -4,6 +4,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 5 Desember 2026 WIB — Verifikasi Supabase dev
+
+- PP-021 dan PP-004 lulus uji SQL dengan data sementara yang di-rollback. Pembaruan dengan revisi yang sesuai berhasil, revisi lama mengubah nol baris, dan akun kedua tidak bisa membaca atau memperbarui ledger pertama. Auth hosted mengaktifkan email, Google, pendaftaran, dan konfirmasi email. Pengiriman SMTP, reset, login serta penautan Google, pergantian akun, dan sinkronisasi lewat dua perangkat masih menunggu uji PWA.
+- PP-016 men-deploy `nightly-reminders` v1, mengaktifkan ekstensi Cron dan pg_net, dan menyimpan URL dev di Vault. GET mengembalikan 503 dengan kunci VAPID publik kosong. POST tanpa kredensial mengembalikan 401. Vault belum memuat secret Cron. Jadwal 20.00 WIB dan pengiriman ke HP menunggu konfigurasi secrets.
+- Enam tes terarah, seluruh 35 tes, dan build PWA lulus.
+
 ### 4 Desember 2026 WIB — Sematan Ringkasan dan sinkronisasi saat kembali
 
 - PP-007 mengembalikan ikon pin di samping saldo sumber dana, dengan target sentuh 44 px, label aksesibel, dan tooltip. Baris sumber dana dan kartu sematan membuka overview akun.
