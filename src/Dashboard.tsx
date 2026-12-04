@@ -7,18 +7,21 @@ import { spendingCategories, spendingDays } from './domain/spending.ts'
 import { Empty, Glyph } from './ui'
 import { SpendingChart } from './SpendingChart'
 
-export function TransactionRow({ tx, data, onClick }: { tx: Transaction; data: Ledger; onClick: () => void }) {
+export function TransactionRow({ tx, data, onClick, accountId }: { tx: Transaction; data: Ledger; onClick: () => void; accountId?: string }) {
   const category = tx.type === 'transfer' ? undefined : data.categories.find(item => item.id === tx.categoryId)
   const name = (id: string) => data.accounts.find(account => account.id === id)?.name
   const account = tx.type === 'transfer' ? `${name(tx.fromAccountId)} → ${name(tx.toAccountId)}` : name(tx.accountId)
   const pocket = tx.type === 'expense' && tx.pocketId
     ? data.accounts.find(item => item.id === tx.accountId)?.pockets?.find(item => item.id === tx.pocketId)?.name : undefined
-  const prefix = tx.type === 'expense' ? '−' : tx.type === 'income' ? '+' : ''
-  const label = category ? categoryLabel(data.categories, category) : t(transactionNames[tx.type])
+  const incoming = tx.type === 'income' || (tx.type === 'transfer' && tx.toAccountId === accountId)
+  const outgoing = tx.type === 'expense' || (tx.type === 'transfer' && tx.fromAccountId === accountId)
+  const prefix = incoming ? '+' : outgoing ? '−' : ''
+  const label = category ? categoryLabel(data.categories, category)
+    : tx.type === 'transfer' && accountId ? t(incoming ? 'Transfer masuk' : 'Transfer keluar') : t(transactionNames[tx.type])
   return <button className="transaction-row" onClick={onClick}>
     {tx.type === 'transfer' ? <span className="glyph" data-color="slate"><ArrowLeftRight size={17} aria-hidden="true" /></span> : <Glyph item={category} />}
     <span className="item-main"><strong>{tx.note || label}</strong><small>{account}{pocket && ` · ${pocket}`}{tx.note && <><br />{label}</>}</small></span>
-    <span className="item-end"><strong className={tx.type === 'income' ? 'income-text' : ''}>{prefix}{rupiah(tx.amountIdr)}</strong><small>{shortDate(tx.date)}</small></span>
+    <span className="item-end"><strong className={incoming ? 'income-text' : ''}>{prefix}{rupiah(tx.amountIdr)}</strong><small>{shortDate(tx.date)}</small></span>
     <Pencil className="row-edit-icon" size={16} aria-hidden="true" /><span className="sr-only">{t("Edit transaksi")}</span>
   </button>
 }
@@ -167,7 +170,7 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
         <div className="panel-heading"><h2 id="home-pinned-heading">{t('Akun disematkan')}</h2></div>
         <div className="category-cards" data-no-swipe>{pinnedAccounts.map(account => {
           const accountAvailable = account.available
-          return <a href="#goals" className="panel category-card" key={account.id}>
+          return <a href={`#ringkasan?${new URLSearchParams({ akun: account.id })}`} className="panel category-card" key={account.id}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Glyph item={account} />{account.name}</span>
             <strong>{accountAvailable === undefined ? '—' : rupiah(accountAvailable)}</strong>
             <small>{t('Saldo tersedia')}</small>
@@ -206,11 +209,14 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
         {sources.length ? <div className="account-list">{sources.map(account => {
           const pinned = pinnedIds.includes(account.id)
           return <div className="account-row" key={account.id}>
-            <Glyph item={account} size={16} />
-            <div className="home-account-detail">
-              <span><strong>{account.name}</strong>{account.isSavings && <small>{t("Disisihkan")}</small>}</span>
-              <strong className="home-account-amount">{rupiah(account.balance)}</strong>
-            </div>
+            <a className="home-account-link" href={`#ringkasan?${new URLSearchParams({ akun: account.id })}`}>
+              <Glyph item={account} size={16} />
+              <div className="home-account-detail">
+                <span><strong>{account.name}</strong>{account.isSavings && <small>{t("Disisihkan")}</small>}</span>
+                <strong className="home-account-amount">{rupiah(account.balance)}</strong>
+              </div>
+              <ChevronRight size={15} aria-hidden="true" />
+            </a>
             <button type="button" className="button secondary account-pin" data-pinned={pinned} disabled={!save} aria-disabled={pinBusy || undefined}
               aria-label={t(pinned ? 'Lepas pin {account}' : 'Sematkan {account}', { account: account.name })}
               onClick={() => void changePin(account.id, account.name, !pinned)}>

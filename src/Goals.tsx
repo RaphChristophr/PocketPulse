@@ -1,14 +1,22 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Plus, X } from 'lucide-react'
 import type { Change, Commit } from './Editors.tsx'
-import { balanceFor, balanceSummary, goalPaydayAmount, parseMoney, rupiah, shortDate, sum, type Goal, type Ledger, type Pocket } from './domain/finance.ts'
+import { balanceFor, balanceSummary, goalPaydayAmount, parseMoney, rupiah, shortDate, sum, type Account, type Goal, type Ledger, type Pocket } from './domain/finance.ts'
 import { t } from './domain/language.ts'
 import { AmountInput, Empty, Glyph, Select } from './ui.tsx'
 
 type Editor = { kind: 'goal' } | { kind: 'pocket'; accountId: string; pocket?: Pocket }
   | { kind: 'fund'; goal: Goal } | { kind: 'archive'; goal: Goal }
 
-export function Goals({ data, day, save, notify }: { data: Ledger; day: string; save: Commit; notify: (message: string) => void }) {
+function existingOrLegacyPockets(account: Account, transactions: Ledger['transactions']): Pocket[] {
+  return account.pockets ?? (account.isSavings
+    ? [{ id: crypto.randomUUID(), name: 'Tabungan', amountIdr: Math.max(balanceFor(account, transactions), 0) }]
+    : [])
+}
+
+export function Goals({ data, day, save, notify, goalId, addPocketAccount }: {
+  data: Ledger; day: string; save: Commit; notify: (message: string) => void; goalId: string | null; addPocketAccount: string | null;
+}) {
   const [editor, setEditor] = useState<Editor>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -20,6 +28,17 @@ export function Goals({ data, day, save, notify }: { data: Ledger; day: string; 
   const { sources } = balanceSummary(data)
   const account = editor?.kind === 'pocket' ? sources.find(item => item.id === editor.accountId) : undefined
   const fundSource = sources.find(item => item.id === fundingAccount)
+
+  const requestedAccount = data.accounts.find(item => item.id === addPocketAccount)?.id
+  useEffect(() => {
+    if (requestedAccount) {
+      setError('')
+      setEditor({ kind: 'pocket', accountId: requestedAccount })
+    }
+  }, [requestedAccount])
+  useEffect(() => {
+    if (goalId) document.getElementById(`goal-${goalId}`)?.focus()
+  }, [goalId])
 
   useEffect(() => {
     if (!editor) return
@@ -102,12 +121,12 @@ export function Goals({ data, day, save, notify }: { data: Ledger; day: string; 
       }
       const selected = current.accounts.find(item => item.id === editor.accountId)
       if (!selected) throw new Error(t('Sumber dana tidak ditemukan.'))
-      if (selected.pockets === undefined) throw new Error(t('Atur kantong terlebih dahulu.'))
-      if (editor.pocket && !selected.pockets.some(item => item.id === id)) throw new Error(t('Kantong sudah dihapus.'))
+      const existing = existingOrLegacyPockets(selected, current.transactions)
+      if (editor.pocket && !existing.some(item => item.id === id)) throw new Error(t('Kantong sudah dihapus.'))
       const goalId = String(form.get('goal') ?? '')
       if (goalId && !(current.goals ?? []).some(goal => goal.id === goalId && !goal.archived)) throw new Error(t('Tujuan sudah tidak aktif.'))
       const pocket: Pocket = { id, name, amountIdr: parseMoney(String(form.get('amount') ?? ''), 0), ...(goalId ? { goalId } : {}) }
-      const pockets = editor.pocket ? selected.pockets.map(item => item.id === id ? pocket : item) : [...selected.pockets, pocket]
+      const pockets = editor.pocket ? existing.map(item => item.id === id ? pocket : item) : [...existing, pocket]
       return { ...current, accounts: current.accounts.map(item => item.id === selected.id ? { ...item, pockets } : item) }
     }, editor.kind === 'goal' ? 'Tujuan tersimpan' : 'Kantong tersimpan')
   }
@@ -117,9 +136,7 @@ export function Goals({ data, day, save, notify }: { data: Ledger; day: string; 
       const selected = current.accounts.find(item => item.id === accountId)
       if (!selected) throw new Error(t('Sumber dana tidak ditemukan.'))
       if (selected.pockets !== undefined) return current
-      const pockets: Pocket[] = selected.isSavings
-        ? [{ id: crypto.randomUUID(), name: 'Tabungan', amountIdr: Math.max(balanceFor(selected, current.transactions), 0) }]
-        : []
+      const pockets = existingOrLegacyPockets(selected, current.transactions)
       return { ...current, accounts: current.accounts.map(item => item.id === accountId ? { ...item, pockets } : item) }
     }, 'Kantong siap diatur')
   }
@@ -166,7 +183,7 @@ export function Goals({ data, day, save, notify }: { data: Ledger; day: string; 
           const percent = goal.targetIdr > 0 ? Math.round(collected / goal.targetIdr * 100) : 0
           const payday = goal.deadline && collected < goal.targetIdr ? goalPaydayAmount(day, goal.deadline, goal.targetIdr - collected) : undefined
           return <article key={goal.id}>
-            <div className="panel-heading"><div><h3>{goal.name}</h3>
+            <div className="panel-heading"><div><h3 id={`goal-${goal.id}`} tabIndex={-1}>{goal.name}</h3>
               <p>{goal.deadline ? `${t('Target tanggal')} ${shortDate(goal.deadline, true)}` : t('Tanpa tenggat')}</p></div>
               <button className="text-button" disabled={busy} onClick={() => removeGoal(goal.id)} aria-label={`${t('Hapus tujuan')} ${goal.name}`}>{t('Hapus')}</button></div>
             <p><strong>{rupiah(collected)}</strong> / {rupiah(goal.targetIdr)} · {percent}%</p>

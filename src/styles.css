@@ -653,3 +653,26 @@ p { line-height: 1.5; }
 @media (max-width: 380px) {
   .statement-dialog .form-columns, .statement-bulk { grid-template-columns: minmax(0, 1fr); }
 }
+
+.home-balances .account-row { grid-template-columns: minmax(0, 1fr) auto; }
+.home-account-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); min-height: 48px; border-radius: var(--control); }
+.home-account-link:hover { background: var(--wash); }
+.home-account-link > svg { color: var(--muted); }
+.account-overview { width: min(640px, calc(100% - 24px)); scroll-padding-top: 72px; }
+.account-overview .dialog-heading { position: sticky; top: 0; z-index: 1; background: var(--paper); gap: var(--space-sm); }
+.account-overview-heading { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.account-overview-heading h2 { overflow-wrap: anywhere; }
+.account-overview-body { display: grid; gap: var(--space-xl); padding: var(--space-lg); }
+.account-overview-body .panel-heading { align-items: center; flex-wrap: wrap; }
+.account-overview-balance { background: var(--wash); }
+.account-overview-body dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm) var(--space-md); margin: 0; }
+.account-overview-body dt { color: var(--muted); font-size: .82rem; }
+.account-overview-body dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.overview-balance-total { grid-column: 1 / -1; }
+.overview-balance-total dd { font-size: 1.45rem; }
+.account-overview-balance .button, .overview-history-link { margin-top: var(--space-md); }
+.account-overview-pockets { display: grid; gap: var(--space-sm); padding: 0; margin: 0; list-style: none; }
+.account-overview-pockets li, .overview-goal > span { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); overflow-wrap: anywhere; }
+.overview-goal { display: grid; gap: var(--space-sm); margin-block: var(--space-sm); }
+.overview-goal:hover { border-color: var(--accent); }
+.reconcile-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }

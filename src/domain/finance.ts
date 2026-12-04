@@ -17,7 +17,8 @@ type Appearance = { iconKey: keyof typeof icons; colorKey: keyof typeof colors }
 export type Pocket = { id: string; name: string; amountIdr: number; goalId?: string }
 export type Goal = { id: string; name: string; targetIdr: number; deadline?: string; archived?: { date: string; collectedIdr: number } }
 export type ManualTithe = { id: string; date: string; amountIdr: number; note: string }
-export type Account = Appearance & { id: string; name: string; type: keyof typeof accountTypes; openingBalanceIdr: number; openingDate: string; isSavings: boolean; pockets?: Pocket[] }
+export type Reconciliation = { date: string; balanceIdr: number; digest: string }
+export type Account = Appearance & { id: string; name: string; type: keyof typeof accountTypes; openingBalanceIdr: number; openingDate: string; isSavings: boolean; pockets?: Pocket[]; reconciliation?: Reconciliation }
 export type Category = Appearance & { id: string; name: string; type: 'income' | 'expense'; parentId?: string; archived?: boolean }
 type TransactionBase = { id: string; date: string; amountIdr: number; note: string }
 export type Transaction = TransactionBase & (
@@ -87,6 +88,10 @@ export function goalPaydayAmount(day: string, deadline: string, remaining: numbe
   const months = (value: string) => Number(value.slice(0, 4)) * 12 + Number(value.slice(5, 7))
   const count = months(last) - months(first) + 1
   return { count, amount: Math.ceil(remaining / count) }
+}
+
+export function transactionTouchesAccount(tx: Transaction, accountId: string) {
+  return tx.type === 'transfer' ? tx.fromAccountId === accountId || tx.toAccountId === accountId : tx.accountId === accountId
 }
 
 export function balanceFor(account: Account, transactions: Transaction[]) {
@@ -256,6 +261,11 @@ export function validateLedger(input: unknown): Ledger {
       && Number.isSafeInteger(account.openingBalanceIdr) && validDate(account.openingDate)
       && typeof account.isSavings === 'boolean' && keyOf(icons, account.iconKey) && keyOf(colors, account.colorKey),
     t("Sumber dana tidak valid."))
+    if (account.reconciliation !== undefined) {
+      const checkpoint = account.reconciliation
+      requireValid(checkpoint && validDate(checkpoint.date) && Number.isSafeInteger(checkpoint.balanceIdr)
+        && typeof checkpoint.digest === 'string' && /^[0-9a-f]{64}$/.test(checkpoint.digest), t('Riwayat pencocokan saldo tidak valid.'))
+    }
   }
   for (const category of data.categories) {
     requireValid(isText(category.id) && isText(category.name) && (category.type === 'income' || category.type === 'expense')

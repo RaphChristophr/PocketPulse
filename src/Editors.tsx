@@ -7,7 +7,7 @@ import { AmountInput, Glyph, Select, VisualPicker } from './ui.tsx'
 
 export type Change = (current: Ledger) => Ledger
 export type Commit = (change: Change) => Promise<Ledger>
-export type Editor = { kind: 'transaction'; item?: Transaction; duplicate?: Transaction; titheIncomeId?: string; onDuplicate?: (tx: Transaction) => void } | { kind: 'account'; item?: Account }
+export type Editor = { kind: 'transaction'; item?: Transaction; duplicate?: Transaction; expenseAccountId?: string; titheIncomeId?: string; onDuplicate?: (tx: Transaction) => void } | { kind: 'account'; item?: Account }
   | { kind: 'manual-tithe'; item?: ManualTithe }
   | { kind: 'category'; item?: Category } | { kind: 'budget'; start: string; segment?: Segment; categoryId?: string; limit?: number }
   | { kind: 'budget-transfer'; start: string; segment?: Segment; categoryId: string }
@@ -234,7 +234,7 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
     <form onSubmit={submit}>
       <div className={isTransaction ? "entry-scroll" : undefined}>
         <fieldset className="fields" disabled={busy}>
-          {editor.kind === 'transaction' && <TransactionFields data={data} day={day} tx={editor.item} duplicate={editor.duplicate} linkedId={linkedId} linkedAllocation={linkedAllocation}
+          {editor.kind === 'transaction' && <TransactionFields data={data} day={day} tx={editor.item} duplicate={editor.duplicate} expenseAccountId={editor.expenseAccountId} linkedId={linkedId} linkedAllocation={linkedAllocation}
             amount={amount} initialAmount={initialAmount} setAmount={value => { setAmount(value); setAmountError(''); setError('') }}
             amountError={amountError} save={save} />}
           {editor.kind === 'manual-tithe' && <>
@@ -322,15 +322,15 @@ function BudgetTransferFields({ data, day, editor }: { data: Ledger; day: string
   </>
 }
 
-function TransactionFields({ data, day, tx, duplicate, linkedId, linkedAllocation, amount, initialAmount, setAmount, amountError, save }: {
-  data: Ledger; day: string; tx?: Transaction; duplicate?: Transaction; linkedId?: string; linkedAllocation?: ReturnType<typeof titheAllocations>[number];
+function TransactionFields({ data, day, tx, duplicate, expenseAccountId, linkedId, linkedAllocation, amount, initialAmount, setAmount, amountError, save }: {
+  data: Ledger; day: string; tx?: Transaction; duplicate?: Transaction; expenseAccountId?: string; linkedId?: string; linkedAllocation?: ReturnType<typeof titheAllocations>[number];
   amount: number; amountError: string; initialAmount?: number; setAmount: (amount: number) => void; save: Commit;
 }) {
   const saveFavoriteAmounts = (values: number[]) => save(current => ({ ...current, favoriteAmounts: values }))
   const initial = tx ?? duplicate
   const [tithe, setTithe] = useState(tx?.type === 'income' && tx.tithe === true)
   const [type, setType] = useState<Transaction['type']>(initial?.type ?? 'expense')
-  const [account, setAccount] = useState(initial?.type !== 'transfer' ? initial?.accountId ?? '' : '')
+  const [account, setAccount] = useState(initial?.type !== 'transfer' ? initial?.accountId ?? expenseAccountId ?? '' : '')
   const [pocketId, setPocketId] = useState(tx?.type === 'expense' ? tx.pocketId ?? '' : '')
   const [category, setCategory] = useState(initial && initial.type !== 'transfer' && data.categories.some(item => item.id === initial.categoryId && (!item.archived || tx))
     ? initial.categoryId : '')

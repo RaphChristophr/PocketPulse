@@ -1,8 +1,9 @@
 import { getLanguage, setLanguage, t } from './domain/language.ts'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileUp, ListFilter, Plus, Search, Smartphone, X } from 'lucide-react'
-import { accountTypes, addDays, addMonths, balanceFor, budgetRows, categoryContains, categoryLabel, csv, emptyLedger, monthlyLimitsToCopy, originalBudgetOverage, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, spentBy, today, transactionNames, validateLedger, type Ledger, type Segment } from './domain/finance.ts'
+import { accountTypes, addDays, addMonths, balanceFor, budgetRows, categoryContains, categoryLabel, csv, emptyLedger, monthlyLimitsToCopy, originalBudgetOverage, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, spentBy, today, transactionNames, transactionTouchesAccount, validateLedger, type Ledger, type Segment } from './domain/finance.ts'
 import { TransactionRow } from './Dashboard'
+import { reconciliationDigest, reconciliationInput } from './domain/reconciliation.ts'
 import { type Commit, type Editor } from './Editors'
 import { AmountInput, download, Empty, Glyph, Select } from './ui'
 import { Tithe } from './Tithe'
@@ -65,19 +66,69 @@ const historyKinds = [
   { id: 'transfer', Icon: ArrowLeftRight, color: 'slate' },
 ] as const
 
-function ReconcileBalance({ data, account, showTransactions }: {
-  data: Ledger; account: string; showTransactions: (accountId: string) => void;
+function ReconcileBalance({ data, day, account, open, showTransactions, draftExpense, save, notify }: {
+  data: Ledger; day: string; account: string; open: boolean; save: Commit; notify: (message: string) => void;
+  showTransactions: (accountId: string, start?: string) => void; draftExpense: (accountId: string) => void;
 }) {
   const [selectedId, select] = useState(account)
   const [reported, setReported] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [verification, setVerification] = useState<{ input: string; digest: string }>()
+  const summary = useRef<HTMLElement>(null)
   const source = data.accounts.find(item => item.id === selectedId)
   const recorded = source ? balanceFor(source, data.transactions) : 0
   const difference = Number(reported) - recorded
-  return <details className="panel history-reconcile">
-    <summary>{t("Cocokkan saldo rekening")}</summary>
+  const validBalance = /^-?\d+$/.test(reported) && Number.isSafeInteger(Number(reported)) && Number.isSafeInteger(difference)
+  const checkpoint = source?.reconciliation
+  const input = checkpoint && source ? reconciliationInput(source, data.transactions, checkpoint.date) : undefined
+  const stale = Boolean(checkpoint && verification?.input === input && verification?.digest !== checkpoint.digest)
+
+  useEffect(() => {
+    if (!input) return
+    let active = true
+    void reconciliationDigest(input).then(digest => {
+      if (active) setVerification({ input, digest })
+    }).catch(() => {
+      if (active) setVerification({ input, digest: '' })
+    })
+    return () => { active = false }
+  }, [input])
+  useEffect(() => {
+    if (open) summary.current?.focus()
+  }, [open])
+
+  async function markMatched() {
+    if (!source || !validBalance || difference !== 0 || saving) return
+    setSaving(true)
+    setError('')
+    try {
+      const snapshot = reconciliationInput(source, data.transactions, day)
+      const digest = await reconciliationDigest(snapshot)
+      await save(current => {
+        const latest = current.accounts.find(item => item.id === source.id)
+        if (!latest || reconciliationInput(latest, current.transactions, day) !== snapshot
+          || balanceFor(latest, current.transactions) !== recorded) {
+          throw new Error(t('Saldo atau riwayat berubah. Cocokkan ulang sebelum menyimpan.'))
+        }
+        return { ...current, accounts: current.accounts.map(item => item.id === latest.id
+          ? { ...item, reconciliation: { date: day, balanceIdr: recorded, digest } } : item) }
+      })
+      notify(t('Pencocokan saldo tersimpan.'))
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : t('Data gagal disimpan.'))
+    } finally { setSaving(false) }
+  }
+
+  return <details className="panel history-reconcile" open={open || undefined}>
+    <summary ref={summary}>{t("Cocokkan saldo rekening")}</summary>
     <div className="fields">
       <div className="form-columns">
-        <Select label={t("Sumber dana")} value={selectedId} onChange={event => { select(event.target.value); setReported('') }}>
+        <Select label={t("Sumber dana")} value={selectedId} disabled={saving} onChange={event => {
+          select(event.target.value)
+          setReported('')
+          setError('')
+        }}>
           <option value="">{t("Pilih sumber dana")}</option>
           {data.accounts.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
         </Select>
@@ -86,13 +137,26 @@ function ReconcileBalance({ data, account, showTransactions }: {
       {source && <>
         <div aria-live="polite">
           <p>{t("Saldo PocketPulse")} <strong>{rupiah(recorded)}</strong></p>
-          {/^-?\d+$/.test(reported) && <p>{Number.isSafeInteger(Number(reported)) && Number.isSafeInteger(difference)
-            ? difference === 0 ? t("Saldo cocok.") : t("Saldo bank atau dompet {amount} {direction} dari PocketPulse.", {
-              amount: rupiah(Math.abs(difference)), direction: t(difference > 0 ? "lebih tinggi" : "lebih rendah"),
-            })
-            : t("Nominal di luar batas yang diperbolehkan.")}</p>}
+          {validBalance && <>
+            <p>{t('Saldo aktual')} <strong>{rupiah(Number(reported))}</strong></p>
+            <p>{difference === 0 ? t("Saldo cocok.") : <>
+              <strong>{difference < 0 ? '−' : '+'}{rupiah(Math.abs(difference))}</strong>
+              {' · '}{t(difference < 0 ? 'Saldo bank lebih rendah' : 'Saldo bank lebih tinggi')}
+            </>}</p>
+          </>}
+          {reported && !validBalance && <p>{t("Nominal di luar batas yang diperbolehkan.")}</p>}
+          {checkpoint && <p className="muted">
+            {t(stale ? 'Pencocokan perlu diperiksa ulang' : 'Terakhir cocok')} · {shortDate(checkpoint.date, true)} · {rupiah(checkpoint.balanceIdr)}
+          </p>}
         </div>
-        <div><button className="button secondary" onClick={() => showTransactions(source.id)}>{t("Lihat transaksi rekening")}</button></div>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <div className="reconcile-actions">
+          {validBalance && difference === 0 && <button className="button primary" disabled={saving} onClick={() => void markMatched()}>{t('Simpan saldo cocok')}</button>}
+          <button className="button secondary" onClick={() => showTransactions(source.id)}>{t("Lihat transaksi rekening")}</button>
+          {checkpoint && <button className="button secondary" onClick={() => showTransactions(source.id, checkpoint.date)}>{t('Lihat sejak pencocokan')}</button>}
+          {validBalance && difference < 0 && <button className="button secondary" onClick={() => draftExpense(source.id)}>{t('Catat pengeluaran')}</button>}
+        </div>
+        {validBalance && difference < 0 && <p className="muted">{t('Catat pengeluaran jika mutasi menunjukkan transaksi yang belum masuk.')}</p>}
       </>}
     </div>
   </details>
@@ -102,6 +166,7 @@ export function History({ data, day, filters, setFilters, edit, save, notify }: 
   data: Ledger; day: string; save: Commit; notify: (message: string) => void; filters: URLSearchParams; setFilters: (filters: URLSearchParams) => void; edit: (editor: Editor) => void;
 }) {
   const account = filters.get('akun') ?? ''
+  const reconcile = filters.get('cocokkan') === '1'
   const category = filters.get('kategori') ?? ''
   const start = filters.get('dari') ?? ''
   const end = filters.get('sampai') ?? ''
@@ -121,8 +186,8 @@ export function History({ data, day, filters, setFilters, edit, save, notify }: 
     if ((start && tx.date < start) || (end && tx.date > end) || (segment && segmentFor(tx.date) !== segment)) return false
     if (hasKind && tx.type !== kind) return false
     if (search && !tx.note.toLocaleLowerCase().includes(search)) return false
-    if (tx.type === 'transfer') return !category && (!account || tx.fromAccountId === account || tx.toAccountId === account)
-    return (!category || categoryContains(data.categories, category, tx.categoryId)) && (!account || tx.accountId === account)
+    if (account && !transactionTouchesAccount(tx, account)) return false
+    return tx.type === 'transfer' ? !category : !category || categoryContains(data.categories, category, tx.categoryId)
   }).sort((left, right) => right.date.localeCompare(left.date))
   const change = (key: string, value: string) => {
     const next = new URLSearchParams(filters)
@@ -136,7 +201,7 @@ export function History({ data, day, filters, setFilters, edit, save, notify }: 
       <button className="button primary" onClick={() => edit({ kind: 'transaction' })}><Plus size={19} aria-hidden="true" /> {t("Catat transaksi")}</button></div>
     <section className="history-panel">
       {transactionId && <div className="history-selection">
-        <strong>{t("Transaksi yang baru disimpan")}</strong>
+        <strong>{t(account ? "Transaksi dipilih" : "Transaksi yang baru disimpan")}</strong>
         <button className="text-button" onClick={() => change('transaksi', '')}>{t("Lihat semua transaksi")}</button>
       </div>}
       {!transactionId && <div className="history-tools">
@@ -165,10 +230,14 @@ export function History({ data, day, filters, setFilters, edit, save, notify }: 
       </div>}
       {data.accounts.length > 0 && <>
         <StatementImport data={data} day={day} account={account} save={save} notify={notify} />
-        <ReconcileBalance data={data} account={account} showTransactions={accountId => setFilters(new URLSearchParams({ akun: accountId }))} />
+        <ReconcileBalance data={data} day={day} account={account} open={reconcile} save={save} notify={notify}
+          draftExpense={accountId => edit({ kind: 'transaction', expenseAccountId: accountId })}
+          showTransactions={(accountId, start) => setFilters(new URLSearchParams({ akun: accountId,
+            ...(start ? { dari: start } : {}), ...(reconcile ? { cocokkan: '1' } : {}) }))} />
       </>}
       <div className="history-rows">
-        {rows.length ? rows.map(tx => <TransactionRow key={tx.id} tx={tx} data={data} onClick={() => edit({ kind: 'transaction', item: tx })} />)
+        {rows.length ? rows.map(tx => <TransactionRow key={tx.id} tx={tx} data={data} accountId={account || undefined}
+          onClick={() => edit({ kind: 'transaction', item: tx })} />)
           : <Empty>{t("Tidak ada transaksi untuk filter ini.")}</Empty>}
       </div>
     </section>

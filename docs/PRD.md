@@ -76,6 +76,12 @@ Di Riwayat, **Cocokkan saldo rekening** menampilkan selisih saldo yang dimasukka
 
 Budget Tithe menerima tambahan alokasi manual dengan tanggal dan catatan. Pembayaran merujuk alokasi manual atau 10% pemasukan. Alokasi menjaga saldo rekening, sementara pembayaran menguranginya sesuai pengeluaran yang dicatat.
 
+## Overview sumber dana
+
+Ketuk baris sumber dana atau kartu sematan untuk membuka rincian rekening. Panel menampilkan saldo total, Dana Bebas, dana disisihkan, kantong, kontribusi rekening ke tiap Goal, total terkumpul lintas rekening, dan lima transaksi terbaru. Transfer memakai tanda masuk atau keluar berdasarkan rekening yang dibuka.
+
+**Cocokkan saldo** membuka Riwayat dengan rekening terpilih dan membandingkan saldo aktual dengan saldo total PocketPulse. Jika saldo bank lebih rendah, pengguna bisa membuka draf pengeluaran dengan rekening terisi dan memeriksa mutasi sebelum mencatat. Saat saldo cocok, pengguna dapat menyimpan tanggal dan saldo pembanding. Riwayat sejak pencocokan dimulai pada tanggal tersebut. Perubahan catatan sampai tanggal pencocokan menandainya untuk diperiksa ulang.
+
 ## Impor mutasi dari tangkapan layar
 
 Di **Riwayat → Impor mutasi**, pilih sumber dana, format BNI, GoPay, atau BCA, lalu pilih tangkapan layar PNG atau JPG. Pemindaian berjalan di perangkat. Model OCR diunduh dari PocketPulse saat pertama diperlukan dan dapat digunakan kembali dari cache PWA.

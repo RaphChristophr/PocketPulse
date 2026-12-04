@@ -76,7 +76,7 @@ Kategori dengan `archived: true` tetap tersimpan dengan ID yang sama. Riwayat da
 
 - Pengeluaran dapat menyimpan `pocketId` yang merujuk kantong pada `accountId`. Simpan pengeluaran dan pengurangan nominal kantong dalam satu operasi. Koreksi mengembalikan debit kantong lama dan menerapkan debit baru. Penghapusan mengembalikan debit lama. Kantong yang masih dirujuk transaksi harus tersedia untuk koreksi.
 - `goals[].archived` opsional dan menyimpan tanggal serta nominal terkumpul saat arsip. Pengarsipan melepas hubungan kantong pada operasi yang sama. Untuk tujuan aktif, hitung kebutuhan per gajian dengan membagi sisa target dengan jumlah tanggal 25 sejak hari ini hingga tenggat, lalu bulatkan ke atas. Jika tidak ada tanggal gajian tersisa, tampilkan seluruh sisa target.
-- Pencocokan saldo menghitung saldo bank atau dompet yang dimasukkan dikurangi saldo total rekening yang tercatat. Angka pembanding hanya berada di form.
+- Pencocokan saldo menghitung saldo bank atau dompet yang dimasukkan dikurangi saldo total rekening yang tercatat. Saat pengguna mengonfirmasi kecocokan, simpan `account.reconciliation` dengan tanggal, saldo, dan hash SHA-256 dari saldo awal serta transaksi rekening sampai tanggal itu. Urutan transaksi dan properti dinormalisasi. Hitung ulang hash untuk menandai koreksi, penghapusan, dan transaksi susulan yang bertanggal pada atau sebelum pencocokan. Simpan snapshot hanya bila saldo dan catatan masih cocok saat penyimpanan.
 
 ### Impor mutasi
 

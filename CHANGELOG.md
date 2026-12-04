@@ -4,6 +4,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Overview sumber dana dan pencocokan saldo
+
+- Buka rincian rekening dari daftar sumber dana atau kartu sematan. Lihat saldo, kantong, kontribusi setiap Goal, serta transaksi terbaru dengan arah transfer.
+- Buka pencocokan saldo dengan rekening terpilih. Simpan titik cocok, buka Riwayat sejak tanggal itu, atau isi draf pengeluaran saat mutasi menunjukkan transaksi yang belum tercatat. Koreksi riwayat lama menandai pencocokan untuk ditinjau ulang.
+- 33 tes dan build lulus. Uji Chromium pada lebar 320 dan 1440 px mencakup navigasi keyboard, tabungan lama, kontribusi lintas rekening, pembuatan kantong, selisih bertanda, serta penyimpanan dan koreksi pencocokan setelah muat ulang. Vercel Preview menunggu push. Snapshot Supabase yang ada mendukung field opsional tanpa migrasi.
+
 ### 4 Desember 2026 WIB — Perbaiki label dropdown dan aksi sematan
 
 - Label **Jenis** dan label dropdown lainnya membuka daftar pilihan PocketPulse. Aksi **Sematkan** dan **Lepas pin** menampilkan teks, penjelasan fungsi, dan konfirmasi di Ringkasan.

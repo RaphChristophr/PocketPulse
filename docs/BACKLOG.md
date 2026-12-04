@@ -40,7 +40,21 @@
 
 **Status** — Diimplementasikan di dev, 3 Desember 2026. Pada 4 Desember, aksi **Sematkan** dan **Lepas pin** mendapat label serta konfirmasi langsung di Ringkasan.
 
-Pilih **Sematkan** pada baris sumber dana untuk menampilkan kartu nama dan saldo tersedia di Ringkasan. Urutan kartu mengikuti urutan sematan. Kartu membuka Goals. **Lepas pin** menghapus kartu, dan pilihan tersimpan saat aplikasi dibuka ulang.
+Pilih **Sematkan** pada baris sumber dana untuk menampilkan kartu nama dan saldo tersedia di Ringkasan. Urutan kartu mengikuti urutan sematan. Kartu membuka overview rekening terkait. **Lepas pin** menghapus kartu, dan pilihan tersimpan saat aplikasi dibuka ulang.
+
+### Overview sumber dana dari Ringkasan
+
+**Status** — Diimplementasikan lokal pada 4 Desember 2026 WIB, termasuk draf pengeluaran dan penyimpanan titik terakhir saldo cocok.
+
+- Ketuk baris sumber dana atau kartu yang disematkan di Ringkasan untuk membuka overview akun yang dipilih. Tombol pin tetap menjadi aksi tersendiri.
+- Tampilkan **Saldo total**, **Dana Bebas**, dan **Dana disisihkan**, lalu daftar kantong beserta nominalnya. Gunakan aturan saldo dari [PRD](PRD.md#goals-dan-kantong-dana--pembaruan-3-desember-2026), termasuk untuk rekening lama yang seluruh saldonya ditandai sebagai tabungan. Jika belum ada kantong, sediakan pintasan **Tambah kantong** dengan akun sudah terpilih.
+- Tampilkan Goals yang didanai kantong di akun ini. Bedakan **Kontribusi dari rekening ini** dari **Total terkumpul** lintas rekening, lalu tampilkan target dan tautan ke detail Goal. Jika beberapa kantong dari akun ini mendanai Goal yang sama, gabungkan kontribusinya pada satu baris Goal.
+- **Transaksi rekening.** Tampilkan beberapa transaksi terbaru, termasuk transfer masuk dan keluar, serta pintasan **Lihat semua transaksi** dengan filter akun terisi.
+- **Cocokkan saldo.** Dari overview BCA, buka alur yang sudah tersedia di Riwayat dengan BCA terpilih. Masukkan saldo aktual dari aplikasi bank dan bandingkan dengan **saldo total** BCA di PocketPulse, termasuk dana di kantong. Tampilkan kedua saldo dan selisih bertanda, dihitung sebagai saldo aktual dikurangi saldo PocketPulse. Jika PocketPulse Rp1.000.000 dan bank Rp990.000, tampilkan **−Rp10.000 · saldo bank lebih rendah**. Sediakan pintasan ke Riwayat akun untuk menelusuri penyebabnya.
+- **Tindak lanjut untuk selisih.** Saat saldo bank lebih rendah, **Catat pengeluaran** membuka draf dengan rekening terisi. Pengguna mengisi nominal dan tanggal sesuai mutasi, memilih kategori, lalu mengonfirmasi. Selisih dihitung ulang setelah simpan. Pada contoh di atas, setelah mencatat biaya admin Rp10.000 yang terkonfirmasi, saldo PocketPulse menjadi Rp990.000 dan hasilnya **Saldo cocok**.
+- **Rencana validasi.** Pastikan mengetuk BCA selalu membuka BCA dari kedua pintasan. Uji akun tanpa kantong, akun tabungan lama, serta Goal Laptop dengan Rp2 juta dari BCA dan Rp1 juta dari BNI. Overview BCA menampilkan kontribusi Rp2 juta dan total Goal Rp3 juta. Pastikan transfer BCA ke BNI terlihat sebagai uang keluar di BCA dan uang masuk di BNI.
+- Uji saldo bank lebih rendah, lebih tinggi, dan cocok. Uji rekening dengan kantong agar pembanding memakai saldo total, lalu uji biaya admin yang sudah tercatat dan selisih yang terdiri dari beberapa transaksi agar pengguna bisa menelusuri tanpa mencatat ganda.
+- **Titik terakhir saldo cocok.** Saat saldo cocok dan pengguna menekan **Simpan saldo cocok**, simpan tanggal serta saldo pembanding per rekening. Tampilkan **Terakhir cocok** dan tawarkan Riwayat sejak tanggal itu, termasuk hari yang sama. Perubahan riwayat melalui tanggal tersebut menandai pencocokan perlu diperiksa ulang. Referensi [rekonsiliasi Actual Budget](https://actualbudget.org/docs/accounts/reconciliation/), ditinjau 4 Desember 2026 (WIB).
 
 ## Kantong dana dalam satu rekening
 

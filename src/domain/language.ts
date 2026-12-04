@@ -518,6 +518,30 @@ Simpan transaksi impor|Save imported transactions
 Semua baris terpilih sudah tersimpan.|All selected rows are already saved.
 Data akun atau kategori berubah. Tinjau ulang draf.|An account or category changed. Review the draft again.
 Ada kemungkinan duplikat baru. Periksa dan konfirmasi barisnya.|Some new possible duplicates were found. Review and confirm their rows.
+Sumber dana tidak ditemukan.|Funding account not found.
+Transaksi dipilih|Selected transaction
+Saldo total|Total balance
+Dana disisihkan|Reserved funds
+Cocokkan saldo|Reconcile balance
+Seluruh saldo rekening ini masih disisihkan.|This account's full balance is still reserved.
+Kontribusi dari rekening ini|From this account
+Total terkumpul|Total saved
+Target|Target
+Belum ada transaksi untuk rekening ini.|No transactions for this account yet.
+Transfer masuk|Incoming transfer
+Transfer keluar|Outgoing transfer
+Saldo aktual|Actual balance
+Saldo bank lebih rendah|Bank balance is lower
+Saldo bank lebih tinggi|Bank balance is higher
+Simpan saldo cocok|Save matched balance
+Terakhir cocok|Last matched
+Pencocokan perlu diperiksa ulang|Recheck this reconciliation
+Lihat sejak pencocokan|View since reconciliation
+Saldo atau riwayat berubah. Cocokkan ulang sebelum menyimpan.|The balance or history changed. Reconcile again before saving.
+Pencocokan saldo tersimpan.|Reconciliation saved.
+Riwayat pencocokan saldo tidak valid.|Invalid reconciliation history.
+Catat pengeluaran|Record expense
+Catat pengeluaran jika mutasi menunjukkan transaksi yang belum masuk.|Record an expense if your statement shows a missing transaction.
 `.trim().split('\n').map(line => line.split('|') as [string, string]))
 
 export function t(source: string, params?: Record<string, string | number>, selected = getLanguage()) {

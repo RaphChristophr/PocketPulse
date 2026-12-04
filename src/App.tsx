@@ -2,6 +2,7 @@ import { t } from './domain/language.ts'
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Activity, ArrowLeftRight, ChartNoAxesColumn, ChevronRight, CircleCheck, ClipboardList, CloudOff, House, Plus, Settings as SettingsIcon, Target, X } from 'lucide-react'
 import { Dashboard } from './Dashboard'
+import { AccountOverview } from './AccountOverview'
 import { Cashflow } from './Cashflow'
 import { Goals } from './Goals'
 import { EditorDialog, type Change, type Editor } from './Editors'
@@ -37,6 +38,7 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
   const [data, setData] = useState<Ledger | null>(null)
   const [storageError, setStorageError] = useState(false)
   const [route, setRoute] = useState(getRoute)
+  const overviewId = route.screen === 'ringkasan' ? route.filters.get('akun') : null
   const [composeRequested, requestCompose] = useState(() => window.location.hash === '#catat')
   const [period, setPeriod] = useState(() => periodStart(day))
   const [week, setWeek] = useState(() => weekStart(day))
@@ -49,10 +51,12 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
 
   useEffect(() => {
     readLedger(storageKey).then(stored => setData(stored ?? (account ? emptyLedger() : demoLedger(today())))).catch(() => setStorageError(true))
-    function onHash() {
+    function onHash(event: HashChangeEvent) {
       if (window.location.hash === '#catat') requestCompose(true)
-      setRoute(getRoute())
-      window.scrollTo(0, 0)
+      const next = getRoute()
+      setRoute(next)
+      const previousHash = new URL(event.oldURL).hash || '#ringkasan'
+      if (next.screen !== 'ringkasan' || !previousHash.startsWith('#ringkasan')) window.scrollTo(0, 0)
     }
     function syncNetwork() { setOnline(navigator.onLine) }
     function refreshDate() {
@@ -215,9 +219,9 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
           }} drillDown={drillDown} />}
         {data && route.screen === 'riwayat' && <History data={data} day={day} save={save} notify={notify} filters={route.filters} setFilters={setHistoryFilters}
           edit={item => {
-            if (item.kind !== 'transaction' || !item.item) {
-              if (item.kind === 'transaction') openTransaction()
-              else setEditor(item)
+            if (item.kind !== 'transaction' || item.expenseAccountId || !item.item) {
+              if (item.kind === 'transaction' && !item.expenseAccountId) openTransaction()
+              else { setToast(null); setEditor(item) }
               return
             }
             setToast(null)
@@ -225,11 +229,17 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
           }} />}
         {data && route.screen === 'budget' && <Budgets data={data} day={day} week={week} period={period} setWeek={setWeek} setPeriod={setPeriod} mode={mode} setMode={setMode}
           edit={setEditor} save={save} notify={notify} drillDown={drillDown} />}
-        {data && route.screen === 'goals' && <Goals data={data} day={day} save={save} notify={notify} />}
+        {data && route.screen === 'goals' && <Goals data={data} day={day} save={save} notify={notify}
+          goalId={route.filters.get('tujuan')} addPocketAccount={route.filters.get('tambahKantong')} />}
         {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed}
           account={account} cloudSync={cloudSync} />}
       </main>
     </div>
+    {overviewId && data && !editor && <AccountOverview key={overviewId} data={data} id={overviewId}
+      close={() => {
+        window.history.replaceState(window.history.state, '', '#ringkasan')
+        setRoute(getRoute())
+      }} openTransaction={id => navigate(`riwayat?${new URLSearchParams({ akun: overviewId, transaksi: id })}`)} />}
     {editor && data && <EditorDialog key={editor.kind === 'transaction' && editor.duplicate ? 'duplicate' : editor.kind}
       editor={editor} data={data} day={day} save={save} onSaved={onSaved} close={() => setEditor(null)} />}
     {toast && <div className="toast" data-transaction={Boolean(toast.transaction)}>
