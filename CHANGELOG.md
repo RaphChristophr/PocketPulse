@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Tambahkan pilihan tema
+
+- Pilih **Ikuti perangkat**, **Terang**, atau **Gelap** di Pengaturan. Tema mengikuti perangkat secara default dan pilihan tersimpan lokal, termasuk saat aplikasi dibuka offline.
+- 23 tes dan build lulus. Chromium memverifikasi pemilihan tema lewat keyboard, perubahan tema perangkat, terjemahan, target sentuh, dan buka ulang offline di lebar 320, 375, dan 1440 px. Pengeluaran, koreksi, transfer, dan filter lulus dalam tema gelap di HP dan desktop. Vercel Preview menunggu push. Tema memakai penyimpanan lokal.
+
 ### 4 Desember 2026 WIB — Terapkan Rad Spacing pada alur harian
 
 - Rapikan hierarki jarak di Ringkasan, Catat transaksi, dan Riwayat memakai token CSS 4, 8, 12, 16, 24, dan 32 px. Jarak antarbagian Ringkasan menjadi 24 px, antargrup Catat 16 px, dan gutter HP 16 px.

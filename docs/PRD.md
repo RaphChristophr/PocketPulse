@@ -34,6 +34,10 @@ Cashflow menggabungkan ringkasan arus kas dan tren pengeluaran. Rekap dibuka pad
 
 **To payday** menampilkan progres, sisa hari, dan tanggal gajian berdasarkan hari ini di WIB. Jadwalnya tanggal 25 setiap bulan. Pada tanggal 25 tampilkan **Gajian hari ini**.
 
+## Tema tampilan
+
+Di **Pengaturan**, pengguna bisa memilih **Ikuti perangkat**, **Terang**, atau **Gelap**. Default mengikuti tema perangkat dan langsung menyesuaikan saat perangkat mengganti tema. Pilihan tersimpan di perangkat dan tetap berlaku saat PocketPulse dibuka offline.
+
 ## Akses dari HP
 
 PocketPulse bisa dipasang di layar utama HP sebagai PWA. Setelah aplikasi dibuka online dan siap dipakai offline, pengguna bisa membuka ulang aplikasi, mencatat atau mengoreksi transaksi, melihat saldo dan budget, serta mengubah limit tanpa koneksi. Perubahan tersimpan lokal dan langsung tercermin di ringkasan.

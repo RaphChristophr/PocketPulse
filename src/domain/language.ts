@@ -22,6 +22,10 @@ export function subscribeLanguage(listener: () => void) {
 }
 
 const english = new Map(`
+Tema|Theme
+Ikuti perangkat|Use device setting
+Terang|Light
+Gelap|Dark
 Arus kas periode|Period cash flow
 Lihat di Riwayat|View in history
 Transaksi yang baru disimpan|Just saved

@@ -11,6 +11,7 @@ import { ReminderSettings } from './ReminderSettings'
 import { CloudSettings } from './CloudSettings'
 import type { CloudAccount } from './storage/cloud.ts'
 import type { CloudSync } from './useCloudSync'
+import { getTheme, setTheme } from './theme'
 
 type FilterOption = { id: string; name: string; icon: ReactNode; detail?: string }
 
@@ -264,6 +265,7 @@ export function Settings({ data, save, edit, notify, install, installed, account
 }) {
   const upload = useRef<HTMLInputElement>(null)
   const [restoring, setRestoring] = useState(false)
+  const [theme, updateTheme] = useState(getTheme)
   async function restore(file?: File) {
     if (!file) return
     setRestoring(true)
@@ -287,10 +289,23 @@ export function Settings({ data, save, edit, notify, install, installed, account
     {data.demo && <section className="demo-settings"><div><strong>{t("Data contoh")}</strong><p>{t("Coba alur PocketPulse atau mulai dengan catatan kosong.")}</p></div>
       <button className="button primary" onClick={() => void startPersonal()}>{t("Mulai ruang pribadi")}</button></section>}
     <div className="settings-grid">
-      <section className="panel data-panel"><label className="field"><span>{t('Bahasa')}</span>
-        <Select value={getLanguage()} onChange={event => setLanguage(event.target.value === 'en' ? 'en' : 'id')}>
-          <option value="id">Bahasa Indonesia</option><option value="en">English</option>
-        </Select></label></section>
+      <section className="panel data-panel settings-grid">
+        <label className="field"><span>{t('Bahasa')}</span>
+          <Select value={getLanguage()} onChange={event => setLanguage(event.target.value === 'en' ? 'en' : 'id')}>
+            <option value="id">Bahasa Indonesia</option><option value="en">English</option>
+          </Select></label>
+        <label className="field"><span>{t('Tema')}</span>
+          <Select value={theme} onChange={event => {
+            const value = event.target.value
+            const next = value === 'light' || value === 'dark' ? value : 'system'
+            setTheme(next)
+            updateTheme(next)
+          }}>
+            <option value="system">{t('Ikuti perangkat')}</option>
+            <option value="light">{t('Terang')}</option>
+            <option value="dark">{t('Gelap')}</option>
+          </Select></label>
+      </section>
       {account && <><CloudSettings account={account} synchronization={cloudSync} notify={notify} /><ReminderSettings ownerId={account.id} /></>}
       <section className="panel"><div className="panel-heading"><div><h2>{t("Sumber dana")}</h2><p>{t("Bank, bank digital, dan tunai")}</p></div>
         <button className="button secondary" onClick={() => edit({ kind: 'account' })}><Plus size={16} /> {t("Tambah")}</button></div>
