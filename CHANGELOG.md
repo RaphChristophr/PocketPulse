@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Terapkan Rad Spacing pada alur harian
+
+- Rapikan hierarki jarak di Ringkasan, Catat transaksi, dan Riwayat memakai token CSS 4, 8, 12, 16, 24, dan 32 px. Jarak antarbagian Ringkasan menjadi 24 px, antargrup Catat 16 px, dan gutter HP 16 px.
+- 23 tes dan build lulus. Chromium dengan data contoh memverifikasi pengeluaran, koreksi, transfer, filter, fokus keyboard, validasi, dan konfirmasi di HP dan desktop. Cek ukuran target dan tombol Simpan juga lulus pada lebar 320 px, lanskap 667 px, dan tablet 768 px. Vercel Preview menunggu push. Perubahan CSS ini memakai backend yang sudah ada.
+
 ### 4 Desember 2026 WIB — Perbarui bentuk ikon pada kisi
 
 - Kembalikan susunan kisi dan jarak form kategori serta sumber dana. Ganti bentuk ikon Bank, Dompet, Tabungan, Makan, Belanja, Pekerjaan, Tagihan, dan Mobil dengan bentuk Lucide yang lebih mudah dibedakan. Pilihan yang disimpan tetap memakai kunci yang sama.

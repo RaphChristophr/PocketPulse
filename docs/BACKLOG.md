@@ -78,7 +78,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 ## Layout mobile untuk Ringkasan dan Catat transaksi
 
-**Status** — Redesign diverifikasi lokal pada 4 Desember 2026 WIB. Alur pengeluaran, koreksi, dan transfer lulus di Chromium dengan data contoh. Rujuk [alur utama di PRD](PRD.md#alur-utama).
+**Status** — Redesign dan penyesuaian Rad Spacing diverifikasi lokal pada 4 Desember 2026 WIB. Alur pengeluaran, koreksi, dan transfer lulus di Chromium dengan data contoh. Rujuk [alur utama di PRD](PRD.md#alur-utama).
 
 - **Ringkasan.** Tampilkan saldo tersedia dan dana disisihkan bersama nominal sisa jatah. Letakkan transaksi terbaru sebelum rekap periode.
 - **Catat transaksi.** Tampilkan nominal serta favorit sebelum pemilihan kategori, sumber dana, dan tanggal. Pertahankan Simpan saat form digulir serta tautan ke transaksi yang baru disimpan.
