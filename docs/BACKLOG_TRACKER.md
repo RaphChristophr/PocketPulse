@@ -11,17 +11,21 @@ Tracker ini adalah sumber status PM. Deskripsi, batasan, riset, dan kriteria pen
 
 ## Belum selesai
 
-| ID | Pekerjaan | Status | Prioritas | Milestone | Deskripsi |
-| --- | --- | --- | --- | --- | --- |
-| PP-021 | Sinkronisasi otomatis dan validasi lintas perangkat | Blocked | P0 | Production Core | [Deskripsi](BACKLOG.md#pp-021) |
-| PP-004 | Pendaftaran akun email dan Google | Blocked | P0 | Production Core | [Deskripsi](BACKLOG.md#pp-004) |
-| PP-016 | Pengingat mencatat transaksi setiap malam | Blocked | P1 | Release 1.2 | [Deskripsi](BACKLOG.md#pp-016) |
-| PP-010 | Penyegaran panel Kantong dana di Goals | Proposed | P2 | Unscheduled | [Deskripsi](BACKLOG.md#pp-010) |
-| PP-013 | Halaman Sumber dana dan komposisi saldo | Proposed | P2 | Unscheduled | [Deskripsi](BACKLOG.md#pp-013) |
-| PP-015 | Penyegaran tampilan sheet Catat transaksi | Proposed | P2 | Unscheduled | [Deskripsi](BACKLOG.md#pp-015) |
-| PP-026 | Cocokkan dua sisi transfer saat impor | Proposed | P2 | Setelah impor stabil | [Deskripsi](BACKLOG.md#pp-026) |
-| PP-028 | Sakelar Tithe di Pengaturan | Proposed | P2 | Release 1.2 | [Deskripsi](BACKLOG.md#pp-028) |
-| PP-003 | Transaksi berulang dan tagihan sebelum gajian | Proposed | P3 | Setelah penggunaan stabil | [Deskripsi](BACKLOG.md#pp-003) |
+| ID     | Pekerjaan                                           | Status   | Prioritas | Milestone                 | Deskripsi                      |
+| ------ | --------------------------------------------------- | -------- | --------- | ------------------------- | ------------------------------ |
+| PP-021 | Sinkronisasi otomatis dan validasi lintas perangkat | Blocked  | P0        | Production Core           | [Deskripsi](BACKLOG.md#pp-021) |
+| PP-004 | Pendaftaran akun email dan Google                   | Blocked  | P0        | Production Core           | [Deskripsi](BACKLOG.md#pp-004) |
+| PP-016 | Pengingat mencatat transaksi setiap malam           | Blocked  | P1        | Release 1.2               | [Deskripsi](BACKLOG.md#pp-016) |
+| PP-010 | Penyegaran panel Kantong dana di Goals              | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-010) |
+| PP-013 | Halaman Sumber dana dan komposisi saldo             | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-013) |
+| PP-015 | Penyegaran tampilan sheet Catat transaksi           | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-015) |
+| PP-026 | Cocokkan dua sisi transfer saat impor               | Proposed | P2        | Setelah impor stabil      | [Deskripsi](BACKLOG.md#pp-026) |
+| PP-028 | Sakelar Tithe di Pengaturan                         | Proposed | P2        | Release 1.2               | [Deskripsi](BACKLOG.md#pp-028) |
+| PP-032 | Halaman Pengaturan dan profil akun                  | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-032) |
+| PP-033 | Desain halaman Masuk dan Buat akun                  | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-033) |
+| PP-034 | Tutorial penggunaan PocketPulse                     | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-034) |
+| PP-035 | Bagi satu pengeluaran ke beberapa kategori          | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-035) |
+| PP-003 | Transaksi berulang dan tagihan sebelum gajian       | Proposed | P3        | Setelah penggunaan stabil | [Deskripsi](BACKLOG.md#pp-003) |
 
 ## Selesai
 

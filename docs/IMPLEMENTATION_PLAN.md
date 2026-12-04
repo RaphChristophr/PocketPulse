@@ -4,6 +4,7 @@ Tahapan mengikuti [PRD](PRD.md) dan [Scope MVP](MVP_SCOPE.md). Penyimpanan lokal
 
 ## Cara menjalankan testing
 
+- Setiap fase harus punya bagian **Testing** dan kriteria **Lulus fase** sebelum pekerjaan dimulai. Jangan lanjut ke fase berikutnya sebelum gate fase aktif terpenuhi; fase baru mengikuti aturan yang sama.
 - Tulis unit test untuk perhitungan dan validasi. Gunakan tes integrasi untuk penyimpanan, ekspor, dan pemulihan. Pakai tes browser untuk alur utama dan uji langsung di HP untuk kenyamanan input.
 - Gunakan data contoh yang sama di tiap tahap. Mulai dengan lima akun dan ambil satu minggu contoh dari Notes yang mencakup Weekdays, Sabtu, Minggu, dan transfer. Tentukan saldo awal dan hasil yang diharapkan secara manual sebelum menguji aplikasi.
 - Sebelum menutup tahap, jalankan kembali tes otomatis dari tahap sebelumnya. Catat hasil uji manual beserta perangkat dan browser yang dipakai.

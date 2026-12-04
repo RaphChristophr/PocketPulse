@@ -2,6 +2,74 @@
 
 Deskripsi, batasan, dan kriteria penerimaan tiap item disimpan di sini. Gunakan [Backlog Tracker](BACKLOG_TRACKER.md) untuk status, prioritas, dan milestone.
 
+## Halaman Pengaturan dan profil akun
+
+<a id="pp-032"></a>
+
+**Rancangan 5 Desember 2026 (WIB).** Tab Pengaturan sudah tersedia. Saat ini email dan aksi Keluar berada di panel sinkronisasi, sedangkan daftar kategori dan sumber dana memanjang di halaman yang sama. Gunakan tab yang ada sebagai halaman utama untuk mengenali ruang yang sedang dibuka dan menemukan satu pengaturan dengan cepat.
+
+### Susunan halaman
+
+1. **Profil akun** menjadi baris pertama. Untuk pengguna yang masuk, tampilkan avatar inisial dan email aktif. Ketuk untuk melihat detail akun dan aksi **Keluar dari perangkat ini**. Versi awal memakai identitas yang tersedia dan profil baca-saja. Jika ada perubahan yang menunggu sinkronisasi, jelaskan kondisinya sebelum keluar dan tawarkan kembali atau sinkronkan saat online.
+2. **Preferensi** memuat bahasa, tema, dan pengingat. Tampilkan nilai aktif di kanan, misalnya **Tema · Ikuti perangkat**. Pengingat mengikuti ketersediaan akun dan izin perangkat. Tempatkan opsi pemasangan PWA di **Akses dari HP**.
+3. **Keuangan** membuka pengaturan gaji, sumber dana, atau kategori. Ringkas setiap koleksi menjadi satu baris yang membuka daftarnya. Sediakan tempat untuk sakelar Tithe saat fitur tersebut siap. [Usulan Tithe](#pp-028)
+4. **Data dan sinkronisasi** memuat status dan waktu sinkronisasi terakhir untuk akun cloud, ekspor CSV, backup JSON, serta pemulihan. Pertahankan pintasan langsung ke backup. Tampilkan konfirmasi pemulihan sebelum data diganti.
+
+### Mode akun dan tata letak
+
+- Pada **ruang pribadi lokal**, tampilkan **Tersimpan di perangkat ini** dan akses backup. Tawarkan masuk saat layanan akun tersedia. Pada **ruang contoh**, tampilkan penanda demo dan aksi mulai ruang pribadi yang sudah tersedia. Setelah berganti akun, profil dan data harus mengikuti pengguna aktif.
+- Pada HP, gunakan satu kolom dengan judul Pengaturan, identitas di atas, lalu kelompok baris berlabel dengan pemisah tipis. Baris detail membuka halaman berikutnya dengan tombol kembali. Kembali mengembalikan fokus ke pilihan semula. Pada desktop, gunakan daftar kelompok di kiri dan detail pilihan di kanan. Gunakan ikon dan tipografi PocketPulse serta tampilkan status dengan teks pada tema terang dan gelap.
+
+### Tahap pengerjaan dan kriteria penerimaan
+
+1. **Tinjau rancangan.** Buat rancangan HP dan desktop untuk akun cloud, lokal, dan demo. Periksa tiga tugas dari tab Pengaturan yaitu mengenali akun aktif, mengganti tema, dan menemukan backup.
+2. **Susun navigasi dan profil.** Sambungkan detail ke kontrol yang tersedia. Pastikan tombol kembali, akses langsung ke backup dari Ringkasan, dan pembukaan ulang halaman mengarah ke bagian yang tepat.
+3. **Validasi alur.** Uji email panjang di HP, navigasi keyboard, bahasa Indonesia/English, mode offline, keluar dengan sinkronisasi tertunda, dan pergantian dua akun di satu perangkat. Periksa bahwa pengguna lokal tetap bisa mencadangkan catatannya. Pengujian login Google hosted mengikuti kesiapan konfigurasi autentikasi di [PP-004](#pp-004).
+
+## Bagi satu pengeluaran ke beberapa kategori
+
+<a id="pp-035"></a>
+
+**Usulan riset 5 Desember 2026 (WIB).** Satu pembayaran di minimarket bisa mencakup beberapa kebutuhan. Saat ini satu pengeluaran PocketPulse memakai satu kategori. Usulkan aksi opsional **Bagi kategori** di form pengeluaran, termasuk saat mengedit transaksi hasil impor. Pengguna memilih kategori dan nominal tiap bagian. Tampilkan sisa yang perlu dibagi dan izinkan simpan saat jumlah bagian sama dengan total pembayaran. Referensi [split transactions di Actual Budget](https://actualbudget.org/docs/transactions/split-transactions/).
+
+Contoh uji: satu debit BCA Rp150.000 dibagi menjadi Makan Rp90.000 dan Rumah tangga Rp60.000. Riwayat menampilkan satu transaksi yang cocok dengan mutasi bank. Saldo dan total pengeluaran Cashflow menghitung Rp150.000 sekali. Setiap kategori memakai bagiannya untuk budget yang berlaku. Saat pembagian dikoreksi menjadi Rp80.000 dan Rp70.000, kedua budget ikut berubah sementara total pembayaran tetap Rp150.000. Validasi kebutuhan dengan beberapa struk campuran sebelum menetapkan prioritas implementasi.
+
+## Tutorial penggunaan PocketPulse
+
+<a id="pp-034"></a>
+
+**Rancangan 5 Desember 2026 (WIB).** Pengguna baru selesai belajar ketika ia bisa mencatat satu pengeluaran, menemukan catatannya, dan menjelaskan perubahan saldo serta sisa budget. Pengguna lama bisa langsung mencari cara menyelesaikan satu tugas.
+
+### Pengalaman pertama
+
+- Tawarkan **Coba tutorial** sekali dari Ringkasan bersama pilihan **Nanti**. Sediakan **Pengaturan → Panduan penggunaan** untuk membuka topik, melanjutkan, atau mengulang latihan kapan saja. Jika dimulai dari ruang pribadi, beri tahu bahwa latihan memakai ruang contoh dan sediakan jalan kembali ke ruang asal.
+- **Latihan 1 dari 3 · Catat makan siang.** Di ruang contoh, arahkan pengguna ke tombol **+**. Minta ia memilih Pengeluaran, mengisi Rp25.000, memilih Makan dan Tunai, lalu mengetuk Simpan. Siapkan contoh dengan saldo Tunai dan jatah Makan yang cukup pada periode latihan.
+- **Latihan 2 dari 3 · Temukan catatannya.** Gunakan pintasan Riwayat sesudah simpan. Minta pengguna menemukan pengeluaran tadi lewat nominal, kategori, dan sumber dananya. Jika isian berbeda, tawarkan koreksi pada transaksi yang sama.
+- **Latihan 3 dari 3 · Baca hasilnya.** Tunjukkan saldo Tunai dan sisa jatah Makan sebelum dan sesudah transaksi. Dengan pengeluaran Rp25.000, keduanya turun Rp25.000. Akhiri dengan pilihan **Kembali ke Ringkasan** atau **Pelajari fitur lain**.
+
+### Panduan per fitur dan tampilan
+
+- Susun topik berdasarkan pertanyaan pengguna. **Bagaimana mulai dengan saldo sendiri?** membahas sumber dana dan saldo awal. **Ke mana uang saya pergi?** membahas Riwayat, Budget, dan Cashflow. **Bagaimana menyisihkan uang?** membahas kantong, Goals, dan Tithe bila tersedia. **Kenapa saldo berbeda?** membahas pencocokan saldo dan pemeriksaan draf OCR. **Bagaimana menjaga catatan?** membahas backup, akun, sinkronisasi, dan perbedaan ruang lokal dengan demo. Setiap topik berisi satu contoh, langkah dengan nama tombol aktual, dan hasil yang bisa diperiksa.
+- Di HP, tampilkan satu instruksi singkat dekat tindakan yang sedang dipelajari. Gunakan nomor langkah serta teks dan ikon untuk menunjuk kontrol. Sisakan ruang untuk keyboard dan tombol Simpan. Di desktop, letakkan instruksi di samping area kerja. Sediakan **Keluar dari latihan** pada setiap langkah, kembalikan fokus ke pemicu, dan simpan progres agar pengguna bisa melanjutkan.
+
+### Tahapan dan kriteria penerimaan
+
+1. Cocokkan naskah dan label Indonesia/English dengan layar yang tersedia. Prioritaskan latihan transaksi dan panduan memulai ruang pribadi. Siapkan rancangan HP dan desktop untuk langkah input, hasil, dan keluar di tengah latihan.
+2. Uji prototipe dengan pengguna yang baru mengenal PocketPulse. Amati apakah ia dapat menyimpan satu transaksi, menemukannya di Riwayat, dan menjelaskan dua angka yang berubah tanpa arahan fasilitator. Perbaiki langkah tempat pengguna salah memilih atau berhenti.
+3. Uji **Nanti**, lanjut setelah aplikasi dibuka ulang, ulang latihan, navigasi keyboard, dan panduan dasar saat offline. Verifikasi bahwa mengulang atau membatalkan latihan tidak menggandakan pengeluaran latihan atau menyentuh catatan pribadi. Setelah alur dasar lolos, tambahkan panduan per fitur di atas. Rujuk [ruang demo](#pp-005) dan [rencana Pengaturan](#pp-032).
+
+## Desain halaman Masuk dan Buat akun
+
+<a id="pp-033"></a>
+
+**Rancangan 5 Desember 2026 (WIB).** Referensi pengguna memperlihatkan bidang ilustrasi yang menyambut pengguna lalu mengarahkan mata ke formulir. Untuk PocketPulse, usulkan motif kantong dompet berlapis dengan satu garis jahitan melengkung, memakai hijau tua, mint, dan warna kertas dari tema aplikasi. Tempatkan nama PocketPulse pada lipatan kantong. Judul dan kontrol form memakai tipografi aplikasi. Masuk langsung ke formulir dalam satu layar.
+
+- **Masuk.** Tampilkan judul **Masuk ke PocketPulse**, email, kata sandi dengan kontrol tampilkan/sembunyikan, **Lupa kata sandi?**, lalu tombol utama **Masuk**. Sesudah pemisah **atau**, tampilkan **Lanjutkan dengan Google**. Tutup dengan **Belum punya akun? Buat akun**. Letakkan **Lanjut tanpa akun**, **Coba demo**, dan pemasangan PWA saat tersedia sebagai tindakan sekunder.
+- **Buat akun.** Gunakan motif dan posisi tombol yang sama agar perpindahan terasa akrab. Ganti judul dan tombol utama menjadi **Buat akun**, tampilkan syarat minimal delapan karakter di dekat kata sandi, serta tautan **Sudah punya akun? Masuk**. Setelah pendaftaran email, tampilkan petunjuk verifikasi untuk alamat yang diisi. Pemulihan kata sandi memakai tata letak yang sama dengan petunjuk khusus jika tautan kedaluwarsa.
+- **Tombol Google.** Pakai aset G multicolor resmi dan label terlokalisasi di kedua halaman. Gunakan varian resmi yang sesuai untuk tema terang dan gelap. Hubungkan tombol ke alur Google yang sudah ada pada [PP-004](#pp-004). [Panduan merek Google](https://developers.google.com/identity/branding-guidelines)
+- **HP dan desktop.** Pada HP, buat ilustrasi pendek di atas dan form satu kolom. Saat keyboard terbuka, form dapat digulir sampai tombol utama. Pada desktop, perluas ilustrasi ke sisi kiri dan pertahankan lebar baca form di kanan. Pakai label yang selalu terlihat dan pesan kesalahan di dekat isian atau aksi terkait.
+- **Tahapan dan penerimaan.** Tinjau dahulu mockup Masuk dan Buat akun pada HP serta desktop, termasuk versi gelap. Setelah arah disetujui, prototipe alur email, Google, pemulihan, tamu, dan demo. Uji lebar 320 px, autofill, fokus keyboard setelah pindah halaman, bahasa Indonesia dan English, serta kondisi sedang memproses, salah kredensial dan Google dibatalkan. Verifikasi OAuth dan email sungguhan mengikuti kesiapan hosted pada PP-004.
+
 ## Perbaikan alur Ringkasan, form, dan budget — 3 Desember 2026
 
 <a id="pp-001"></a>

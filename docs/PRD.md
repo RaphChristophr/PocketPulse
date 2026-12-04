@@ -82,6 +82,10 @@ Ketuk baris sumber dana atau kartu sematan untuk membuka rincian rekening. Panel
 
 **Cocokkan saldo** membuka Riwayat dengan rekening terpilih dan membandingkan saldo aktual dengan saldo total PocketPulse. Jika saldo bank lebih rendah, pengguna bisa membuka draf pengeluaran dengan rekening terisi dan memeriksa mutasi sebelum mencatat. Saat saldo cocok, pengguna dapat menyimpan tanggal dan saldo pembanding. Riwayat sejak pencocokan dimulai pada tanggal tersebut. Perubahan catatan sampai tanggal pencocokan menandainya untuk diperiksa ulang.
 
+### Pengaturan Tithe — rencana
+
+Pengguna dapat mengaktifkan atau menonaktifkan Tithe di **Pengaturan**. Usulan saat nonaktif adalah menyembunyikan **Sisihkan Tithe (10%)** pada pemasukan baru dan menghentikan pembuatan alokasi manual baru. Riwayat, koreksi transaksi, dan pembayaran alokasi yang sudah ada tetap tersedia. Mengaktifkan kembali Tithe menampilkan opsi alokasi untuk transaksi berikutnya.
+
 ## Impor mutasi dari tangkapan layar
 
 Di **Riwayat → Impor mutasi**, pilih sumber dana, format BNI, GoPay, atau BCA, lalu pilih tangkapan layar PNG atau JPG. Pemindaian berjalan di perangkat. Model OCR diunduh dari PocketPulse saat pertama diperlukan dan dapat digunakan kembali dari cache PWA.

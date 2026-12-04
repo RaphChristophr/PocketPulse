@@ -7,10 +7,17 @@ Jalankan langkah 1 setelah satu fase atau perubahan siap. Kumpulkan perbaikan se
 - [Vercel Deployments](https://vercel.com/raphchristophr/pocketpulse/deployments)
 - [URL PocketPulse Preview untuk branch dev](https://pocketpulse-git-dev-raphchristophr.vercel.app/)
 
+## Rencana tes dan gate akhir fase
+
+- [ ] Sebelum implementasi, petakan setiap kriteria penerimaan ke skenario tes. Catat data/setup, hasil yang diharapkan, perintah tes otomatis atau langkah manual, serta kasus batas dan error yang relevan.
+- [ ] Di akhir fase implementasi, jalankan tes otomatis terarah, `npm test`, dan `npm run build`. Jalankan tes browser/perangkat untuk alur pengguna yang berubah; untuk perubahan UI, periksa HP dan desktop.
+- [ ] Perubahan offline, sinkronisasi, atau backend harus diuji pada kondisi terkait dengan data dummy sebelum fase ditutup. Jika butuh akses yang belum tersedia, catat apa yang belum teruji dan blocker-nya.
+- [ ] Catat ringkasan rencana dan hasil tes—lulus, gagal, belum dijalankan—di [Changelog](../CHANGELOG.md) dan perbarui tes terakhir di [Handoff](HANDOFF.md). Jangan tandai item `Done` sebelum seluruh tes wajib fase lulus.
+
 ## 1. Cek perubahan lokal dan commit
 
 - [ ] Periksa branch aktif dengan `git status --short --branch`. Jika bekerja di branch fitur, bawa perubahan yang sudah siap ke `dev` lewat PR atau merge biasa.
-- [ ] Jalankan `npm test` dan `npm run build` untuk perubahan aplikasi. Untuk perubahan dokumentasi saja, periksa tautan dan jalankan `git diff --check`.
+- [ ] Pastikan gate tes fase di atas sudah dijalankan dan hasilnya dicatat. Untuk perubahan dokumentasi saja, periksa tautan dan jalankan `git diff --check`.
 - [ ] Coba alur yang diubah dengan akun uji dan data dummy. Untuk perubahan transaksi, budget, atau sync, cek saldo dan riwayat setelah buka ulang atau setelah kembali online.
 - [ ] Catat perubahan fitur, perbaikan, atau aktivasi backend di bagian **Unreleased** pada [Changelog](../CHANGELOG.md). Saat nomor versi rilis sudah disepakati, pindahkan entri yang masuk rilis ke bagian versi itu.
 - [ ] Stage file yang relevan, cek `git diff --cached --check`, lalu buat commit deskriptif. Simpan file `.env.local`, kredensial, dan backup pengguna di luar commit.

@@ -10,11 +10,24 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 - PP-016 men-deploy `nightly-reminders` v1, mengaktifkan ekstensi Cron dan pg_net, dan menyimpan URL dev di Vault. GET mengembalikan 503 dengan kunci VAPID publik kosong. POST tanpa kredensial mengembalikan 401. Vault belum memuat secret Cron. Jadwal 20.00 WIB dan pengiriman ke HP menunggu konfigurasi secrets.
 - Enam tes terarah, seluruh 35 tes, dan build PWA lulus.
 
+### 5 Desember 2026 WIB — Test plan dan gate akhir fase
+
+- Wajibkan test plan berbasis kriteria penerimaan dan tahap verifikasi di akhir setiap fase implementasi. Catat hasil serta blocker; build saja tidak cukup untuk menandai pekerjaan selesai.
+
+### 5 Desember 2026 WIB — Aturan triage backlog agent
+
+- Tambahkan aturan agar prompt singkat untuk triage menghasilkan ranking item dan alasan berdasarkan gate, dependensi, kesiapan, dampak, serta milestone; agent menunggu pilihan pengguna sebelum mengubah tracker atau mulai implementasi.
+
 ### 4 Desember 2026 WIB — Sematan Ringkasan dan sinkronisasi saat kembali
 
 - PP-007 mengembalikan ikon pin di samping saldo sumber dana, dengan target sentuh 44 px, label aksesibel, dan tooltip. Baris sumber dana dan kartu sematan membuka overview akun.
 - PP-021 memeriksa sinkronisasi saat aplikasi aktif kembali. Validasi pada Supabase dev dan dua perangkat fisik masih tertunda.
 - Verifikasi lokal mencakup 35 tes, build lokal dan cloud, serta alur sematan di Chromium pada lebar 320 dan 1440 px. Dua profil browser dengan Supabase simulasi memverifikasi edit offline, sinkronisasi saat koneksi kembali, tarik perubahan saat aplikasi aktif kembali, penghapusan, dan konflik yang mempertahankan kedua versi.
+
+### 4 Desember 2026 WIB — Pisahkan deskripsi backlog dan tracker PM
+
+- Jadikan `docs/BACKLOG.md` sumber spesifikasi dan riset, serta tambahkan `docs/BACKLOG_TRACKER.md` untuk ID, status, prioritas, milestone, dan tautan deskripsi.
+- Tambahkan aturan di `AGENTS.md` agar agent membuat atau memperbarui deskripsi dan tracker bersama, dan menandai pekerjaan selesai setelah verifikasi serta pencatatan changelog.
 
 ### 4 Desember 2026 WIB — Pencatatan tanpa akun
 

@@ -6,13 +6,48 @@ Panduan ini memakai branch `dev`, proyek Supabase dev `pyhhusupwlynslfgessy`, da
 - [Vercel Deployments](https://vercel.com/raphchristophr/pocketpulse/deployments)
 - [PocketPulse Preview untuk branch dev](https://pocketpulse-git-dev-raphchristophr.vercel.app/)
 
+## Langkah cepat untuk deploy frontend
+
+Pakai langkah ini untuk perubahan seperti **Saldo tersedia**, layout, atau warna. Setelah kamu push ke GitHub, Vercel membuat **Preview** secara otomatis. Untuk perubahan seperti ini, Supabase bisa dilewati.
+
+### Langkah 1 — Buka Terminal dan masuk ke folder PocketPulse
+
+Buka aplikasi **Terminal** di Mac. Salin perintah ini, lalu tekan Enter.
+
+```sh
+cd /Users/user/Raph-Files/workspaces/personal-project/PocketPulse
+git status -sb
+```
+
+Baris pertama hasil `git status -sb` seharusnya mulai dengan `## dev`. Baris yang berisi nama file menunjukkan perubahan lokal yang masih perlu diperiksa sebelum membuat commit.
+
+### Langkah 2 — Simpan perubahan sebagai commit dan push
+
+Kalau semua file yang muncul di langkah 1 memang ingin kamu kirim, jalankan perintah ini satu per satu. Ganti isi pesan commit sesuai perubahanmu. Di contoh ini, nama commitnya **Tampilkan saldo tersedia di Ringkasan**.
+
+```sh
+git add -A
+git commit -m "Tampilkan saldo tersedia di Ringkasan"
+git push origin dev
+```
+
+- `git add -A` menyiapkan semua perubahan di repo, termasuk file baru dan file yang dihapus. Kalau hanya mau mengirim beberapa file, gunakan `git add` diikuti nama file yang kamu pilih.
+- `git commit` menyimpan perubahan yang sudah disiapkan. Kalau Terminal menampilkan `nothing to commit, working tree clean`, lewati pembuatan commit dan jalankan `git push origin dev`.
+- `git push origin dev` mengirim commit ke GitHub. Kalau hasilnya `Everything up-to-date`, GitHub sudah punya commit dari branch lokalmu. Lanjut langsung ke Vercel.
+
+### Langkah 3 — Tunggu Preview siap di Vercel
+
+1. Jalankan `git log -1 --oneline` dan lihat kode pendek di awal baris. Itu ID commit yang perlu kamu cari di Vercel.
+2. Buka **Deployments** dan cari deployment branch `dev` yang mencantumkan commit itu. Tunggu sampai statusnya **Ready** dan cek bahwa lingkungannya **Preview**. [Vercel Deployments](https://vercel.com/raphchristophr/pocketpulse/deployments)
+3. Buka PocketPulse Preview dan cek perubahanmu. Untuk contoh ini, angka utama di Ringkasan seharusnya berlabel **Saldo tersedia**. Kalau PWA menampilkan **Versi baru tersedia**, tekan **Muat ulang** setelah menyimpan form yang sedang terbuka. [PocketPulse Preview](https://pocketpulse-git-dev-raphchristophr.vercel.app/)
+
+Kalau deployment untuk commit itu sudah **Ready**, perubahan sudah tayang. Gunakan **Redeploy** saat ingin membangun ulang commit yang sama, misalnya setelah mengubah variabel lingkungan di Vercel.
+
 ## 1. Tentukan apa yang perlu deploy
 
 - **Tampilan atau frontend saja**, seperti layout dan palet hijau. Lanjut langsung ke Vercel.
 - **Database**, seperti tabel baru, perubahan kolom, atau kebijakan RLS. Terapkan migrasi Supabase dulu, kemudian deploy frontend jika frontend ikut berubah.
 - **Edge Function atau pengingat harian.** Terapkan migrasi terkait, deploy fungsi yang berubah, lalu cek secrets dan jadwal Cron. Kalau perubahan hanya di backend, deploy Supabase saja cukup.
-
-Commit palet hijau `8b9388e` sudah berstatus sukses di Vercel Preview dan tidak perlu migrasi Supabase. Kalau kamu ingin membangun ulang commit itu, ikuti langkah *Redeploy* di bawah. [Status deployment palet hijau](https://vercel.com/raphchristophr/pocketpulse/32cixzFUi9VWJRXioXBYojXfV6V9)
 
 ## 2. Supabase dev
 
@@ -75,20 +110,9 @@ GET seharusnya mengembalikan JSON dengan `publicKey` yang terisi. Langkah itu me
 
 Di proyek PocketPulse, periksa **Settings → Environment Variables**. Untuk lingkungan **Preview** branch `dev`, isi `VITE_SUPABASE_URL` dari Supabase dev dan `VITE_SUPABASE_PUBLISHABLE_KEY` dari menu **API Keys** di proyek yang sama. Variabel dengan awalan `VITE_` ikut masuk ke build browser. Simpan kunci layanan Supabase, kunci VAPID privat, dan secret Cron di backend. Preset proyek ini **Vite**, Build Command `npm run build`, dan Output Directory `dist`. [Environment Variables di Vercel](https://vercel.com/docs/environment-variables), [Vite di Vercel](https://vercel.com/docs/frameworks/frontend/vite)
 
-### Kalau ada commit baru
+### Kalau deploy otomatis tidak muncul
 
-Pastikan kamu di branch `dev`. Jalankan verifikasi, lalu push commit yang ingin dipasang. Kalau perubahan masih terlihat sebagai file yang belum di-commit, stage file yang relevan dan commit dulu.
-
-```sh
-git status -sb
-npm ci
-npm test
-npm run build
-git log -1 --oneline
-git push origin dev
-```
-
-Vercel biasanya membuat Preview otomatis setelah push. Kalau perlu memulai build sendiri, pilih **Deployments → Create Deployment**, lalu masukkan branch `dev` atau SHA spesifik yang sudah ada di GitHub. Pilih konfigurasi branch `dev` jika Vercel meminta pilihan branch. [Deploy dari referensi Git di Vercel](https://vercel.com/docs/git#creating-a-deployment-from-a-git-reference)
+Pastikan commit sudah ada di GitHub sesuai [langkah cepat di atas](#langkah-cepat-untuk-deploy-frontend). Jika perlu memulai build sendiri, pilih **Deployments → Create Deployment**, lalu masukkan branch `dev` atau SHA spesifik yang sudah ada di GitHub. Pilih konfigurasi branch `dev` jika Vercel meminta pilihan branch. [Deploy dari referensi Git di Vercel](https://vercel.com/docs/git#creating-a-deployment-from-a-git-reference)
 
 ### Kalau mau deploy ulang commit yang sama
 
