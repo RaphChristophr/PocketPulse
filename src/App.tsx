@@ -1,6 +1,6 @@
 import { t } from './domain/language.ts'
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
-import { Activity, ArrowLeftRight, ChartNoAxesColumn, ChevronRight, CircleCheck, CloudOff, House, Plus, Settings as SettingsIcon, Wallet, X } from 'lucide-react'
+import { Activity, ArrowLeftRight, ChartNoAxesColumn, ChevronRight, CircleCheck, ClipboardList, CloudOff, House, Plus, Settings as SettingsIcon, Target, X } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Cashflow } from './Cashflow'
 import { Goals } from './Goals'
@@ -16,8 +16,8 @@ import { useCloudSync } from './useCloudSync'
 const routes = [
   { id: 'ringkasan', name: 'Ringkasan', icon: House },
   { id: 'cashflow', name: 'Cashflow', icon: ChartNoAxesColumn },
-  { id: 'budget', name: 'Budget', icon: Wallet },
-  { id: 'goals', name: 'Goals', icon: Wallet },
+  { id: 'budget', name: 'Budget', icon: ClipboardList },
+  { id: 'goals', name: 'Goals', icon: Target },
   { id: 'pengaturan', name: 'Pengaturan', icon: SettingsIcon },
   { id: 'riwayat', name: 'Riwayat', icon: ArrowLeftRight },
 ] as const

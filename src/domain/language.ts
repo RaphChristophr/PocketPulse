@@ -294,6 +294,7 @@ Kuning|Yellow
 Toska|Teal
 Cokelat|Brown
 Dompet|Wallet
+Uang kertas|Banknote
 Kartu|Card
 Makan|Food
 Transportasi|Transport

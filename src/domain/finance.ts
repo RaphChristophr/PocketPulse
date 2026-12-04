@@ -4,7 +4,7 @@ import { isTitheIncome, titheAllocations, titheAmount, titheCategory } from './t
 export const accountTypes = { bank: 'Bank', digital_bank: 'Bank digital', cash: 'Tunai' } as const
 export const colors = { jade: 'Hijau', orange: 'Jingga', blue: 'Biru', violet: 'Ungu', rose: 'Merah muda', slate: 'Abu-abu', red: 'Merah', yellow: 'Kuning', teal: 'Toska', brown: 'Cokelat' } as const
 export const icons = {
-  bank: 'Bank', wallet: 'Dompet', card: 'Kartu', piggy: 'Tabungan',
+  bank: 'Bank', card: 'Kartu', cash: 'Uang kertas', wallet: 'Dompet', piggy: 'Tabungan',
   meal: 'Makan', bag: 'Belanja', coffee: 'Kopi', house: 'Rumah', briefcase: 'Pekerjaan', zap: 'Tagihan', gift: 'Hadiah',
   bike: 'Transportasi', train: 'Kereta', car: 'Mobil', bus: 'Bus', taxi: 'Taksi',
   plane: 'Pesawat', ship: 'Kapal', fuel: 'Bahan bakar', parking: 'Parkir',

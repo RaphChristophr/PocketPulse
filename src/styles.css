@@ -337,7 +337,7 @@ p { line-height: 1.5; }
 [data-color="brown"] { --tone: var(--tone-brown); --soft: var(--soft-brown); }
 .icon-picker, .favorite-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 .icon-picker button { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 4px; }
-.icon-picker button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.icon-picker button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .visual-picker { border: 1px solid var(--line); border-radius: 8px; background: var(--wash); }
 .visual-picker summary { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; padding: 4px 8px; list-style: none; }
 .visual-picker summary::-webkit-details-marker, .visual-picker:not([open]) .picker-options { display: none; }

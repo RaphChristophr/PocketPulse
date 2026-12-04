@@ -1,8 +1,8 @@
 import { getLanguage, t } from './domain/language.ts'
 import {
-  ArrowLeftRight, Bike, BriefcaseBusiness, Building2, BusFront, CarFront, CarTaxiFront, Check, ChevronDown,
-  CircleParking, Coffee, CreditCard, Dumbbell, Film, Fuel, Gift, GraduationCap, HeartPulse, House,
-  PawPrint, PiggyBank, Plane, Ship, Shirt, ShoppingBag, ShoppingCart, Star, TrainFront, Utensils, Wallet, Wifi, X, Zap,
+  ArrowLeftRight, Banknote, Bike, BriefcaseBusiness, BusFront, CarFront, CarTaxiFront, Check, ChevronDown,
+  CircleParking, Coffee, CookingPot, CreditCard, Dumbbell, Film, Fuel, Gift, GraduationCap, HeartPulse, House, Landmark,
+  PawPrint, PiggyBank, Plane, ReceiptText, Ship, Shirt, ShoppingBag, ShoppingBasket, Star, TrainFront, Wallet, Wifi, X,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
@@ -10,11 +10,11 @@ import { digitsFromAmount, groupedAmount, type Language } from './domain/amount.
 import type { Account, Category } from './domain/finance.ts'
 
 export const glyphs = {
-  bank: Building2, wallet: Wallet, card: CreditCard, piggy: PiggyBank,
-  meal: Utensils, bag: ShoppingBag, coffee: Coffee, house: House, briefcase: BriefcaseBusiness, zap: Zap, gift: Gift,
+  bank: Landmark, card: CreditCard, cash: Banknote, wallet: Wallet, piggy: PiggyBank,
+  meal: CookingPot, bag: ShoppingBag, coffee: Coffee, house: House, briefcase: BriefcaseBusiness, zap: ReceiptText, gift: Gift,
   bike: Bike, train: TrainFront, car: CarFront, bus: BusFront, taxi: CarTaxiFront,
   plane: Plane, ship: Ship, fuel: Fuel, parking: CircleParking,
-  cart: ShoppingCart, health: HeartPulse, education: GraduationCap, wifi: Wifi,
+  cart: ShoppingBasket, health: HeartPulse, education: GraduationCap, wifi: Wifi,
   pet: PawPrint, clothing: Shirt, fitness: Dumbbell, film: Film,
 } satisfies Record<Account['iconKey'], LucideIcon>
 export function Glyph({ item, size = 18 }: { item?: Pick<Account | Category, 'iconKey' | 'colorKey'>; size?: number }) {

@@ -4,6 +4,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Bedakan ikon navigasi dan sumber dana
+
+- Gunakan ikon daftar untuk Budget dan target untuk Goals. Perbarui ikon makan, belanja bahan pokok, dan tagihan.
+- Sumber dana baru mendapat ikon awal gedung bank, kartu, atau uang kertas sesuai jenisnya. Pilihan manual dan ikon dalam backup lama tetap dapat dibaca.
+- 23 tes dan build lulus. Uji Chromium meliputi navigasi HP dan desktop, pilihan ikon melalui keyboard, simpan dan reload, serta pemulihan backup sebelum penambahan ikon uang kertas. Perubahan ini tidak memerlukan migrasi backend.
+
 ### 4 Desember 2026 WIB — Kembalikan header dan navigasi HP
 
 - Kembalikan header saldo hijau dari tepi ke tepi, pintasan Riwayat di atas, dan pil navigasi ikon dengan tombol **+** terpisah. Sisa jatah tetap langsung di bawah saldo.

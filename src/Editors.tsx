@@ -365,8 +365,9 @@ function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, 
   </>
 }
 
-function AppearanceFields({ item, defaultIcon = 'wallet' }: { item?: Account | Category; defaultIcon?: Account['iconKey'] }) {
-  const [icon, setIcon] = useState(item?.iconKey ?? defaultIcon)
+function AppearanceFields({ item, defaultIcon }: { item?: Account | Category; defaultIcon: Account['iconKey'] }) {
+  const [selectedIcon, setIcon] = useState(item?.iconKey)
+  const icon = selectedIcon ?? defaultIcon
   const [color, setColor] = useState(item?.colorKey ?? 'jade')
   return <>
     <div className="field"><span>{t("Ikon")}</span><div className="icon-picker" role="group" aria-label={t("Ikon")}>
@@ -380,10 +381,13 @@ function AppearanceFields({ item, defaultIcon = 'wallet' }: { item?: Account | C
     <div className="appearance-preview"><Glyph item={{ iconKey: icon, colorKey: color }} /><span>{t("Pratinjau ikon")}</span></div>
   </>
 }
+const accountIcons = { bank: 'bank', digital_bank: 'card', cash: 'cash' } as const satisfies Record<Account['type'], Account['iconKey']>
+
 function AccountFields({ account, day }: { account?: Account; day: string }) {
+  const [type, setType] = useState<Account['type']>(account?.type ?? 'bank')
   return <>
     <Label title={t("Nama sumber dana")}><input required name="name" maxLength={60} defaultValue={account?.name} /></Label>
-    <Label title={t("Jenis")}><Select name="type" defaultValue={account?.type ?? 'bank'}>
+    <Label title={t("Jenis")}><Select name="type" value={type} onChange={event => setType(event.target.value as Account['type'])}>
       {Object.entries(accountTypes).map(([key, label]) => <option value={key} key={key}>{t(label)}</option>)}</Select></Label>
     <div className="form-columns">
       <AmountInput name="openingBalance" label={t("Saldo awal (Rp)")} initial={account?.openingBalanceIdr ?? 0} signed />
@@ -391,7 +395,7 @@ function AccountFields({ account, day }: { account?: Account; day: string }) {
     </div>
     <label className="checkbox"><input type="checkbox" name="savings" defaultChecked={account?.isSavings} aria-describedby="reserved-account-help" /> {t("Khusus tabungan atau dana darurat")}</label>
     <p className="muted" id="reserved-account-help">{t("Saldo akun ini disisihkan dari Saldo tersedia.")}</p>
-    <AppearanceFields item={account} defaultIcon="bank" />
+    <AppearanceFields item={account} defaultIcon={accountIcons[type]} />
   </>
 }
 function CategoryFields({ category, data }: { category?: Category; data: Ledger }) {
@@ -406,7 +410,7 @@ function CategoryFields({ category, data }: { category?: Category; data: Ledger 
       <option value="">{t("Kategori utama")}</option>{data.categories.filter(item => item.type === 'expense' && !item.parentId && item.id !== titheCategory.id && item.id !== category?.id
         && (!item.archived || item.id === category?.parentId))
         .map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></Label>}
-    <AppearanceFields item={category} defaultIcon="bag" />
+    <AppearanceFields item={category} defaultIcon={type === 'income' ? 'briefcase' : 'bag'} />
   </>
 }
 function BudgetFields({ data, editor }: { data: Ledger; editor: Extract<Editor, { kind: 'budget' }> }) {
