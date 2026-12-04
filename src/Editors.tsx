@@ -1,6 +1,6 @@
 import { t } from './domain/language.ts'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Check, ChevronLeft, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { accountTypes, categoryLabel, colors, icons, parseMoney, rupiah, segments, transactionNames, type Account, type Category, type Ledger, type ManualTithe, type Segment, type Transaction } from './domain/finance.ts'
 import { titheAllocations, titheAmount, titheCategory } from './domain/tithe.ts'
 import { AmountInput, Glyph, Select, VisualPicker } from './ui.tsx'
@@ -22,6 +22,8 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
+  const errorSummary = useRef<HTMLParagraphElement>(null)
+  const [amountError, setAmountError] = useState('')
   const [busy, setBusy] = useState(false)
   const linkedId = editor.kind === 'transaction'
     ? editor.titheIncomeId ?? (editor.item?.type === 'expense' ? editor.item.titheIncomeId : undefined)
@@ -31,7 +33,18 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
     : editor.kind === 'manual-tithe' ? editor.item?.amountIdr : undefined
   const [amount, setAmount] = useState(initialAmount ?? 0)
   const isTransaction = editor.kind === 'transaction'
-  useEffect(() => { dialog.current?.showModal() }, [])
+  useEffect(() => {
+    const previous = document.activeElement
+    const modal = dialog.current
+    modal?.showModal()
+    return () => {
+      modal?.close()
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
+    }
+  }, [])
+  useEffect(() => {
+    if (error) errorSummary.current?.focus({ preventScroll: true })
+  }, [error])
   const title = editor.kind === 'transaction' ? (editor.item ? t("Edit transaksi") : t("Catat transaksi"))
     : editor.kind === 'account' ? (editor.item ? t("Edit sumber dana") : t("Tambah sumber dana"))
     : editor.kind === 'category' ? (editor.item ? t("Edit kategori") : t("Tambah kategori"))
@@ -46,6 +59,12 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+    if (isTransaction && Number(read(form, 'amount')) === 0) {
+      setError('')
+      setAmountError(t("Masukkan nominal lebih dari Rp0."))
+      event.currentTarget.querySelector<HTMLInputElement>('.transaction-amount input[inputmode]')?.focus()
+      return
+    }
     if (editor.kind === 'transaction' && editor.item?.type === 'income') {
       const income = editor.item
       const paid = titheAllocations(data.transactions, data.manualTithes).find(row => row.income.id === income.id)?.paid ?? 0
@@ -195,26 +214,31 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
   const canDelete = ((editor.kind === 'transaction' || editor.kind === 'account' || editor.kind === 'manual-tithe') && editor.item) || (editor.kind === 'budget' && editor.limit !== undefined)
   const categoryItem = editor.kind === 'category' ? editor.item : undefined
   return <dialog ref={dialog} className={isTransaction ? "dialog transaction-dialog" : "dialog"} onCancel={event => { event.preventDefault(); if (!busy) close() }} aria-labelledby="editor-heading">
-    <div className="dialog-heading"><h2 id="editor-heading">{title}</h2><button type="button" className="icon-button" onClick={close} disabled={busy} aria-label={t("Tutup")}>{isTransaction ? <ChevronLeft size={22} /> : <X size={22} />}</button></div>
+    <div className="dialog-heading"><h2 id="editor-heading">{title}</h2><button type="button" className="icon-button" onClick={close} disabled={busy} aria-label={t("Tutup")}><X size={22} aria-hidden="true" /></button></div>
     <form onSubmit={submit}>
-      <fieldset className="fields" disabled={busy}>
-        {editor.kind === 'transaction' && <TransactionFields data={data} day={day} tx={editor.item} linkedId={linkedId} linkedAllocation={linkedAllocation}
-          amount={amount} initialAmount={initialAmount} setAmount={setAmount} save={save} />}
-        {editor.kind === 'manual-tithe' && <>
-          <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" autoFocus onAmount={raw => setAmount(Number(raw))} />
-          <Label title={t("Tanggal")}><input required name="date" type="date" max={day} defaultValue={editor.item?.date ?? day} /></Label>
-          <Label title={t("Catatan (opsional)")}><input name="note" maxLength={160} defaultValue={editor.item?.note} /></Label>
-        </>}
-        {editor.kind === 'account' && <AccountFields day={day} account={editor.item} />}
-        {editor.kind === 'category' && <CategoryFields data={data} category={editor.item} />}
-        {editor.kind === 'budget' && <BudgetFields data={data} editor={editor} />}
-      </fieldset>
-      {error && <p className="form-error" role="alert">{error}</p>}
-      <div className="dialog-actions">
-        {canDelete && <button className="button danger" type="button" onClick={remove} disabled={busy}>{t("Hapus")}</button>}
-        {categoryItem && <button className="button secondary" type="button" onClick={() => setCategoryArchived(categoryItem)}
-          disabled={busy}>{categoryItem.archived ? t("Aktifkan kembali") : t("Arsipkan")}</button>}
-        <button className="button primary" type="submit" disabled={busy}>{busy ? t("Menyimpan…") : isTransaction && Number.isSafeInteger(amount) && amount > 0 ? `${t("Simpan")} · ${rupiah(amount)}` : t("Simpan")}</button>
+      <div className={isTransaction ? "entry-scroll" : undefined}>
+        <fieldset className="fields" disabled={busy}>
+          {editor.kind === 'transaction' && <TransactionFields data={data} day={day} tx={editor.item} linkedId={linkedId} linkedAllocation={linkedAllocation}
+            amount={amount} initialAmount={initialAmount} setAmount={value => { setAmount(value); setAmountError(''); setError('') }}
+            amountError={amountError} save={save} />}
+          {editor.kind === 'manual-tithe' && <>
+            <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" autoFocus onAmount={raw => setAmount(Number(raw))} />
+            <Label title={t("Tanggal")}><input required name="date" type="date" max={day} defaultValue={editor.item?.date ?? day} /></Label>
+            <Label title={t("Catatan (opsional)")}><input name="note" maxLength={160} defaultValue={editor.item?.note} /></Label>
+          </>}
+          {editor.kind === 'account' && <AccountFields day={day} account={editor.item} />}
+          {editor.kind === 'category' && <CategoryFields data={data} category={editor.item} />}
+          {editor.kind === 'budget' && <BudgetFields data={data} editor={editor} />}
+        </fieldset>
+      </div>
+      <div className="editor-footer">
+        {error && <p className="form-error" ref={errorSummary} tabIndex={-1} role="alert">{error}</p>}
+        <div className="dialog-actions">
+          {canDelete && <button className="button danger" type="button" onClick={remove} disabled={busy}>{t("Hapus")}</button>}
+          {categoryItem && <button className="button secondary" type="button" onClick={() => setCategoryArchived(categoryItem)}
+            disabled={busy}>{categoryItem.archived ? t("Aktifkan kembali") : t("Arsipkan")}</button>}
+          <button className="button primary" type="submit" disabled={busy}>{busy ? t("Menyimpan…") : isTransaction && Number.isSafeInteger(amount) && amount > 0 ? t("Simpan {amount}", { amount: rupiah(amount) }) : t("Simpan")}</button>
+        </div>
       </div>
     </form>
   </dialog>
@@ -224,19 +248,11 @@ function Label({ title, children }: { title: string; children: ReactNode }) {
   return <label className="field"><span>{title}</span>{children}</label>
 }
 
-function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, initialAmount, setAmount, save }: {
+function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, initialAmount, setAmount, amountError, save }: {
   data: Ledger; day: string; tx?: Transaction; linkedId?: string; linkedAllocation?: ReturnType<typeof titheAllocations>[number];
-  amount: number; initialAmount?: number; setAmount: (amount: number) => void; save: Commit;
+  amount: number; amountError: string; initialAmount?: number; setAmount: (amount: number) => void; save: Commit;
 }) {
-  const [favoritesError, setFavoritesError] = useState('')
-  async function saveFavoriteAmounts(values: number[]) {
-    setFavoritesError('')
-    try { await save(current => ({ ...current, favoriteAmounts: values })) }
-    catch (failure) {
-      setFavoritesError(failure instanceof Error ? failure.message : t("Data gagal disimpan."))
-      throw failure
-    }
-  }
+  const saveFavoriteAmounts = (values: number[]) => save(current => ({ ...current, favoriteAmounts: values }))
   const [tithe, setTithe] = useState(tx?.type === 'income' && tx.tithe === true)
   const [type, setType] = useState<Transaction['type']>(tx?.type ?? 'expense')
   const [account, setAccount] = useState(tx?.type !== 'transfer' ? tx?.accountId ?? '' : '')
@@ -272,25 +288,27 @@ function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, 
     setCategoryQuery('')
     setFavoriteAction('')
   }
-  const favoriteButton = (item: typeof favorites[number]) => <button className="button secondary" type="button" key={JSON.stringify(item)} onClick={() => {
+  const favoriteButton = (item: typeof favorites[number]) => <button className="button secondary" type="button" key={JSON.stringify(item)}
+    aria-pressed={!creating && item.accountId === account && item.categoryId === category} onClick={() => {
     setAccount(item.accountId)
     chooseCategory(item.categoryId)
-  }}>{data.categories.find(category => category.id === item.categoryId)?.name} · {data.accounts.find(account => account.id === item.accountId)?.name}</button>
+  }}><span>{data.categories.find(category => category.id === item.categoryId)?.name}</span>
+    <small>{data.accounts.find(account => account.id === item.accountId)?.name}</small></button>
   const accountField = (title: string, inputName: string, value: string, update: (value: string) => void) =>
     <VisualPicker label={title} name={inputName} value={value} placeholder={t("Pilih sumber dana")} options={data.accounts}
       onChange={value => { update(value); setFavoriteAction('') }} />
   return <>
-    <div className="transaction-amount">
-      <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" onAmount={raw => setAmount(Number(raw))}
-        favorites={data.favoriteAmounts ?? []} onFavoritesChange={saveFavoriteAmounts} />
-      {favoritesError && <p className="form-error" role="alert">{favoritesError}</p>}
-    </div>
     <div className="transaction-sheet">
       {linkedId ? <h3>{t("Pembayaran Tithe")}</h3> : <div className="segmented" role="group" aria-label={t("Jenis")}>
         {Object.entries(transactionNames).map(([key, label]) => <button type="button" key={key} aria-pressed={key === type}
           onClick={() => { if (type !== key) { setType(key as Transaction['type']); chooseCategory('') } }}>{t(label)}</button>)}</div>}
+      <div className="transaction-amount">
+        <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" onAmount={raw => setAmount(Number(raw))}
+          error={amountError} favorites={data.favoriteAmounts ?? []} onFavoritesChange={saveFavoriteAmounts} />
+      </div>
       <input type="hidden" name="type" value={type} />
-      {type === 'expense' && !tx && !linkedId && favorites.length > 0 && <div className="favorite-buttons" aria-label={t("Favorit transaksi")}>
+      {type === 'expense' && !tx && !linkedId && favorites.length > 0 && <div className="favorite-buttons" role="group" aria-label={t("Favorit transaksi")}>
+        <span className="favorite-label">{t("Favorit transaksi")}</span>
         {favorites.slice(0, 3).map(favoriteButton)}
         {favorites.length > 3 && <details className="more-favorites">
           <summary>{t("Favorit lainnya")}</summary><div className="favorite-buttons">{favorites.slice(3).map(favoriteButton)}</div>
@@ -332,8 +350,8 @@ function TransactionFields({ data, day, tx, linkedId, linkedAllocation, amount, 
         </>}
       </fieldset>}
       <div className="form-columns transaction-details">
-        <Label title={t("Tanggal")}><input required name="date" type="date" min={linkedAllocation?.income.date} max={day} defaultValue={tx?.date ?? day} /></Label>
         {type !== 'transfer' && accountField(t("Sumber dana"), 'account', account, setAccount)}
+        <Label title={t("Tanggal")}><input required name="date" type="date" min={linkedAllocation?.income.date} max={day} defaultValue={tx?.date ?? day} /></Label>
       </div>
       <Label title={t("Catatan (opsional)")}><input name="note" placeholder={t("Contoh: makan siang")} maxLength={160} defaultValue={tx?.note} /></Label>
       {type === 'expense' && !linkedId && account && activeCategoryIds.has(category) && !creating && <>

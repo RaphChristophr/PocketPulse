@@ -4,6 +4,13 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Redesign alur pencatatan
+
+- Dahulukan saldo tersedia, dana disisihkan, dan nominal sisa jatah. Letakkan transaksi terbaru sebelum rekap periode dan tampilkan Catat serta Riwayat di navigasi bawah HP.
+- Pertahankan Simpan dalam jangkauan, tampilkan pesan untuk nominal Rp0 di kolom nominal, dan sediakan tautan dari konfirmasi ke transaksi yang tersimpan. Filter Riwayat dapat dibuka saat dibutuhkan.
+- 23 tes dan build lulus. Verifikasi Chromium pada 375 × 667 dan 1440 × 900 mencakup pengeluaran, koreksi, transfer, fokus keyboard, favorit, dan filter. Preview produksi lokal berhasil dibuka ulang dan ditulisi saat offline.
+- Preview Vercel dan uji sinkronisasi lintas perangkat menunggu langkah rilis berikutnya. Redesign tidak memerlukan migrasi atau fungsi baru.
+
 ### 3 Desember 2026 — Hapus pratinjau palet
 
 - Hapus pratinjau palet dari Pengaturan beserta komponen dan teks terjemahan terkait. Eksplorasi palet ditunda sesuai permintaan pengguna. Verifikasi memakai tes dan build, tanpa kebutuhan aktivasi backend.

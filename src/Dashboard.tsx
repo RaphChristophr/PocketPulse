@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronRight, History as HistoryIcon, Pin, PinOff, Plus, Settings2 } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, ChevronLeft, ChevronRight, Pencil, Pin, PinOff, Plus } from 'lucide-react'
 import type { Commit } from './Editors'
 import { getLocale, t } from './domain/language.ts'
 import { addDays, addMonths, balanceSummary, budgetRows, categoryLabel, inRange, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, sum, transactionNames, weekStart, type Ledger, type Segment, type Transaction } from './domain/finance.ts'
@@ -12,10 +12,12 @@ export function TransactionRow({ tx, data, onClick }: { tx: Transaction; data: L
   const name = (id: string) => data.accounts.find(account => account.id === id)?.name
   const account = tx.type === 'transfer' ? `${name(tx.fromAccountId)} → ${name(tx.toAccountId)}` : name(tx.accountId)
   const prefix = tx.type === 'expense' ? '−' : tx.type === 'income' ? '+' : ''
+  const label = category ? categoryLabel(data.categories, category) : t(transactionNames[tx.type])
   return <button className="transaction-row" onClick={onClick}>
-    <Glyph item={category} />
-    <span className="item-main"><strong>{tx.note || (category ? categoryLabel(data.categories, category) : t(transactionNames[tx.type]))}</strong><small>{account}{tx.note && category?.parentId ? ` · ${categoryLabel(data.categories, category)}` : ''}</small></span>
+    {tx.type === 'transfer' ? <span className="glyph" data-color="slate"><ArrowLeftRight size={17} aria-hidden="true" /></span> : <Glyph item={category} />}
+    <span className="item-main"><strong>{tx.note || label}</strong><small>{account}{tx.note && <><br />{label}</>}</small></span>
     <span className="item-end"><strong className={tx.type === 'income' ? 'income-text' : ''}>{prefix}{rupiah(tx.amountIdr)}</strong><small>{shortDate(tx.date)}</small></span>
+    <Pencil className="row-edit-icon" size={16} aria-hidden="true" /><span className="sr-only">{t("Edit transaksi")}</span>
   </button>
 }
 
@@ -38,8 +40,8 @@ function CategoryProgress({ value, color }: { value: number; color: string }) {
   return <span className="spending-progress" data-color={color} aria-hidden="true"><i style={{ inlineSize: `${Math.min(100, value)}%` }} /></span>
 }
 
-export function Dashboard({ data, day, period, setPeriod, drillDown, openTransaction, initials, reminders, save }: SpendingProps & {
-  openTransaction: (tx?: Transaction) => void; initials?: string; reminders: boolean; save?: Commit;
+export function Dashboard({ data, day, period, setPeriod, drillDown, openTransaction, reminders, save }: SpendingProps & {
+  openTransaction: (tx?: Transaction) => void; reminders: boolean; save?: Commit;
 }) {
   const [pinBusy, setPinBusy] = useState(false)
   const [pinError, setPinError] = useState('')
@@ -95,29 +97,45 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
   const todayPreview = [...todayRows].sort((left, right) => (left.limitIdr - left.spent) - (right.limitIdr - right.spent)).slice(0, 3)
 
   return <div className="spending-home">
-    <section className="spending-hero" aria-labelledby="spending-home-title">
-      <div className="hero-toolbar">
-        <a className="hero-icon" href="#pengaturan" aria-label={t(data.demo ? "Data contoh" : "Ruang pribadi")}>
-          {initials || <Activity size={20} />}{data.demo && <small className="hero-demo">Demo</small>}
-        </a>
-        <div className="hero-tools">
-          <a className="hero-icon" href="#riwayat" aria-label={t("Riwayat")} title={t("Riwayat")}><HistoryIcon size={20} aria-hidden="true" /></a>
-          <a className="hero-icon" href={reminders ? '#pengaturan?bagian=pengingat' : '#pengaturan'}
-            aria-label={t(reminders ? "Pengingat harian" : "Pengaturan")}>{reminders ? <Bell size={20} /> : <Settings2 size={20} />}</a>
-        </div>
-      </div>
-      <h1 id="spending-home-title">{t("Saldo tersedia")}</h1>
-      <p className="hero-amount">{rupiah(available)}</p>
-      <div className="hero-metrics">
-        <div><span>{t("Total saldo")}</span><strong>{rupiah(total)}</strong></div>
-        <div><span>{t("Tabungan & dana darurat")}</span><strong>{rupiah(reserved)}</strong></div>
-      </div>
-      <button type="button" className="button desktop-compose" onClick={() => openTransaction()}><Plus size={18} />{t("Catat transaksi")}</button>
-    </section>
-
+    <div className="daily-ledger">
+      <section className="spending-hero" aria-labelledby="spending-home-title">
+        <h1 id="spending-home-title">{t("Saldo tersedia")}</h1>
+        <p className="hero-amount">{rupiah(available)}</p>
+        <dl className="hero-metrics">
+          <div><dt>{t("Dana disisihkan")}</dt><dd>{rupiah(reserved)}</dd></div>
+          <div><dt>{t("Total saldo")}</dt><dd>{rupiah(total)}</dd></div>
+        </dl>
+        <button type="button" className="button desktop-compose" onClick={() => openTransaction()}><Plus size={18} aria-hidden="true" />{t("Catat transaksi")}</button>
+      </section>
+      <section className="home-today" aria-labelledby="home-today-heading">
+        <div className="panel-heading"><div><h2 id="home-today-heading">{t("Sisa jatah hari ini")}</h2><p>{t(segments[segment])}</p></div>
+          <a className="text-button" href="#budget">{t("Lihat budget")}</a></div>
+        {todayPreview.length ? <>
+          <div className="today-summary" data-over={todayLeft < 0}>
+            <div className="today-summary-label">
+              <strong>{todayLeft < 0 ? t("Lewat {amount}", { amount: rupiah(-todayLeft) }) : rupiah(todayLeft)}</strong>
+              {todayLimit > 0 && <span>{t("{percent} tersisa", { percent: formatPercent(todayPercent) })}<br />{t("dari {amount}", { amount: rupiah(todayLimit) })}</span>}
+            </div>
+            <div className="today-meter" role="meter" aria-label={t("Persentase sisa jatah")}
+              aria-valuemin={0} aria-valuemax={100} aria-valuenow={todayPercent}>
+              <span aria-hidden="true" style={{ width: `${todayPercent}%` }} />
+            </div>
+          </div>
+          <ul>{todayPreview.map(row => <li key={row.categoryId}>
+            <span>{data.categories.find(item => item.id === row.categoryId)?.name}</span>
+            <strong className={row.spent > row.limitIdr ? 'danger-text' : undefined}>{rupiah(row.limitIdr - row.spent)}</strong>
+          </li>)}</ul>
+        </> : <p className="muted">{t("Jatah untuk hari ini belum diatur.")}</p>}
+      </section>
+    </div>
     <div className="spending-home-body">
+      <section className="home-latest">
+        <div className="panel-heading"><h2>{t("Transaksi terbaru")}</h2><a className="text-button" href="#riwayat">{t("Riwayat")}</a></div>
+        <div className="recent-rows">{recent.length ? recent.map(tx => <TransactionRow key={tx.id} tx={tx} data={data} onClick={() => openTransaction(tx)} />)
+          : <Empty>{t("Belum ada transaksi. Tambahkan transaksi pertamamu.")}</Empty>}</div>
+      </section>
       <section className="home-cashflow" aria-labelledby="home-cashflow-heading">
-        <div className="panel-heading"><h2 id="home-cashflow-heading">{t("Ringkasan")}</h2><PeriodControl period={period} setPeriod={setPeriod} /></div>
+        <div className="panel-heading"><h2 id="home-cashflow-heading">{t("Arus kas periode")}</h2><PeriodControl period={period} setPeriod={setPeriod} /></div>
         <div className="home-cashflow-cards">
           <a className="panel home-cashflow-card" data-kind="income" href={`#riwayat?${new URLSearchParams({ jenis: 'income', dari: period, sampai: end })}`}>
             <span className="home-cashflow-icon"><ArrowDownLeft size={20} aria-hidden="true" /></span>
@@ -140,33 +158,12 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
           </a>
         })}</div>
       </section>}
-      <section className="panel home-today" aria-labelledby="home-today-heading">
-        <div className="panel-heading"><div><h2 id="home-today-heading">{t("Sisa jatah hari ini")}</h2><p>{t(segments[segment])}</p></div>
-          <a className="text-button" href="#budget">{t("Lihat budget")}</a></div>
-        {todayPreview.length ? <>
-          <div className="today-summary" data-over={todayLeft < 0}>
-            <div className="today-summary-label">
-              <strong>{todayLimit ? t("{percent} tersisa", { percent: formatPercent(todayPercent) }) : t("Jatah {amount}", { amount: rupiah(0) })}</strong>
-              {(todayLimit > 0 || todayLeft < 0) && <span>{todayLeft < 0 ? t("Lewat {amount}", { amount: rupiah(-todayLeft) })
-                : t("{remaining} dari {limit}", { remaining: rupiah(todayLeft), limit: rupiah(todayLimit) })}</span>}
-            </div>
-            <div className="today-meter" role="meter" aria-label={t("Persentase sisa jatah")}
-              aria-valuemin={0} aria-valuemax={100} aria-valuenow={todayPercent}>
-              <span aria-hidden="true" style={{ width: `${todayPercent}%` }} />
-            </div>
-          </div>
-          <ul>{todayPreview.map(row => <li key={row.categoryId}>
-            <span>{data.categories.find(item => item.id === row.categoryId)?.name}</span>
-            <strong className={row.spent > row.limitIdr ? 'danger-text' : undefined}>{rupiah(row.limitIdr - row.spent)}</strong>
-          </li>)}</ul>
-        </> : <p className="muted">{t("Jatah untuk hari ini belum diatur.")}</p>}
-      </section>
       <section className="panel home-trend">
         <div className="panel-heading"><h2>{t("Tren pengeluaran")}</h2></div>
         <div className="home-spending">
           <div><span>{t("Pengeluaran periode ini")}</span><strong>{rupiah(spent)}</strong></div>
           <p>{limits.length > 0 ? t("{percent} dari budget {amount}", { percent: formatPercent(percent(limitSpent, limit)), amount: rupiah(limit) }) : t("Budget belum diatur")}
-            {daysLeft !== null && <> · {t("Sisa {count} hari", { count: daysLeft })}</>}</p>
+            {daysLeft !== null && <><br />{t("Sisa {count} hari", { count: daysLeft })}</>}</p>
         </div>
         {points.length ? <SpendingChart key={period} points={points} drillDown={drillDown} />
           : <Empty>{t("Belum ada pengeluaran di periode ini.")}</Empty>}
@@ -185,11 +182,6 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
             {budget && <><CategoryProgress value={percent(spent, budget.limitIdr)} color={category.colorKey} />
               <small><span data-color={category.colorKey}>{formatPercent(percent(spent, budget.limitIdr))}</span> {t("dari {amount}", { amount: rupiah(budget.limitIdr) })}</small></>}
           </button>)}</div> : <Empty>{t("Belum ada pengeluaran di periode ini.")}</Empty>}
-      </section>
-      <section className="home-latest">
-        <div className="panel-heading"><h2>{t("Transaksi terbaru")}</h2><a className="text-button" href="#riwayat">{t("Lihat semua")}</a></div>
-        <div className="panel">{recent.length ? recent.map(tx => <TransactionRow key={tx.id} tx={tx} data={data} onClick={() => openTransaction(tx)} />)
-          : <Empty>{t("Belum ada transaksi. Tambahkan transaksi pertamamu.")}</Empty>}</div>
       </section>
       <section className="panel home-balances">
         <div className="panel-heading"><h2>{t("Sumber dana")}</h2><a className="text-button" href="#pengaturan">{t("Kelola")}</a></div>
@@ -217,6 +209,7 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
             <strong>{remaining(todayRows, item.id)}</strong><strong>{remaining(currentLimits, item.id)}</strong></div>)}
         </div>}
       </section>
+      {reminders && <a className="text-button reminder-link" href="#pengaturan?bagian=pengingat"><Bell size={16} aria-hidden="true" />{t("Pengingat harian")}</a>}
     </div>
   </div>
 }

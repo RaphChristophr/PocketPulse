@@ -1,9 +1,9 @@
 # Handoff PocketPulse
 
-Keadaan per 3 Desember 2026 (WIB), branch `dev`.
+Keadaan per 4 Desember 2026 (WIB), branch `dev`.
 
-- **Fitur terakhir.** Commit `ffc0696` merapikan dropdown, Ringkasan, nominal favorit, input budget weekdays per hari, dan status pengingat. Vercel melaporkan sukses. Pratinjau palet di Pengaturan dihapus atas permintaan pengguna pada 3 Desember 2026.
+- **Fitur terakhir.** Redesign Ringkasan, Catat transaksi, dan Riwayat. Jatah langsung mengikuti saldo, Simpan tetap terlihat selama pengisian, dan konfirmasi membuka transaksi yang disimpan di Riwayat.
 - **Fokus sekarang.** Persiapan Production Core berfokus pada keamanan data, pemulihan backup, dan sinkronisasi antarperangkat. Roadmap Production sedang disusun di worktree. Riset usulan fitur masih berjalan di backlog.
-- **Tes aplikasi terakhir yang tercatat.** Pada 3 Desember, build dan 23 tes lulus. Tes service worker mencakup klik notifikasi tes dan pengingat. Pengujian dropdown serta tampilan HP belum tersedia karena browser otomatis dan izin Computer Use belum tersedia.
+- **Tes aplikasi terakhir.** Pada 4 Desember, 23 tes dan build lulus. Di Chromium dengan data contoh, pengeluaran, koreksi, transfer, favorit, filter, dan fokus keyboard diuji pada HP 375 × 667 serta desktop 1440 × 900. Preview build lokal berhasil dimuat ulang dari service worker saat offline dan mempertahankan transaksi setelah reload. Pengujian perangkat fisik dan cloud lintas perangkat masih tertunda.
 - **Backend tertunda.** GET fungsi nightly-reminders pada 3 Desember 2026 mengembalikan HTTP 404 Requested function was not found. Deploy fungsi, konfigurasi secrets, dan periksa Cron sebelum menguji penerimaan di HP. CLI Supabase dan koneksi pengelolaan proyek belum tersedia pada sesi ini. Rujuk [panduan deploy](MANUAL_DEPLOY.md).
-- **Deployment.** Vercel melaporkan sukses untuk `641f4f8`. Pembaruan UI berikutnya memakai skema yang sama dan perlu pemeriksaan Preview setelah push. Verifikasi gate Production sebelum rilis.
+- **Deployment.** Redesign diverifikasi lokal. Vercel Preview menunggu push sesuai checklist. Perubahan UI memakai skema Supabase yang sudah ada.

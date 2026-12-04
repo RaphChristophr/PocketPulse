@@ -204,10 +204,11 @@ export function VisualPicker({ label, name, value, options, placeholder, onChang
   </div>
 }
 
-export function AmountInput({ name, label, initial, signed = false, autoFocus, onAmount, prefix, language = getLanguage(), favorites = [], onFavoritesChange }: {
+export function AmountInput({ name, label, initial, signed = false, autoFocus, onAmount, prefix, language = getLanguage(), favorites = [], onFavoritesChange, error }: {
   name: string; label: string; initial?: number; signed?: boolean; autoFocus?: boolean; onAmount?: (raw: string) => void; prefix?: string; language?: Language;
-  favorites?: number[]; onFavoritesChange?: (favorites: number[]) => void | Promise<unknown>;
+  favorites?: number[]; onFavoritesChange?: (favorites: number[]) => void | Promise<unknown>; error?: string;
 }) {
+  const errorId = useId()
   const [raw, setRaw] = useState(initial === undefined ? '' : String(initial))
   const [favoritesBusy, setFavoritesBusy] = useState(false)
   const [favoritesError, setFavoritesError] = useState('')
@@ -249,7 +250,7 @@ export function AmountInput({ name, label, initial, signed = false, autoFocus, o
   return <div className="field"><span>{label}</span>
     <div className="money-input">
       {prefix && <span aria-hidden="true" className="amount-prefix">{prefix}</span>}
-      <input ref={box} aria-label={label} autoFocus={autoFocus} required inputMode={signed ? 'decimal' : 'numeric'}
+      <input ref={box} aria-label={label} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} autoFocus={autoFocus} required inputMode={signed ? 'decimal' : 'numeric'}
         placeholder="0" value={groupedAmount(raw, language)} onChange={event => update(event.currentTarget.value, event.currentTarget.selectionStart ?? undefined)} />
       <input type="hidden" name={name} value={raw} />
       <button type="button" className="button secondary" aria-label={t("Tambah tiga nol")} onClick={() => {
@@ -257,6 +258,7 @@ export function AmountInput({ name, label, initial, signed = false, autoFocus, o
         box.current?.focus()
       }}>000</button>
     </div>
+    {error && <p id={errorId} className="form-error" role="alert">{error}</p>}
     {(validFavorites.length > 0 || onFavoritesChange) && <div role="group" aria-label={t('Nominal favorit')}
       className="amount-favorites">
       {validFavorites.map(value => <span key={value} className="amount-favorite" data-selected={amount === value}>

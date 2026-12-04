@@ -22,6 +22,16 @@ export function subscribeLanguage(listener: () => void) {
 }
 
 const english = new Map(`
+Dana disisihkan|Set aside
+Arus kas periode|Period cash flow
+Catat|Record
+Menu lainnya|More destinations
+Lihat di Riwayat|View in history
+Transaksi yang baru disimpan|Just saved
+Lihat semua transaksi|View all transactions
+Filter|Filter
+Masukkan nominal lebih dari Rp0.|Enter an amount above Rp0.
+Simpan {amount}|Save {amount}
 Data masih dimuat.|The ledger is still loading.
 Arsipkan|Archive
 Aktifkan kembali|Restore category

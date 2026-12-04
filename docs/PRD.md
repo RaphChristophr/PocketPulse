@@ -20,9 +20,9 @@ Jika belum ada kategori yang bisa dipilih untuk jenis transaksi, isi nama katego
 
 Form menampilkan hingga enam kategori yang dipilih, difavoritkan, atau terakhir dipakai. Buka **Semua kategori** untuk mencari nama atau tambahkan kategori dari form. Arsipkan kategori di Pengaturan untuk menyembunyikannya dari pencatatan baru sambil mempertahankan riwayat dan limit lama. Kategori dapat diaktifkan kembali.
 
-Di HP, buka Riwayat dari bagian atas Ringkasan untuk mencari catatan dan memfilter jenis, tanggal, kategori, atau sumber dana. Geser layar ke kiri atau kanan untuk berpindah di antara Ringkasan, Cashflow, Budget, dan Pengaturan. Grafik, daftar yang bisa digulir ke samping, dan kontrol form memakai interaksi masing-masing.
+Di HP, buka Riwayat dari navigasi bawah atau dari daftar transaksi terbaru di Ringkasan. Cari teks catatan atau buka Filter untuk memilih jenis, tanggal, kategori, dan sumber dana. Ketuk baris transaksi untuk mengoreksi. Navigasi bawah juga menyediakan tombol Catat, sementara Goals dan Pengaturan tersedia di menu atas. Geser layar untuk berpindah di antara Ringkasan, Cashflow, Budget, Goals, dan Pengaturan. Grafik, daftar yang bisa digulir ke samping, dan kontrol form memakai interaksi masing-masing.
 
-Ringkasan menampilkan satu batang persentase total sisa jatah dari bagian hari yang berlaku, diikuti hingga tiga rincian kategori tepat di bawah saldo. Persentase menggunakan seluruh limit pada bagian itu, termasuk kategori di luar tiga rincian. Notifikasi setelah pencatatan menampilkan status **Tersimpan di perangkat** atau **Sudah tersinkron** setelah versi transaksi yang disimpan dikonfirmasi di cloud.
+Ringkasan menempatkan saldo tersedia, dana disisihkan, dan total saldo bersama nominal sisa jatah untuk bagian hari yang berlaku. Satu batang menunjukkan persentase dari seluruh limit bagian itu, termasuk kategori di luar tiga rincian yang tampil. Form mengurutkan jenis, nominal, kategori, sumber dana, dan tanggal. Tombol Simpan tetap terlihat saat form digulir. Setelah simpan, konfirmasi menampilkan **Tersimpan di perangkat** atau **Sudah tersinkron** setelah versi transaksi dikonfirmasi di cloud, serta **Lihat di Riwayat** untuk membuka transaksi yang baru disimpan.
 
 ## Ikon dan warna
 

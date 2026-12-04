@@ -1,6 +1,6 @@
 import { getLanguage, setLanguage, t } from './domain/language.ts'
-import { useId, useRef, useState, type ReactNode } from 'react'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileUp, ListFilter, Plus, Smartphone, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileUp, ListFilter, Plus, Search, Smartphone, X } from 'lucide-react'
 import { accountTypes, addDays, addMonths, budgetRows, categoryContains, categoryLabel, csv, emptyLedger, monthlyLimitsToCopy, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, spentBy, today, transactionNames, validateLedger, type Ledger, type Segment } from './domain/finance.ts'
 import { TransactionRow } from './Dashboard'
 import { type Commit, type Editor } from './Editors'
@@ -73,9 +73,16 @@ export function History({ data, filters, setFilters, edit }: {
   const segment = filters.get('bagian') as Segment | null
   const kind = filters.get('jenis') ?? ''
   const hasKind = Object.hasOwn(transactionNames, kind)
+  const transactionId = filters.get('transaksi') ?? ''
   const query = filters.get('cari') ?? ''
+  const activeFilters = [account, category, start || end, segment, hasKind].filter(Boolean).length
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (transactionId) heading.current?.focus({ preventScroll: true })
+  }, [transactionId])
   const search = query.trim().toLocaleLowerCase()
   const rows = [...data.transactions].filter(tx => {
+    if (transactionId && tx.id !== transactionId) return false
     if ((start && tx.date < start) || (end && tx.date > end) || (segment && segmentFor(tx.date) !== segment)) return false
     if (hasKind && tx.type !== kind) return false
     if (search && !tx.note.toLocaleLowerCase().includes(search)) return false
@@ -90,29 +97,41 @@ export function History({ data, filters, setFilters, edit }: {
     setFilters(next)
   }
   return <>
-    <div className="page-title"><div><h1>{t("Riwayat")}</h1><p>{t("Periksa dan koreksi setiap transaksi.")}</p></div>
-      <button className="button primary" onClick={() => edit({ kind: 'transaction' })}><Plus size={19} /> {t("Catat transaksi")}</button></div>
-    <section className="panel history-panel">
-      <label className="field history-search"><span>{t("Cari catatan transaksi")}</span><input type="search" value={query}
-        onChange={event => change('cari', event.target.value)} /></label>
-      <div className="filter-grid">
-        <label className="field"><span>{t("Dari")}</span><input type="date" value={start} onChange={event => change('dari', event.target.value)} /></label>
-        <label className="field"><span>{t("Sampai")}</span><input type="date" value={end} onChange={event => change('sampai', event.target.value)} /></label>
-        <HistoryPicker label={t("Sumber dana")} placeholder={t("Semua akun")} value={account} onChange={value => change('akun', value)}
-          options={data.accounts.map(item => ({ id: item.id, name: item.name, detail: t(accountTypes[item.type]), icon: <Glyph item={item} /> }))} />
-        <HistoryPicker label={t("Kategori")} placeholder={t("Semua kategori")} value={category} onChange={value => change('kategori', value)}
-          options={data.categories.map(item => ({ id: item.id, name: categoryLabel(data.categories, item),
-            detail: t(item.archived ? "Diarsipkan" : transactionNames[item.type]), icon: <Glyph item={item} /> }))} />
-        <HistoryPicker label={t("Jenis")} placeholder={t("Semua jenis")} value={kind} onChange={value => change('jenis', value)}
-          options={historyKinds.map(({ id, Icon, color }) => ({ id, name: t(transactionNames[id]),
-            icon: <span className="glyph" data-color={color}><Icon size={18} aria-hidden="true" /></span> }))} />
-      </div>
-      {(query || start || end || account || category || kind || segment) && <div className="filter-note">
+    <div className="page-title history-title"><div><h1 id="history-title" ref={heading} tabIndex={-1}>{t("Riwayat")}</h1><p>{t("Periksa dan koreksi setiap transaksi.")}</p></div>
+      <button className="button primary" onClick={() => edit({ kind: 'transaction' })}><Plus size={19} aria-hidden="true" /> {t("Catat transaksi")}</button></div>
+    <section className="history-panel">
+      {transactionId && <div className="history-selection">
+        <strong>{t("Transaksi yang baru disimpan")}</strong>
+        <button className="text-button" onClick={() => change('transaksi', '')}>{t("Lihat semua transaksi")}</button>
+      </div>}
+      {!transactionId && <div className="history-tools">
+        <label className="field history-search"><span className="sr-only">{t("Cari catatan transaksi")}</span>
+          <Search size={18} aria-hidden="true" /><input type="search" value={query} placeholder={t("Cari catatan transaksi")}
+            onChange={event => change('cari', event.target.value)} /></label>
+        <details className="history-filters" open={activeFilters > 0}>
+          <summary><ListFilter size={18} aria-hidden="true" />{t("Filter")}{activeFilters > 0 && <span>({activeFilters})</span>}<ChevronDown size={16} aria-hidden="true" /></summary>
+          <div className="filter-grid">
+            <label className="field"><span>{t("Dari")}</span><input type="date" value={start} onChange={event => change('dari', event.target.value)} /></label>
+            <label className="field"><span>{t("Sampai")}</span><input type="date" value={end} onChange={event => change('sampai', event.target.value)} /></label>
+            <HistoryPicker label={t("Sumber dana")} placeholder={t("Semua akun")} value={account} onChange={value => change('akun', value)}
+              options={data.accounts.map(item => ({ id: item.id, name: item.name, detail: t(accountTypes[item.type]), icon: <Glyph item={item} /> }))} />
+            <HistoryPicker label={t("Kategori")} placeholder={t("Semua kategori")} value={category} onChange={value => change('kategori', value)}
+              options={data.categories.map(item => ({ id: item.id, name: categoryLabel(data.categories, item),
+                detail: t(item.archived ? "Diarsipkan" : transactionNames[item.type]), icon: <Glyph item={item} /> }))} />
+            <HistoryPicker label={t("Jenis")} placeholder={t("Semua jenis")} value={kind} onChange={value => change('jenis', value)}
+              options={historyKinds.map(({ id, Icon, color }) => ({ id, name: t(transactionNames[id]),
+                icon: <span className="glyph" data-color={color}><Icon size={18} aria-hidden="true" /></span> }))} />
+          </div>
+        </details>
+      </div>}
+      {(query || activeFilters > 0) && <div className="filter-note">
         {segment && <><span>{t(segments[segment])}</span><button className="text-button" onClick={() => change('bagian', '')}>{t("Hapus filter bagian")}</button></>}
         <button className="text-button" onClick={() => setFilters(new URLSearchParams())}>{t("Hapus semua filter")}</button>
       </div>}
-      {rows.length ? rows.map(tx => <TransactionRow key={tx.id} tx={tx} data={data} onClick={() => edit({ kind: 'transaction', item: tx })} />)
-        : <Empty>{t("Tidak ada transaksi untuk filter ini.")}</Empty>}
+      <div className="history-rows">
+        {rows.length ? rows.map(tx => <TransactionRow key={tx.id} tx={tx} data={data} onClick={() => edit({ kind: 'transaction', item: tx })} />)
+          : <Empty>{t("Tidak ada transaksi untuk filter ini.")}</Empty>}
+      </div>
     </section>
   </>
 }
