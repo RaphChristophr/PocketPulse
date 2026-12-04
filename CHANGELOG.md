@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Rapikan jarak form tampilan
+
+- Kelompokkan ikon, warna, dan pratinjau di form kategori dan sumber dana. Pakai jarak 4, 8, 12, 16, dan 24 px dari elemen terkecil sampai batas antarbagian. Target warna menjadi 44 × 44 px.
+- 23 tes dan build lulus. Jarak, keyboard, dan simpan pilihan diuji dengan Chromium pada lebar 320, 375, dan 1440 px. Perubahan CSS dan struktur form ini tidak memerlukan aktivasi backend.
+
 ### 4 Desember 2026 WIB — Rapikan pemilih ikon
 
 - Tampilkan pilihan awal bernama sesuai jenis sumber dana atau kategori. Simpan katalog lengkap di **Ikon lainnya** dan tampilkan nama ikon terpilih di pratinjau.

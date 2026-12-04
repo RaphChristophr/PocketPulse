@@ -213,7 +213,8 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
   }
   const canDelete = ((editor.kind === 'transaction' || editor.kind === 'account' || editor.kind === 'manual-tithe') && editor.item) || (editor.kind === 'budget' && editor.limit !== undefined)
   const categoryItem = editor.kind === 'category' ? editor.item : undefined
-  return <dialog ref={dialog} className={isTransaction ? "dialog transaction-dialog" : "dialog"} onCancel={event => { event.preventDefault(); if (!busy) close() }} aria-labelledby="editor-heading">
+  const hasAppearance = editor.kind === 'account' || editor.kind === 'category'
+  return <dialog ref={dialog} className={isTransaction ? "dialog transaction-dialog" : hasAppearance ? "dialog appearance-dialog" : "dialog"} onCancel={event => { event.preventDefault(); if (!busy) close() }} aria-labelledby="editor-heading">
     <div className="dialog-heading"><h2 id="editor-heading">{title}</h2><button type="button" className="icon-button" onClick={close} disabled={busy} aria-label={t("Tutup")}><X size={22} aria-hidden="true" /></button></div>
     <form onSubmit={submit}>
       <div className={isTransaction ? "entry-scroll" : undefined}>
@@ -384,7 +385,7 @@ function AppearanceFields({ item, defaultIcon, quickIcons }: {
       {icon === key && <Check className="icon-choice-check" size={16} aria-hidden="true" />}
     </button>
   ))
-  return <>
+  return <div className="appearance-fields">
     <fieldset className="field icon-chooser">
       <legend>{t("Ikon")}</legend>
       <div className="icon-picker">{options(quickIcons)}</div>
@@ -394,12 +395,20 @@ function AppearanceFields({ item, defaultIcon, quickIcons }: {
       </details>
       <input type="hidden" name="icon" value={icon} />
     </fieldset>
-    <div className="field"><span>{t("Warna")}</span><div className="swatches" role="group" aria-label={t("Warna")}>
-      {Object.entries(colors).map(([key, label]) => <button type="button" key={key} data-color={key} aria-label={t(label)} title={t(label)} aria-pressed={color === key}
-        onClick={() => setColor(key as Account['colorKey'])}>{color === key && <Check size={18} />}</button>)}
-    </div><input type="hidden" name="color" value={color} /></div>
-    <div className="appearance-preview"><Glyph item={{ iconKey: icon, colorKey: color }} /><span>{t("Ikon terpilih")}<strong>{t(icons[icon])}</strong></span></div>
-  </>
+    <div className="appearance-colors">
+      <div className="field">
+        <span>{t("Warna")}</span>
+        <div className="swatches" role="group" aria-label={t("Warna")}>
+          {Object.entries(colors).map(([key, label]) => <button type="button" key={key} data-color={key} aria-label={t(label)} title={t(label)}
+            aria-pressed={color === key} onClick={() => setColor(key as Account['colorKey'])}>{color === key && <Check size={18} />}</button>)}
+        </div>
+        <input type="hidden" name="color" value={color} />
+      </div>
+      <div className="appearance-preview"><Glyph item={{ iconKey: icon, colorKey: color }} />
+        <span>{t("Ikon terpilih")}<strong>{t(icons[icon])}</strong></span>
+      </div>
+    </div>
+  </div>
 }
 const accountIcons = { bank: 'bank', digital_bank: 'card', cash: 'cash' } as const satisfies Record<Account['type'], Account['iconKey']>
 
@@ -413,8 +422,10 @@ function AccountFields({ account, day }: { account?: Account; day: string }) {
       <AmountInput name="openingBalance" label={t("Saldo awal (Rp)")} initial={account?.openingBalanceIdr ?? 0} signed />
       <Label title={t("Tanggal saldo awal")}><input required name="openingDate" type="date" max={day} defaultValue={account?.openingDate ?? day} /></Label>
     </div>
-    <label className="checkbox"><input type="checkbox" name="savings" defaultChecked={account?.isSavings} aria-describedby="reserved-account-help" /> {t("Khusus tabungan atau dana darurat")}</label>
-    <p className="muted" id="reserved-account-help">{t("Saldo akun ini disisihkan dari Saldo tersedia.")}</p>
+    <div className="reserve-option">
+      <label className="checkbox"><input type="checkbox" name="savings" defaultChecked={account?.isSavings} aria-describedby="reserved-account-help" /> {t("Khusus tabungan atau dana darurat")}</label>
+      <p className="muted" id="reserved-account-help">{t("Saldo akun ini disisihkan dari Saldo tersedia.")}</p>
+    </div>
     <AppearanceFields item={account} defaultIcon={accountIcons[type]} quickIcons={accountIconChoices} />
   </>
 }
