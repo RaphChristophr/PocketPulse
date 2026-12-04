@@ -38,9 +38,9 @@
 
 ## Sematkan saldo pilihan di Ringkasan
 
-**Status** — Diimplementasikan di dev, 3 Desember 2026. Urutan mengikuti urutan pin, kartu membuka rincian di Goals.
+**Status** — Diimplementasikan di dev, 3 Desember 2026. Pada 4 Desember, aksi **Sematkan** dan **Lepas pin** mendapat label serta konfirmasi langsung di Ringkasan.
 
-Pilih dan urutkan akun seperti GoPay dan BNI langsung dari Ringkasan. Setiap kartu menampilkan nama dan saldo tersedia menurut catatan PocketPulse. Ketuk untuk membuka rincian akun. Simpan pilihan saat aplikasi dibuka ulang. Uji transfer BNI ke GoPay memperbarui kedua kartu dan melepas pin mempertahankan total saldo.
+Pilih **Sematkan** pada baris sumber dana untuk menampilkan kartu nama dan saldo tersedia di Ringkasan. Urutan kartu mengikuti urutan sematan. Kartu membuka Goals. **Lepas pin** menghapus kartu, dan pilihan tersimpan saat aplikasi dibuka ulang.
 
 ## Kantong dana dalam satu rekening
 
@@ -191,6 +191,7 @@ Pengguna bisa memanfaatkan sebagian atau seluruh sisa jatah belanja. Rujuk [atur
 **Status** — Diimplementasikan di branch `dev`.
 
 - Rapikan pemilih kategori dan sumber dana di form transaksi. Tampilkan ikon berwarna dan nama pada setiap opsi serta beri penanda pada pilihan yang aktif.
+- Klik label dropdown, termasuk **Jenis** pada form kategori, untuk membuka pilihan PocketPulse dengan fokus keyboard pada tombol pilihan.
 - Uji pemilihan di HP, termasuk opsi akun asal dan tujuan untuk transfer serta nama kategori yang panjang.
 - **Daftar kategori kosong.** Pengguna bisa membuat kategori pemasukan atau pengeluaran pertama dari form transaksi. Kategori dibuat saat transaksi berhasil disimpan.
 

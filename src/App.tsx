@@ -205,7 +205,7 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
         {!data && <section className="panel loading-panel"><h1>PocketPulse</h1><p>{storageError ? t("Penyimpanan perangkat gagal dibuka.") : t("Memuat catatan keuangan…")}</p>
           {storageError && <button className="button secondary" onClick={() => window.location.reload()}>{t("Coba lagi")}</button>}</section>}
         {data && route.screen === 'ringkasan' && <Dashboard data={data} day={day} period={period} setPeriod={setPeriod}
-          save={save}
+          save={save} notify={notify}
           initials={account?.email.slice(0, 1).toUpperCase()} reminders={Boolean(account)} openTransaction={openTransaction} drillDown={drillDown} />}
         {data && route.screen === 'cashflow' && <Cashflow data={data} day={day} filters={route.filters}
           setPeriod={(mode, date) => {

@@ -393,8 +393,13 @@ Limit per hari (Rp)|Daily limit (Rp)
 Total Senin–Jumat: {total}|Monday–Friday total: {total}
 Limit per hari dikali 5 untuk jatah bersama Senin–Jumat.|The daily limit is multiplied by 5 for the shared Monday–Friday budget.
 Akun disematkan|Pinned accounts
-Sematkan akun|Pin account
-Lepas sematan akun|Unpin account
+Sematkan|Pin
+Lepas pin|Unpin
+Sematkan {account}|Pin {account}
+Lepas pin {account}|Unpin {account}
+Sematkan akun untuk menampilkan kartu saldonya di Ringkasan.|Pin an account to show its balance card on Overview.
+{account} disematkan di Ringkasan.|{account} pinned to Overview.
+Sematan {account} dilepas dari Ringkasan.|{account} unpinned from Overview.
 Nominal favorit|Favorite amounts
 Hapus nominal favorit|Remove favorite amount
 Simpan nominal favorit|Save favorite amount

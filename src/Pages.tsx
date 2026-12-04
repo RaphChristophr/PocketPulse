@@ -77,12 +77,10 @@ function ReconcileBalance({ data, account, showTransactions }: {
     <summary>{t("Cocokkan saldo rekening")}</summary>
     <div className="fields">
       <div className="form-columns">
-        <label className="field"><span>{t("Sumber dana")}</span>
-          <Select value={selectedId} onChange={event => { select(event.target.value); setReported('') }}>
-            <option value="">{t("Pilih sumber dana")}</option>
-            {data.accounts.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
-          </Select>
-        </label>
+        <Select label={t("Sumber dana")} value={selectedId} onChange={event => { select(event.target.value); setReported('') }}>
+          <option value="">{t("Pilih sumber dana")}</option>
+          {data.accounts.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
+        </Select>
         {source && <AmountInput key={source.id} name="reportedBalance" label={t("Saldo dari bank atau dompet")} prefix="Rp" signed onAmount={setReported} />}
       </div>
       {source && <>
@@ -350,21 +348,19 @@ export function Settings({ data, save, edit, notify, install, installed, account
       <button className="button primary" onClick={() => void startPersonal()}>{t("Mulai ruang pribadi")}</button></section>}
     <div className="settings-grid">
       <section className="panel data-panel settings-grid">
-        <label className="field"><span>{t('Bahasa')}</span>
-          <Select value={getLanguage()} onChange={event => setLanguage(event.target.value === 'en' ? 'en' : 'id')}>
-            <option value="id">Bahasa Indonesia</option><option value="en">English</option>
-          </Select></label>
-        <label className="field"><span>{t('Tema')}</span>
-          <Select value={theme} onChange={event => {
-            const value = event.target.value
-            const next = value === 'light' || value === 'dark' ? value : 'system'
-            setTheme(next)
-            updateTheme(next)
-          }}>
-            <option value="system">{t('Ikuti perangkat')}</option>
-            <option value="light">{t('Terang')}</option>
-            <option value="dark">{t('Gelap')}</option>
-          </Select></label>
+        <Select label={t('Bahasa')} value={getLanguage()} onChange={event => setLanguage(event.target.value === 'en' ? 'en' : 'id')}>
+          <option value="id">Bahasa Indonesia</option><option value="en">English</option>
+        </Select>
+        <Select label={t('Tema')} value={theme} onChange={event => {
+          const value = event.target.value
+          const next = value === 'light' || value === 'dark' ? value : 'system'
+          setTheme(next)
+          updateTheme(next)
+        }}>
+          <option value="system">{t('Ikuti perangkat')}</option>
+          <option value="light">{t('Terang')}</option>
+          <option value="dark">{t('Gelap')}</option>
+        </Select>
       </section>
       {account && <><CloudSettings account={account} synchronization={cloudSync} notify={notify} /><ReminderSettings ownerId={account.id} /></>}
       <section className="panel"><div className="panel-heading"><div><h2>{t("Sumber dana")}</h2><p>{t("Bank, bank digital, dan tunai")}</p></div>

@@ -222,34 +222,34 @@ export function Goals({ data, day, save, notify }: { data: Ledger; day: string; 
       <form onSubmit={submit}>
         <fieldset className="fields" disabled={busy}>{editor.kind === 'fund' ? <>
           <p><strong>{editor.goal.name}</strong></p>
-          <label className="field"><span>{t('Sumber dana')}</span><Select name="account" value={fundingAccount} onChange={event => setFundingAccount(event.target.value)}>
+          <Select label={t('Sumber dana')} name="account" value={fundingAccount} onChange={event => setFundingAccount(event.target.value)}>
             <option value="">{t('Pilih sumber dana')}</option>
             {sources.filter(source => source.available > 0).map(source => <option key={source.id} value={source.id}>{source.name}</option>)}
-          </Select></label>
+          </Select>
           {fundSource ? <>
             <p className="muted">{t('Dana Bebas')} {rupiah(fundSource.available)}</p>
-            <label className="field"><span>{t('Kantong dana')}</span><Select key={fundSource.id} name="pocket"
+            <Select label={t('Kantong dana')} key={fundSource.id} name="pocket"
               defaultValue={fundSource.pockets?.find(pocket => pocket.goalId === editor.goal.id)?.id ?? ''}>
               <option value="">{t('Buat kantong baru')}</option>
               {fundSource.pockets?.filter(pocket => pocket.goalId === editor.goal.id).map(pocket => <option key={pocket.id} value={pocket.id}>{pocket.name}</option>)}
-            </Select></label>
+            </Select>
             <AmountInput name="amount" prefix="Rp" label={t('Nominal')} />
           </> : !sources.some(source => source.available > 0) && <p className="muted">{t('Belum ada rekening dengan Dana Bebas.')}</p>}
         </> : editor.kind === 'archive' ? <>
           <p><strong>{editor.goal.name}</strong></p>
           <p className="muted">{t('Progres saat ini disimpan ke arsip. Pilih penggunaan dana di kantong tujuan.')}</p>
-          <label className="field"><span>{t('Penggunaan dana')}</span><Select name="allocation" defaultValue="keep">
+          <Select label={t('Penggunaan dana')} name="allocation" defaultValue="keep">
             <option value="keep">{t('Tetap disisihkan di kantong')}</option>
             <option value="release">{t('Kembalikan ke Dana Bebas')}</option>
-          </Select></label>
+          </Select>
         </> : <>
           <label className="field"><span>{t('Nama')}</span><input name="name" required autoFocus defaultValue={editor.kind === 'pocket' ? editor.pocket?.name : ''} /></label>
           <AmountInput name="amount" prefix="Rp" label={editor.kind === 'goal' ? t('Nominal target') : t('Nominal kantong')} initial={editor.kind === 'pocket' ? editor.pocket?.amountIdr : undefined} />
           {editor.kind === 'goal' ? <label className="field"><span>{t('Tanggal target (opsional)')}</span><input name="deadline" type="date" /></label> : <>
             <p className="muted">{account?.name} · {t('Dana Bebas')}: {rupiah(account?.available ?? 0)}</p>
-            <label className="field"><span>{t('Tujuan (opsional)')}</span><Select name="goal" defaultValue={editor.pocket?.goalId ?? ''}>
+            <Select label={t('Tujuan (opsional)')} name="goal" defaultValue={editor.pocket?.goalId ?? ''}>
               <option value="">{t('Tanpa tujuan')}</option>{goals.map(goal => <option key={goal.id} value={goal.id}>{goal.name}</option>)}
-            </Select></label>
+            </Select>
           </>}
         </>}</fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}

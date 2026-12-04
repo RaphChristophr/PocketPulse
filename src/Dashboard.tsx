@@ -42,21 +42,23 @@ function CategoryProgress({ value, color }: { value: number; color: string }) {
   return <span className="spending-progress" data-color={color} aria-hidden="true"><i style={{ inlineSize: `${Math.min(100, value)}%` }} /></span>
 }
 
-export function Dashboard({ data, day, period, setPeriod, drillDown, openTransaction, initials, reminders, save }: SpendingProps & {
-  openTransaction: (tx?: Transaction) => void; initials?: string; reminders: boolean; save?: Commit;
+export function Dashboard({ data, day, period, setPeriod, drillDown, openTransaction, initials, reminders, save, notify }: SpendingProps & {
+  openTransaction: (tx?: Transaction) => void; initials?: string; reminders: boolean; save?: Commit; notify: (message: string) => void;
 }) {
   const [pinBusy, setPinBusy] = useState(false)
   const [pinError, setPinError] = useState('')
   const pinnedIds = data.pinnedAccountIds ?? []
-  async function togglePin(id: string) {
+  async function changePin(id: string, name: string, pinned: boolean) {
     if (!save || pinBusy) return
     setPinBusy(true)
     setPinError('')
     try {
       await save(current => {
         const ids = current.pinnedAccountIds ?? []
-        return { ...current, pinnedAccountIds: ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id] }
+        const pinnedAccountIds = pinned ? [...new Set([...ids, id])] : ids.filter(value => value !== id)
+        return { ...current, pinnedAccountIds }
       })
+      notify(t(pinned ? '{account} disematkan di Ringkasan.' : 'Sematan {account} dilepas dari Ringkasan.', { account: name }))
     } catch {
       setPinError(t('Gagal menyimpan sematan akun. Coba lagi.'))
     } finally {
@@ -198,16 +200,25 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
           </button>)}</div> : <Empty>{t("Belum ada pengeluaran di periode ini.")}</Empty>}
       </section>
       <section className="panel home-balances">
-        <div className="panel-heading"><h2>{t("Sumber dana")}</h2><a className="text-button" href="#pengaturan">{t("Kelola")}</a></div>
-        {sources.length ? <div className="account-list">{sources.map(account => <div className="account-row" key={account.id}>
-          <Glyph item={account} size={16} /><span><strong>{account.name}</strong>{account.isSavings && <small>{t("Disisihkan")}</small>}</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><strong>{rupiah(account.balance)}</strong>
-            <button type="button" className="icon-button" disabled={!save || pinBusy} aria-pressed={pinnedIds.includes(account.id)}
-              aria-label={`${t(pinnedIds.includes(account.id) ? 'Lepas sematan akun' : 'Sematkan akun')}: ${account.name}`}
-              title={t(pinnedIds.includes(account.id) ? 'Lepas sematan akun' : 'Sematkan akun')} onClick={() => void togglePin(account.id)}>
-              {pinnedIds.includes(account.id) ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}
-            </button></span>
-        </div>)}</div> : <Empty>{t("Belum ada sumber dana. Tambahkan akun dari Pengaturan.")}</Empty>}
+        <div className="panel-heading"><div><h2>{t("Sumber dana")}</h2>
+          {sources.length > 0 && save && <p>{t('Sematkan akun untuk menampilkan kartu saldonya di Ringkasan.')}</p>}</div>
+          <a className="text-button" href="#pengaturan">{t("Kelola")}</a></div>
+        {sources.length ? <div className="account-list">{sources.map(account => {
+          const pinned = pinnedIds.includes(account.id)
+          return <div className="account-row" key={account.id}>
+            <Glyph item={account} size={16} />
+            <div className="home-account-detail">
+              <span><strong>{account.name}</strong>{account.isSavings && <small>{t("Disisihkan")}</small>}</span>
+              <strong className="home-account-amount">{rupiah(account.balance)}</strong>
+            </div>
+            <button type="button" className="button secondary account-pin" data-pinned={pinned} disabled={!save} aria-disabled={pinBusy || undefined}
+              aria-label={t(pinned ? 'Lepas pin {account}' : 'Sematkan {account}', { account: account.name })}
+              onClick={() => void changePin(account.id, account.name, !pinned)}>
+              {pinned ? <PinOff size={15} aria-hidden="true" /> : <Pin size={15} aria-hidden="true" />}
+              {t(pinned ? 'Lepas pin' : 'Sematkan')}
+            </button>
+          </div>
+        })}</div> : <Empty>{t("Belum ada sumber dana. Tambahkan akun dari Pengaturan.")}</Empty>}
         {pinError && <p className="danger-text" role="alert">{pinError}</p>}
       </section>
       <section className="panel home-remaining">

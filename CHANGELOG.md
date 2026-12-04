@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Perbaiki label dropdown dan aksi sematan
+
+- Label **Jenis** dan label dropdown lainnya membuka daftar pilihan PocketPulse. Aksi **Sematkan** dan **Lepas pin** menampilkan teks, penjelasan fungsi, dan konfirmasi di Ringkasan.
+- 32 tes dan build lulus. Chromium pada lebar 320 dan 1440 px memverifikasi sentuhan, klik, keyboard, validasi form wajib, simpan kategori, serta sematan setelah muat ulang. Vercel Preview menunggu push. Perubahan ini memakai penyimpanan yang sudah ada.
+
 ### 4 Desember 2026 WIB — Impor mutasi BNI, GoPay, dan BCA
 
 - Pindai tangkapan layar PNG atau JPG dari Riwayat. OCR berjalan di perangkat. Tinjau tanggal, jenis, dan nominal, pilih kategori per baris atau sekaligus, tandai transfer internal, lalu simpan batch. Deteksi duplikat mencocokkan draf dan Riwayat serta menandai baris dari file yang sama.

@@ -294,25 +294,19 @@ function BudgetTransferFields({ data, day, editor }: { data: Ledger; day: string
       <button type="button" aria-pressed={savings} onClick={() => selectSavings(true)}>{t('Tabungan')}</button>
     </div>}
     {savings ? <>
-      <Label title={t('Sumber dana')}>
-        <Select required name="account" value={accountId} onChange={event => { selectAccount(event.target.value); selectPocket('') }}>
-          <option value="">{t('Pilih sumber dana')}</option>
-          {accounts.map(item => <option key={item.id} value={item.id}>{item.name} · {rupiah(item.available)}</option>)}
-        </Select>
-      </Label>
-      {!accounts.length && <p className="muted">{t('Butuh rekening dengan kantong dan Dana Bebas. Atur di Goals.')}</p>}
-      <Label title={t('Kantong dana')}>
-        <Select required name="pocket" value={pocketId} onChange={event => selectPocket(event.target.value)}>
-          <option value="">{t('Pilih kantong tujuan.')}</option>
-          {account?.pockets?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </Select>
-      </Label>
-    </> : <Label title={t('Kategori tujuan')}>
-      <Select required name="target" value={target} onChange={event => setTarget(event.target.value)}>
-        <option value="">{t('Pilih kategori')}</option>
-        {targets.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      <Select label={t('Sumber dana')} required name="account" value={accountId} onChange={event => { selectAccount(event.target.value); selectPocket('') }}>
+        <option value="">{t('Pilih sumber dana')}</option>
+        {accounts.map(item => <option key={item.id} value={item.id}>{item.name} · {rupiah(item.available)}</option>)}
       </Select>
-    </Label>}
+      {!accounts.length && <p className="muted">{t('Butuh rekening dengan kantong dan Dana Bebas. Atur di Goals.')}</p>}
+      <Select label={t('Kantong dana')} required name="pocket" value={pocketId} onChange={event => selectPocket(event.target.value)}>
+        <option value="">{t('Pilih kantong tujuan.')}</option>
+        {account?.pockets?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </Select>
+    </> : <Select label={t('Kategori tujuan')} required name="target" value={target} onChange={event => setTarget(event.target.value)}>
+      <option value="">{t('Pilih kategori')}</option>
+      {targets.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+    </Select>}
     <AmountInput name="amount" label={t('Nominal')} prefix="Rp" onAmount={raw => setAmount(Number(raw))}
       error={amount > available ? t('Nominal melebihi sisa jatah kategori asal.')
         : savings && account && amount > account.available ? t('Dana Bebas rekening tidak cukup.') : undefined} />
@@ -449,12 +443,10 @@ function TransactionFields({ data, day, tx, duplicate, linkedId, linkedAllocatio
         <Label title={t("Tanggal")}><input required name="date" type="date" min={linkedAllocation?.income.date} max={day} defaultValue={tx?.date ?? day} /></Label>
       </div>
       {type === 'expense' && pockets.length > 0 && <>
-        <Label title={t('Bayar dari')}>
-          <Select name="pocket" value={pocketId} onChange={event => setPocketId(event.target.value)}>
-            <option value="">{t('Dana Bebas')} · {rupiah(freeFunds)}</option>
-            {pockets.map(pocket => <option key={pocket.id} value={pocket.id}>{pocket.name} · {rupiah(pocketBalance(pocket))}</option>)}
-          </Select>
-        </Label>
+        <Select label={t('Bayar dari')} name="pocket" value={pocketId} onChange={event => setPocketId(event.target.value)}>
+          <option value="">{t('Dana Bebas')} · {rupiah(freeFunds)}</option>
+          {pockets.map(pocket => <option key={pocket.id} value={pocket.id}>{pocket.name} · {rupiah(pocketBalance(pocket))}</option>)}
+        </Select>
         {!pocketId && amount > freeFunds && pockets.some(pocket => pocket.amountIdr > 0) && <p className="muted">
           {t('Dana Bebas kurang {amount}. Pilih kantong atau ubah nominal.', { amount: rupiah(amount - freeFunds) })}</p>}
       </>}
@@ -492,8 +484,8 @@ function AccountFields({ account, day }: { account?: Account; day: string }) {
   const [type, setType] = useState<Account['type']>(account?.type ?? 'bank')
   return <>
     <Label title={t("Nama sumber dana")}><input required name="name" maxLength={60} defaultValue={account?.name} /></Label>
-    <Label title={t("Jenis")}><Select name="type" value={type} onChange={event => setType(event.target.value as Account['type'])}>
-      {Object.entries(accountTypes).map(([key, label]) => <option value={key} key={key}>{t(label)}</option>)}</Select></Label>
+    <Select label={t("Jenis")} name="type" value={type} onChange={event => setType(event.target.value as Account['type'])}>
+      {Object.entries(accountTypes).map(([key, label]) => <option value={key} key={key}>{t(label)}</option>)}</Select>
     <div className="form-columns">
       <AmountInput name="openingBalance" label={t("Saldo awal (Rp)")} initial={account?.openingBalanceIdr ?? 0} signed />
       <Label title={t("Tanggal saldo awal")}><input required name="openingDate" type="date" max={day} defaultValue={account?.openingDate ?? day} /></Label>
@@ -510,12 +502,12 @@ function CategoryFields({ category, data }: { category?: Category; data: Ledger 
     || data.budgetTransfers?.some(item => item.from === category?.id || item.to === category?.id)
   return <>
     <Label title={t("Nama kategori")}><input required name="name" maxLength={60} defaultValue={category?.name} /></Label>
-    <Label title={t("Jenis")}><Select name="type" value={type} onChange={event => setType(event.target.value as Category['type'])}>
-      <option value="expense">{t("Pengeluaran")}</option><option value="income">{t("Pemasukan")}</option></Select></Label>
-    {type === 'expense' && !hasChildren && !hasBudget && <Label title={t("Kategori induk")}><Select name="parent" defaultValue={category?.parentId ?? ''}>
+    <Select label={t("Jenis")} name="type" value={type} onChange={event => setType(event.target.value as Category['type'])}>
+      <option value="expense">{t("Pengeluaran")}</option><option value="income">{t("Pemasukan")}</option></Select>
+    {type === 'expense' && !hasChildren && !hasBudget && <Select label={t("Kategori induk")} name="parent" defaultValue={category?.parentId ?? ''}>
       <option value="">{t("Kategori utama")}</option>{data.categories.filter(item => item.type === 'expense' && !item.parentId && item.id !== titheCategory.id && item.id !== category?.id
         && (!item.archived || item.id === category?.parentId))
-        .map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></Label>}
+        .map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Select>}
     <AppearanceFields item={category} defaultIcon={type === 'income' ? 'briefcase' : 'bag'} />
   </>
 }
@@ -533,8 +525,8 @@ function BudgetFields({ data, editor }: { data: Ledger; editor: Extract<Editor, 
     && (!editor.categoryId ? !category.archived && !configured.some(row => row.categoryId === category.id) : category.id === editor.categoryId))
   return <>
     <p className="muted">{editor.segment ? t(segments[editor.segment]) : t("Periode gajian")}</p>
-    <Label title={t("Kategori")}><Select name="category" required defaultValue={editor.categoryId ?? ''}>
-      <option value="">{t("Pilih kategori")}</option>{options.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></Label>
+    <Select label={t("Kategori")} name="category" required defaultValue={editor.categoryId ?? ''}>
+      <option value="">{t("Pilih kategori")}</option>{options.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Select>
     {weekdays && <div className="segmented" role="group" aria-label={t("Cara mengisi limit")}>
       <button type="button" aria-pressed={mode === 'total'} onClick={() => setMode('total')}>{t("Total Senin–Jumat")}</button>
       <button type="button" aria-pressed={mode === 'daily'} onClick={() => setMode('daily')}>{t("Per hari")}</button>

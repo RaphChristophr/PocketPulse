@@ -68,7 +68,7 @@ Aksi **Alokasikan sisa** memindahkan jatah aktif ke kategori pengeluaran lain da
 
 Pengguna dapat membuat Goals dengan nominal target dan tanggal opsional. Kantong dana per rekening menyimpan nama, nominal, dan tujuan opsional. Progres tujuan menjumlahkan kantong yang terhubung lintas rekening. Dana bebas rekening adalah saldo dikurangi jumlah kantong. Rekening lama tanpa konfigurasi kantong tetap mengikuti penanda tabungan seluruh rekening.
 
-Pengeluaran dan pembayaran Tithe memakai Dana Bebas secara default. Pengguna bisa memilih satu kantong untuk membayar seluruh nominal. Saldo rekening dan kantong berkurang bersama. Koreksi dan penghapusan mengembalikan saldo kantong sesuai pengeluaran lama. Transfer yang melebihi Dana Bebas memerlukan pengurangan alokasi kantong lebih dulu. Pin akun menampilkan saldo tersedia per rekening di Ringkasan.
+Pengeluaran dan pembayaran Tithe memakai Dana Bebas secara default. Pengguna bisa memilih satu kantong untuk membayar seluruh nominal. Saldo rekening dan kantong berkurang bersama. Koreksi dan penghapusan mengembalikan saldo kantong sesuai pengeluaran lama. Transfer yang melebihi Dana Bebas memerlukan pengurangan alokasi kantong lebih dulu. Aksi **Sematkan** pada sumber dana menambah kartu saldo tersedia di Ringkasan. **Lepas pin** menghapus kartunya.
 
 **Tambah dana** pada kartu tujuan memindahkan Dana Bebas ke kantong tujuan baru atau yang sudah terhubung pada rekening pilihan. Tujuan bertenggat menampilkan nominal yang perlu disisihkan setiap tanggal 25 yang tersisa. **Arsipkan tujuan** menyimpan nominal terkumpul saat diarsipkan dan melepas hubungan kantong. Pengguna dapat mempertahankan alokasi kantong atau mengembalikannya ke Dana Bebas.
 

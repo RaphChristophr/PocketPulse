@@ -175,6 +175,14 @@ p { line-height: 1.5; }
 .account-row strong { font-size: .88rem; overflow-wrap: anywhere; }
 .account-row > strong { font-variant-numeric: tabular-nums; }
 .account-row small { display: block; color: var(--muted); font-size: .72rem; }
+.home-account-detail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-md); min-width: 0; }
+.home-account-amount { font-variant-numeric: tabular-nums; }
+.account-pin { min-width: 104px; padding-inline: var(--space-sm); font-size: .78rem; }
+.account-pin svg { flex: none; }
+.account-pin[data-pinned="true"] { color: var(--accent-ink); background: var(--accent-light); border-color: var(--accent); }
+@media (max-width: 480px) {
+  .home-account-detail { display: grid; }
+}
 .progress { height: 6px; margin-bottom: 8px; background: var(--accent-light); border-radius: 8px; }
 .progress i { height: 100%; border-radius: inherit; display: block; background: var(--accent); }
 .progress .over { background: var(--danger); }
@@ -279,7 +287,7 @@ p { line-height: 1.5; }
 .fields { display: grid; gap: 12px; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .fields .segmented button { flex: 1; }
 .field { display: grid; align-content: start; gap: var(--space-sm); min-width: 0; }
-.field > span:first-child { font-size: .87rem; font-weight: 640; }
+.field > span:first-child, .select-label { font-size: .87rem; font-weight: 640; }
 .field input:not([type="hidden"]), .select-wrap select { min-height: 43px; width: 100%; min-width: 0; border: 1px solid var(--field-line); background: var(--wash); border-radius: 8px; padding: 8px 8px; color: var(--ink); font-size: 1rem; }
 .select-wrap { display: block; position: relative; min-width: 0; }
 .select-wrap select { appearance: none; padding-right: 32px; }
@@ -581,7 +589,7 @@ p { line-height: 1.5; }
 
 /* The native control remains available to forms and constraint validation. */
 .custom-select { display: grid; min-width: 0; }
-.custom-select > select.select-native { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; clip-path: inset(50%); pointer-events: none; }
+.custom-select > select[hidden] { display: none; }
 .select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--field-line); border-radius: var(--control); background: var(--wash); color: var(--ink); font-size: .9rem; text-align: left; }
 .select-trigger > span { min-width: 0; overflow-wrap: anywhere; }
 .select-trigger > svg { flex: none; color: var(--muted); }
