@@ -5,7 +5,7 @@
   "theme": "custom",
   "axes": "light/system/cool",
   "hero": "daily ledger",
-  "nav": "labeled mobile dock and desktop sidebar",
+  "nav": "floating mobile icon navigation and desktop sidebar",
   "footer": "none",
   "imagery": "working ledger",
   "photos": [],

@@ -1,6 +1,6 @@
 import { t } from './domain/language.ts'
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
-import { Activity, ArrowLeftRight, ChartNoAxesColumn, ChevronRight, CircleCheck, CloudOff, House, Menu, Plus, Settings as SettingsIcon, Wallet, X } from 'lucide-react'
+import { Activity, ArrowLeftRight, ChartNoAxesColumn, ChevronRight, CircleCheck, CloudOff, House, Plus, Settings as SettingsIcon, Wallet, X } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Cashflow } from './Cashflow'
 import { Goals } from './Goals'
@@ -183,7 +183,7 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
           <a key={id} className={`nav-${id}`} href={`#${id}`} aria-label={t(name)} aria-current={route.screen === id ? 'page' : undefined}>
             <Symbol size={21} strokeWidth={1.8} aria-hidden="true" /><span>{t(name)}</span>
           </a>)}</nav>
-        {data && <button type="button" className="quick-add" aria-label={t("Catat transaksi")} onClick={() => openTransaction()}><Plus size={20} aria-hidden="true" /><span>{t("Catat")}</span></button>}
+        {data && <button type="button" className="quick-add" aria-label={t("Catat transaksi")} onClick={() => openTransaction()}><Plus size={25} aria-hidden="true" /></button>}
       </div>
       <div className="sidebar-bottom">
         {data?.demo && <button className="workspace-label" onClick={() => navigate('pengaturan')}><span className="avatar">P</span><span><strong>{t("Ruang contoh")}</strong><small>{t("Data demo")}</small></span><ChevronRight size={15} /></button>}
@@ -197,16 +197,6 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
         <div className="header-meta">
           {!online ? <span className="connection"><CloudOff size={16} /> Offline</span> : readyOffline && <span className="connection desktop-status"><CircleCheck size={16} /> {t("Siap offline")}</span>}
           {data?.demo && <button className="demo-chip" onClick={() => navigate('pengaturan')}>{t("Data contoh")}</button>}
-          <details className="mobile-more">
-            <summary aria-label={t("Menu lainnya")}><Menu size={20} aria-hidden="true" /></summary>
-            <div>
-              {routes.filter(({ id }) => id === 'goals' || id === 'pengaturan').map(({ id, name, icon: Symbol }) =>
-                <a key={id} href={`#${id}`} aria-current={route.screen === id ? 'page' : undefined}
-                  onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>
-                  <Symbol size={18} aria-hidden="true" />{t(name)}
-                </a>)}
-            </div>
-          </details>
         </div>
       </header>
       <main className="content" onTouchStart={beginSwipe} onTouchMove={trackSwipe} onTouchEnd={finishSwipe}
@@ -216,7 +206,7 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
           {storageError && <button className="button secondary" onClick={() => window.location.reload()}>{t("Coba lagi")}</button>}</section>}
         {data && route.screen === 'ringkasan' && <Dashboard data={data} day={day} period={period} setPeriod={setPeriod}
           save={save}
-          reminders={Boolean(account)} openTransaction={openTransaction} drillDown={drillDown} />}
+          initials={account?.email.slice(0, 1).toUpperCase()} reminders={Boolean(account)} openTransaction={openTransaction} drillDown={drillDown} />}
         {data && route.screen === 'cashflow' && <Cashflow data={data} day={day} filters={route.filters}
           setPeriod={(mode, date) => {
             const filters = new URLSearchParams({ periode: mode })

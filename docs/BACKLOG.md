@@ -82,7 +82,7 @@ Contoh uji: target Laptop Rp10 juta dengan Rp2 juta dari BCA dan Rp1 juta dari B
 
 - **Ringkasan.** Tampilkan saldo tersedia dan dana disisihkan bersama nominal sisa jatah. Letakkan transaksi terbaru sebelum rekap periode.
 - **Catat transaksi.** Tampilkan nominal serta favorit sebelum pemilihan kategori, sumber dana, dan tanggal. Pertahankan Simpan saat form digulir serta tautan ke transaksi yang baru disimpan.
-- **Navigasi mobile.** Beri label pada Ringkasan, Cashflow, Budget, Riwayat, dan Catat di navigasi bawah. Sediakan Goals dan Pengaturan melalui menu atas.
+- **Navigasi mobile.** Gunakan pil ikon mengambang untuk Ringkasan, Cashflow, Budget, Goals, dan Pengaturan, dengan tombol **+** terpisah. Sediakan pintasan Riwayat di bagian atas Ringkasan.
 - **Riwayat.** Tampilkan pencarian dan baris transaksi langsung. Buka filter rincian saat dibutuhkan dan beri tanda bahwa baris transaksi bisa dikoreksi.
 - **Budget.** Tampilkan pratinjau sebelum menyalin limit periode gajian sebelumnya ke kategori aktif yang belum memiliki limit.
 

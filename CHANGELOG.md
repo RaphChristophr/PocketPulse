@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Kembalikan header dan navigasi HP
+
+- Kembalikan header saldo hijau dari tepi ke tepi, pintasan Riwayat di atas, dan pil navigasi ikon dengan tombol **+** terpisah. Sisa jatah tetap langsung di bawah saldo.
+- 23 tes dan build lulus. Uji Chromium memeriksa pintasan Riwayat, tombol **+**, navigasi, pengeluaran, koreksi, dan transfer, termasuk preview produksi offline. Perubahan tampilan ini tidak memerlukan aktivasi backend.
+
 ### 4 Desember 2026 WIB — Redesign alur pencatatan
 
 - Dahulukan saldo tersedia, dana disisihkan, dan nominal sisa jatah. Letakkan transaksi terbaru sebelum rekap periode dan tampilkan Catat serta Riwayat di navigasi bawah HP.

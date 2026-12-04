@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, ChevronLeft, ChevronRight, Pencil, Pin, PinOff, Plus } from 'lucide-react'
+import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, ChevronLeft, ChevronRight, History as HistoryIcon, Pencil, Pin, PinOff, Plus, Settings2 } from 'lucide-react'
 import type { Commit } from './Editors'
 import { getLocale, t } from './domain/language.ts'
 import { addDays, addMonths, balanceSummary, budgetRows, categoryLabel, inRange, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, sum, transactionNames, weekStart, type Ledger, type Segment, type Transaction } from './domain/finance.ts'
@@ -40,8 +40,8 @@ function CategoryProgress({ value, color }: { value: number; color: string }) {
   return <span className="spending-progress" data-color={color} aria-hidden="true"><i style={{ inlineSize: `${Math.min(100, value)}%` }} /></span>
 }
 
-export function Dashboard({ data, day, period, setPeriod, drillDown, openTransaction, reminders, save }: SpendingProps & {
-  openTransaction: (tx?: Transaction) => void; reminders: boolean; save?: Commit;
+export function Dashboard({ data, day, period, setPeriod, drillDown, openTransaction, initials, reminders, save }: SpendingProps & {
+  openTransaction: (tx?: Transaction) => void; initials?: string; reminders: boolean; save?: Commit;
 }) {
   const [pinBusy, setPinBusy] = useState(false)
   const [pinError, setPinError] = useState('')
@@ -99,11 +99,23 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
   return <div className="spending-home">
     <div className="daily-ledger">
       <section className="spending-hero" aria-labelledby="spending-home-title">
+        <div className="hero-toolbar">
+          <a className="hero-icon" href="#pengaturan" aria-label={t(data.demo ? "Data contoh" : "Ruang pribadi")}>
+            {initials || <Activity size={20} aria-hidden="true" />}{data.demo && <small className="hero-demo" aria-hidden="true">Demo</small>}
+          </a>
+          <div className="hero-tools">
+            <a className="hero-icon" href="#riwayat" aria-label={t("Riwayat")} title={t("Riwayat")}><HistoryIcon size={20} aria-hidden="true" /></a>
+            <a className="hero-icon" href={reminders ? '#pengaturan?bagian=pengingat' : '#pengaturan'}
+              aria-label={t(reminders ? "Pengingat harian" : "Pengaturan")}>
+              {reminders ? <Bell size={20} aria-hidden="true" /> : <Settings2 size={20} aria-hidden="true" />}
+            </a>
+          </div>
+        </div>
         <h1 id="spending-home-title">{t("Saldo tersedia")}</h1>
         <p className="hero-amount">{rupiah(available)}</p>
         <dl className="hero-metrics">
-          <div><dt>{t("Dana disisihkan")}</dt><dd>{rupiah(reserved)}</dd></div>
           <div><dt>{t("Total saldo")}</dt><dd>{rupiah(total)}</dd></div>
+          <div><dt>{t("Tabungan & dana darurat")}</dt><dd>{rupiah(reserved)}</dd></div>
         </dl>
         <button type="button" className="button desktop-compose" onClick={() => openTransaction()}><Plus size={18} aria-hidden="true" />{t("Catat transaksi")}</button>
       </section>
