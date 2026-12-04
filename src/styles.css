@@ -680,6 +680,12 @@ p { line-height: 1.5; }
 .auth-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); margin-top: var(--space-sm); }
 .auth-actions .text-button { min-height: 44px; }
 .auth-notice { padding: var(--space-sm); margin-top: var(--space-sm); background: var(--accent-light); border-radius: var(--control); }
+.auth-guest-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--line); }
+.auth-guest-actions .text-button { min-height: 44px; }
+.guest-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md) var(--space-xl); padding: var(--space-md); margin-bottom: var(--space-lg); border-radius: var(--control); background: var(--accent-light); }
+.guest-notice h2 { font-size: 1rem; }
+.guest-notice p { margin-top: var(--space-xs); color: var(--muted); font-size: .875rem; }
+.guest-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 
 .salary-toggle { min-height: 44px; }
 .salary-rule, .salary-preview { min-width: 0; padding: var(--space-md); border: 1px solid var(--line); border-radius: var(--control); background: var(--wash); }

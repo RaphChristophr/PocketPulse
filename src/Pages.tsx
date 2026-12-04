@@ -387,9 +387,9 @@ export function exportRecords(data: Ledger, kind: 'transactions' | 'weekly' | 'm
     ...[...periods].flatMap(start => budgetRows(data, start).map(row => [start, periodEnd(start), ...amounts(row)]))])
 }
 
-export function Settings({ data, save, edit, notify, install, installed, account, cloudSync }: {
+export function Settings({ data, save, edit, notify, install, installed, account, cloudSync, demoWorkspace }: {
   data: Ledger; save: Commit; edit: (editor: Editor) => void; notify: (message: string) => void;
-  install: (() => void) | undefined; installed: boolean; account?: CloudAccount; cloudSync: CloudSync;
+  install: (() => void) | undefined; installed: boolean; account?: CloudAccount; cloudSync: CloudSync; demoWorkspace: boolean;
 }) {
   const upload = useRef<HTMLInputElement>(null)
   const [restoring, setRestoring] = useState(false)
@@ -414,7 +414,7 @@ export function Settings({ data, save, edit, notify, install, installed, account
   }
   return <>
     <div className="page-title"><div><h1>{t("Pengaturan")}</h1><p>{t("Kelola tampilan akun, kategori, dan data PocketPulse.")}</p></div></div>
-    {data.demo && <section className="demo-settings"><div><strong>{t("Data contoh")}</strong><p>{t("Coba alur PocketPulse atau mulai dengan catatan kosong.")}</p></div>
+    {data.demo && !demoWorkspace && <section className="demo-settings"><div><strong>{t("Data contoh")}</strong><p>{t("Coba alur PocketPulse atau mulai dengan catatan kosong.")}</p></div>
       <button className="button primary" onClick={() => void startPersonal()}>{t("Mulai ruang pribadi")}</button></section>}
     <div className="settings-grid">
       <section className="panel data-panel settings-grid">
@@ -446,18 +446,18 @@ export function Settings({ data, save, edit, notify, install, installed, account
           <Glyph item={item} /><span><strong>{categoryLabel(data.categories, item)}</strong><small>{t(transactionNames[item.type])}{item.archived && ` · ${t("Diarsipkan")}`}</small></span><span className="text-button">Edit</span>
         </button>) : <Empty>{t("Belum ada kategori.")}</Empty>}
       </section>
-      <section className="panel data-panel"><div className="panel-heading"><div><h2>{t("Data dan backup")}</h2><p>{t("Data tersimpan di perangkat ini.")}</p></div></div>
+      <section id="backup" className="panel data-panel" tabIndex={-1} aria-labelledby="backup-title"><div className="panel-heading"><div><h2 id="backup-title">{t("Data dan backup")}</h2><p>{t("Data tersimpan di perangkat ini.")}</p></div></div>
         <div className="tool-buttons">
           <button className="button secondary" onClick={() => download('pocketpulse-transaksi.csv', exportRecords(data, 'transactions'), 'text/csv;charset=utf-8')}><Download size={16} /> {t("CSV transaksi")}</button>
           <button className="button secondary" onClick={() => download('pocketpulse-budget-mingguan.csv', exportRecords(data, 'weekly'), 'text/csv;charset=utf-8')}><Download size={16} /> {t("CSV mingguan")}</button>
           <button className="button secondary" onClick={() => download('pocketpulse-budget-bulanan.csv', exportRecords(data, 'monthly'), 'text/csv;charset=utf-8')}><Download size={16} /> {t("CSV bulanan")}</button>
           <button className="button secondary" onClick={() => download(`pocketpulse-backup-${today()}.json`, JSON.stringify(data, null, 2), 'application/json')}><Download size={16} /> {t("Unduh backup")}</button>
-          <button className="button secondary" disabled={restoring} onClick={() => upload.current?.click()}><FileUp size={16} /> {t("Pulihkan backup")}</button>
+          {!demoWorkspace && <><button className="button secondary" disabled={restoring} onClick={() => upload.current?.click()}><FileUp size={16} /> {t("Pulihkan backup")}</button>
           <input ref={upload} type="file" accept=".json,application/json" hidden onChange={event => {
             const file = event.target.files?.[0]
             event.target.value = ''
             void restore(file)
-          }} />
+          }} /></>}
         </div>
       </section>
       <section className="panel data-panel"><div className="panel-heading"><div><h2>{t("Akses dari HP")}</h2><p>{installed ? t("PocketPulse berjalan sebagai aplikasi terpasang.") : t("Buka langsung dari layar utama.")}</p></div><Smartphone className="panel-icon" size={19} /></div>

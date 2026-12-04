@@ -37,6 +37,14 @@
 - **Data akun.** Pertahankan pemisahan data lokal dan cloud berdasarkan ID pengguna. Uji bahwa akun email lama dengan identitas Google yang sesuai tetap membuka catatan lama saat Supabase menautkannya. Jangan gabungkan catatan atau pindahkan data lokal secara otomatis. Rujuk [alur di PRD](PRD.md#pendaftaran-akun-cloud) dan [penautan identitas Supabase](https://supabase.com/docs/guides/auth/auth-identity-linking).
 - **Rencana validasi.** Uji verifikasi email, reset kata sandi, daftar dan masuk Google di PWA iPhone serta Android, ganti akun pada satu perangkat, dan akses data antara dua akun berbeda. Sebelum aktivasi, siapkan pengiriman email dan konfigurasi Google OAuth dengan URL kembali yang sesuai untuk lingkungan uji dan Production.
 
+#### Ajakan masuk untuk pengunjung demo
+
+**Status** — Diimplementasikan lokal pada 4 Desember 2026 (WIB). Aktivasi pendaftaran dan uji akun langsung mengikuti konfigurasi Supabase hosted.
+
+- **Saat login tersedia.** Layar masuk menyediakan **Coba demo**. Ringkasan dan Pengaturan demo menyediakan **Buat akun** dan **Masuk**, dengan penjelasan tentang sinkronisasi saat online.
+- **Mode lokal.** Ringkasan menjelaskan bahwa perubahan tersimpan di browser ini dan menyediakan pintasan **Data dan backup**. Jika build kemudian terhubung ke Supabase pada alamat yang sama, catatan yang sudah tersimpan bisa dibuka lewat **Buka catatan lokal**.
+- **Saat beralih ke akun.** Demo cloud, catatan lokal, dan catatan per akun disimpan terpisah. Pengguna dapat memindahkan sendiri catatan pribadi lokal melalui cadangan JSON. Rujuk [alur akun di PRD](PRD.md#pendaftaran-akun-cloud).
+
 ## Riset improvement fitur
 
 **Status** — Aktif. Item ini menjadi wadah hasil riset sebelum fitur dipilih untuk diimplementasikan.

@@ -30,8 +30,12 @@ function getRoute() {
   return { screen, filters: new URLSearchParams(search) }
 }
 
-export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
-  const storageKey = account ? `cloud:${account.id}` : 'primary'
+export function App({ account, pwa, demoWorkspace = false, onAuth }: {
+  account?: CloudAccount; pwa: Pwa; demoWorkspace?: boolean; onAuth?: (view: 'login' | 'signup') => void;
+}) {
+  const storageKey = account ? `cloud:${account.id}` : demoWorkspace ? 'demo' : 'primary'
+  const content = useRef<HTMLElement>(null)
+  const guestOpened = Boolean(onAuth)
   const { install, installed, readyOffline, refresh } = pwa
   const [day, setDay] = useState(today)
   const activeDay = useRef(day)
@@ -48,6 +52,10 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
   const swipe = useRef<{ x: number; y: number; screen: ReturnType<typeof getRoute>['screen'] }>(null)
   const [online, setOnline] = useState(navigator.onLine)
   const notify = useCallback((message: string) => setToast({ message }), [])
+
+  useEffect(() => {
+    if (guestOpened) content.current?.focus()
+  }, [guestOpened])
 
   useEffect(() => {
     readLedger(storageKey).then(stored => setData(stored ?? (account ? emptyLedger() : demoLedger(today())))).catch(() => setStorageError(true))
@@ -89,8 +97,10 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
   }, [toast])
 
   useEffect(() => {
-    if (data && route.screen === 'pengaturan' && route.filters.get('bagian') === 'pengingat') {
-      document.getElementById('pengingat')?.scrollIntoView({ block: 'center' })
+    if (data && route.screen === 'pengaturan') {
+      const section = route.filters.get('bagian')
+      if (section === 'pengingat') document.getElementById(section)?.scrollIntoView({ block: 'center' })
+      if (section === 'backup') document.getElementById(section)?.focus()
     }
   }, [data, route])
 
@@ -203,11 +213,26 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
           {data?.demo && <button className="demo-chip" onClick={() => navigate('pengaturan')}>{t("Data contoh")}</button>}
         </div>
       </header>
-      <main className="content" onTouchStart={beginSwipe} onTouchMove={trackSwipe} onTouchEnd={finishSwipe}
+      <main className="content" ref={content} tabIndex={-1} onTouchStart={beginSwipe} onTouchMove={trackSwipe} onTouchEnd={finishSwipe}
         onTouchCancel={() => { swipe.current = null }}>
         {refresh && <div className="update-notice"><span>{t("Versi baru tersedia.")}</span><button className="text-button" onClick={refresh} disabled={Boolean(editor)}>{t("Muat ulang")}</button></div>}
         {!data && <section className="panel loading-panel"><h1>PocketPulse</h1><p>{storageError ? t("Penyimpanan perangkat gagal dibuka.") : t("Memuat catatan keuangan…")}</p>
           {storageError && <button className="button secondary" onClick={() => window.location.reload()}>{t("Coba lagi")}</button>}</section>}
+        {data && !account && ((route.screen === 'ringkasan' && !overviewId) || (route.screen === 'pengaturan' && onAuth)) &&
+          <section className="guest-notice" aria-labelledby="guest-title">
+            <div>
+              <h2 id="guest-title">{t(data.demo ? 'Kamu sedang mencoba demo' : 'Catatan lokal')}</h2>
+              <p>{t(data.demo ? 'Demo berisi data contoh. Perubahan demo tersimpan di browser ini.' : 'Catatan ini tersimpan di browser ini. Gunakan backup JSON untuk memindahkannya.')}</p>
+              {onAuth && <p>{t('Simpan catatanmu ke akun dan sinkronkan saat online.')}</p>}
+            </div>
+            <div className="guest-actions">
+              {onAuth ? <>
+                <button className="button primary" onClick={() => onAuth('signup')}>{t('Buat akun')}</button>
+                <button className="button secondary" onClick={() => onAuth('login')}>{t('Masuk')}</button>
+              </> : null}
+              {!demoWorkspace && route.screen === 'ringkasan' && <a className="button secondary" href="#pengaturan?bagian=backup">{t('Data dan backup')}</a>}
+            </div>
+          </section>}
         {data && route.screen === 'ringkasan' && <Dashboard data={data} day={day} period={period} setPeriod={setPeriod}
           save={save} notify={notify}
           initials={account?.email.slice(0, 1).toUpperCase()} reminders={Boolean(account)} openTransaction={openTransaction} drillDown={drillDown} />}
@@ -232,7 +257,7 @@ export function App({ account, pwa }: { account?: CloudAccount; pwa: Pwa }) {
         {data && route.screen === 'goals' && <Goals data={data} day={day} save={save} notify={notify}
           goalId={route.filters.get('tujuan')} addPocketAccount={route.filters.get('tambahKantong')} />}
         {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed}
-          account={account} cloudSync={cloudSync} />}
+          account={account} cloudSync={cloudSync} demoWorkspace={demoWorkspace} />}
       </main>
     </div>
     {overviewId && data && !editor && <AccountOverview key={overviewId} data={data} id={overviewId}

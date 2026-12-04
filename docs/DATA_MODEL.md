@@ -14,6 +14,10 @@ Jumlah kantong dibatasi saldo rekening positif. Setiap kantong merujuk paling ba
 - **Tanggal.** Simpan tanggal pembukuan sebagai tanggal kalender `YYYY-MM-DD`, tanpa jam. Gunakan Asia/Jakarta untuk menentukan tanggal default hari ini. Perhitungan periode memakai tanggal yang tersimpan agar tetap sama saat perangkat berpindah zona waktu.
 - **ID.** Gunakan UUID untuk akun, kategori, dan transaksi. Simpan relasi dengan ID agar nama akun dan kategori bisa diubah sambil mempertahankan riwayat.
 
+### Penyimpanan lokal dan akun cloud
+
+IndexedDB memakai kunci `primary` untuk ledger mode lokal, `demo` untuk demo yang dipilih dari layar masuk, dan `cloud:<userId>` untuk cache masing-masing akun. Ledger `primary` tetap bisa dibuka pada origin yang sama setelah build beralih ke mode cloud. Sinkronisasi hanya membaca ledger akun aktif. Pengguna dapat memindahkan catatan pribadi lokal melalui cadangan JSON. Rujuk [alur demo di PRD](PRD.md#demo-dan-ajakan-masuk).
+
 ## Entitas
 
 ```text

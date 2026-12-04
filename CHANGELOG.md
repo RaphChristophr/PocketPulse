@@ -4,6 +4,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 4 Desember 2026 WIB — Ajakan masuk dari demo
+
+- Pilih **Coba demo** dari layar masuk. Kembali ke **Buat akun** atau **Masuk** dari Ringkasan dan Pengaturan demo. Ringkasan mode lokal menjelaskan penyimpanan browser dan membuka **Data dan backup**.
+- **Buka catatan lokal** muncul jika ada ledger dari mode lokal pada alamat web yang sama. Demo, catatan lokal, dan catatan akun memakai penyimpanan terpisah.
+- 35 tes dan build lokal serta cloud lulus. Chromium pada 320 dan 1440 px memverifikasi alur dengan respons Supabase simulasi, keyboard, dan demo saat offline. Vercel Preview menunggu push. Perubahan ini memakai skema yang sudah ada.
+
 ### 4 Desember 2026 WIB — Pendaftaran publik, pembagian gaji, dan konfigurasi pengingat
 
 - Tambah pendaftaran email, masuk lewat Google, permintaan reset kata sandi, dan form pemulihan. Kebijakan pendaftaran publik ditetapkan. Proyek hosted masih membutuhkan SMTP, pengaturan provider Google, dan URL kembali.

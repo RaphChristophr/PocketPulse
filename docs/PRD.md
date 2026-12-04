@@ -102,6 +102,10 @@ Pengguna baru dapat memilih **Buat akun** dengan email dan kata sandi, lalu memv
 
 Pendaftaran dibuka untuk publik. Setiap akun cloud memiliki catatan keuangan sendiri. Pendaftaran tidak memindahkan catatan dari mode lokal secara otomatis. Rujuk [keputusan pendaftaran publik](decisions/2026-12-04-pendaftaran-publik.md).
 
+### Demo dan ajakan masuk
+
+Saat login tersedia, pengunjung tanpa sesi dapat memilih **Buat akun**, **Masuk**, atau **Coba demo**. Ringkasan dan Pengaturan demo menampilkan ajakan membuat akun atau masuk agar catatan pribadi bisa tersinkron saat online. Saat build berjalan dalam mode lokal, Ringkasan menjelaskan bahwa perubahan hanya tersimpan di browser ini dan menyediakan pintasan **Data dan backup**. Setelah login diaktifkan pada alamat yang sama, pengguna dengan catatan lokal dapat membukanya dari layar masuk dan memindahkan catatan pribadi ke akun secara manual melalui cadangan JSON. Data contoh tetap terpisah dari catatan akun.
+
 ## Asumsi rilis pertama
 
 Satu pengguna, Rupiah tanpa pecahan, dan tanggal lokal Indonesia dengan default Asia/Jakarta. Jatah mingguan diatur tersendiri dari jatah bulanan. Versi awal memakai penanda tabungan seluruh rekening. Pembaruan Goals menambahkan pembagian sebagian saldo melalui kantong.
