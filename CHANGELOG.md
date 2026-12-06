@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 6 Desember 2026 WIB — Penyempurnaan panel nominal
+
+- Satukan penanda Rupiah, angka, dan pintasan `000` dalam satu bingkai. Perbesar angka dan gunakan garis utuh pada tombol simpan nominal favorit.
+- Lulus 38 tes, build PWA, dan regresi Chromium pada 320, 375, serta 1440 px. Preview menunggu push lokal.
+
 ### 6 Desember 2026 WIB — Form Catat transaksi
 
 - PP-015 menyatukan pemilih jenis berikon, bidang nominal Rupiah, tombol `000`, dan favorit. Transfer menampilkan Dari → Ke. Area gulir menyesuaikan tinggi viewport yang terlihat untuk menjaga akses ke tombol Simpan.
