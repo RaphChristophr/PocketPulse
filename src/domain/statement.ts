@@ -176,13 +176,55 @@ export function possibleImportDuplicate(transaction: Transaction, others: Transa
     && other.amountIdr === transaction.amountIdr && statementSide(other, accountId) === side)
 }
 
-export function commitStatement(data: Ledger, rows: Array<{ tx: Transaction; allowDuplicate: boolean }>, accountId: string) {
-  const existing = new Set(data.transactions.map(tx => tx.id))
+export function savedStatementIds(transactions: Transaction[]) {
+  return new Set(transactions.flatMap(tx => [tx.id, ...(tx.statementRowIds ?? [])]))
+}
+
+export function matchedStatementTransfer(row: ImportRow, id: string, accountId: string, data: Ledger, day: string, candidate: Transaction) {
+  if (candidate.date !== row.date || candidate.amountIdr !== Number(row.amount) || !row.direction) return
+  const accountPrefix = `statement:${accountId}:`
+  if ([candidate.id, ...(candidate.statementRowIds ?? [])].some(source => source.startsWith(accountPrefix))) return
+  let counterparty: string
+  if (candidate.type === 'transfer') {
+    if (statementSide(candidate, accountId) !== row.direction) return
+    counterparty = row.direction === 'income' ? candidate.fromAccountId : candidate.toAccountId
+  } else {
+    if (candidate.accountId === accountId || candidate.type === row.direction
+      || !candidate.id.startsWith(`statement:${candidate.accountId}:`)) return
+    if (candidate.type === 'income' ? candidate.tithe || candidate.salaryAllocations?.length
+      : candidate.pocketId !== undefined || candidate.titheIncomeId !== undefined || candidate.categoryId === titheCategory.id) return
+    counterparty = candidate.accountId
+  }
+  if (row.type === 'transfer' && row.counterparty && row.counterparty !== counterparty) return
+  const transfer = importTransaction({ ...row, type: 'transfer', counterparty }, id, accountId, data, day)
+  if (transfer?.type !== 'transfer') return
+  return { ...transfer, id: candidate.id, note: candidate.note,
+    statementRowIds: [...(candidate.statementRowIds ?? []), id] }
+}
+
+export type StatementMatch = { row: ImportRow; id: string; candidate: Transaction }
+
+export function commitStatement(data: Ledger, rows: Array<{ tx: Transaction; allowDuplicate: boolean }>, accountId: string,
+  matching?: { day: string; matches: StatementMatch[] }) {
+  const existing = savedStatementIds(data.transactions)
+  const replacements = new Map<string, Transaction>()
+  const candidates = new Map(data.transactions.map(tx => [tx.id, tx]))
+  if (matching) for (const { row, id, candidate } of matching.matches) {
+    if (existing.has(id)) continue
+    const current = candidates.get(candidate.id)
+    const transfer = current && !replacements.has(current.id) && JSON.stringify(current) === JSON.stringify(candidate)
+      && matchedStatementTransfer(row, id, accountId, data, matching.day, current)
+    if (!transfer) throw new Error(t('Pasangan transfer berubah. Pilih ulang sebelum menyimpan.'))
+    replacements.set(transfer.id, transfer)
+    existing.add(id)
+  }
+  const transactions = data.transactions.map(tx => replacements.get(tx.id) ?? tx)
   const pending = rows.filter(({ tx }) => !existing.has(tx.id))
+  const updated = [...pending.map(item => item.tx), ...transactions]
   for (const { tx, allowDuplicate } of pending) {
-    if (!allowDuplicate && possibleImportDuplicate(tx, [...data.transactions, ...pending.map(item => item.tx)], accountId)) {
+    if (!allowDuplicate && possibleImportDuplicate(tx, updated, accountId)) {
       throw new Error(t('Ada kemungkinan duplikat baru. Periksa dan konfirmasi barisnya.'))
     }
   }
-  return { ...data, transactions: [...pending.map(item => item.tx), ...data.transactions] }
+  return { ...data, transactions: updated }
 }

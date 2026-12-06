@@ -1,14 +1,14 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Plus, ScanLine, X } from 'lucide-react'
 import type { Commit } from './Editors'
-import { categoryLabel, transactionNames, type Ledger } from './domain/finance.ts'
+import { categoryLabel, transactionNames, type Ledger, type Transaction } from './domain/finance.ts'
 import { digitsFromAmount, groupedAmount } from './domain/amount.ts'
 import { getLanguage, t } from './domain/language.ts'
-import { commitStatement, importTransaction, possibleImportDuplicate, statementFormats, type ImportRow, type StatementFormat, type StatementRow } from './domain/statement.ts'
+import { commitStatement, importTransaction, matchedStatementTransfer, possibleImportDuplicate, savedStatementIds, statementFormats, type ImportRow, type StatementFormat, type StatementMatch, type StatementRow } from './domain/statement.ts'
 import { titheCategory } from './domain/tithe.ts'
 import { Select } from './ui'
 
-type Draft = ImportRow & { verified: boolean }
+type Draft = ImportRow & { verified: boolean; match?: Transaction }
 
 function draft(row: StatementRow, key: number): Draft {
   return { ...row, note: row.note.slice(0, 160), key, type: row.direction, included: true, category: '', counterparty: '', allowDuplicate: false, verified: false }
@@ -68,15 +68,31 @@ export function StatementImport({ data, day, account, save, notify }: {
 
   const sourceAccount = data.accounts.find(item => item.id === accountId)
   const idFor = (row: Draft) => `statement:${accountId}:${format}:${fingerprint}:${row.key}`
-  const existing = new Set(data.transactions.map(tx => tx.id))
+  const existing = savedStatementIds(data.transactions)
   const selected = rows.filter(row => row.included && !existing.has(idFor(row)))
+  const chosen = new Map(selected.flatMap(row => row.match ? [[row.match.id, row.key] as const] : []))
+  const matches = new Map(selected.map(row => [row.key, data.transactions.flatMap(candidate => {
+    const owner = chosen.get(candidate.id)
+    if (owner !== undefined && owner !== row.key) return []
+    const transfer = matchedStatementTransfer(row, idFor(row), accountId, data, day, candidate)
+    return transfer ? [{ candidate, transfer }] : []
+  })]))
+  const matched = selected.flatMap(row => {
+    const option = matches.get(row.key)?.find(({ candidate }) => candidate === row.match)
+    return option ? [{ row, ...option }] : []
+  })
   const prepared = selected.flatMap(row => {
+    if (row.match) return []
     const tx = importTransaction(row, idFor(row), accountId, data, day)
     return tx ? [{ row, tx }] : []
   })
-  const others = [...data.transactions, ...prepared.map(item => item.tx)]
+  const matchedIds = new Set(matched.map(({ candidate }) => candidate.id))
+  const others = [...data.transactions.filter(tx => !matchedIds.has(tx.id)),
+    ...matched.map(({ transfer }) => transfer), ...prepared.map(item => item.tx)]
   const duplicates = new Set(prepared.filter(({ tx }) => possibleImportDuplicate(tx, others, accountId)).map(({ row }) => row.key))
   const ready = prepared.filter(({ row }) => (!row.uncertain || row.verified) && (!duplicates.has(row.key) || row.allowDuplicate))
+  const readyMatches = matched.filter(({ row }) => !row.uncertain || row.verified)
+  const readyCount = ready.length + readyMatches.length
   const busy = scanning || saving
 
   function close() {
@@ -93,7 +109,8 @@ export function StatementImport({ data, day, account, save, notify }: {
 
   function changeRow(key: number, patch: Partial<Draft>) {
     setRows(current => current.map(row => row.key === key ? {
-      ...row, ...('date' in patch || 'amount' in patch || 'type' in patch || 'direction' in patch ? { allowDuplicate: false } : {}), ...patch,
+      ...row, ...('date' in patch || 'amount' in patch || 'type' in patch || 'direction' in patch || 'counterparty' in patch
+        ? { allowDuplicate: false, match: undefined } : {}), ...patch,
     } : row))
   }
 
@@ -118,26 +135,30 @@ export function StatementImport({ data, day, account, save, notify }: {
   }
 
   async function apply() {
-    if (!ready.length || ready.length !== selected.length || operation.current) return
+    if (!readyCount || readyCount !== selected.length || operation.current) return
     operation.current = true
     setSaving(true)
     setError('')
     let inserted = 0
+    let linked = 0
     try {
       await save(current => {
-        const currentIds = new Set(current.transactions.map(tx => tx.id))
+        const currentIds = savedStatementIds(current.transactions)
         const pending = ready.filter(({ tx }) => !currentIds.has(tx.id)).map(({ row, tx }) => {
           const validated = importTransaction(row, tx.id, accountId, current, day)
           if (!validated) throw new Error(t('Data akun atau kategori berubah. Tinjau ulang draf.'))
           return { tx: validated, allowDuplicate: row.allowDuplicate }
         })
-        const updated = commitStatement(current, pending, accountId)
+        const matches: StatementMatch[] = readyMatches.map(({ row, candidate }) => ({ row, id: idFor(row), candidate }))
+        const updated = commitStatement(current, pending, accountId, { day, matches })
+        linked = matches.filter(({ id }) => !currentIds.has(id)).length
         inserted = updated.transactions.length - current.transactions.length
         return updated
       })
       operation.current = false
       close()
-      notify(inserted ? t('{count} transaksi impor tersimpan', { count: inserted }) : t('Semua baris terpilih sudah tersimpan.'))
+      notify(linked ? t('{inserted} transaksi baru, {linked} baris ditautkan', { inserted, linked })
+        : inserted ? t('{count} transaksi impor tersimpan', { count: inserted }) : t('Semua baris terpilih sudah tersimpan.'))
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : t('Data gagal disimpan.'))
     } finally { operation.current = false; setSaving(false) }
@@ -193,12 +214,14 @@ export function StatementImport({ data, day, account, save, notify }: {
               <option value="expense">{t(transactionNames.expense)}</option><option value="income">{t(transactionNames.income)}</option>
             </Select>
             <CategorySelect data={data} type={bulkType} value={bulkCategory} change={setBulkCategory} label={t('Kategori beberapa baris')} />
-            <button className="button secondary" type="button" disabled={!bulkCategory || !selected.some(row => row.type === bulkType)}
-              onClick={() => setRows(current => current.map(row => row.type === bulkType && selected.some(item => item.key === row.key)
+            <button className="button secondary" type="button" disabled={!bulkCategory || !selected.some(row => row.type === bulkType && !row.match)}
+              onClick={() => setRows(current => current.map(row => row.type === bulkType && !row.match && selected.some(item => item.key === row.key)
                 ? { ...row, category: bulkCategory } : row))}>{t('Terapkan ke baris terpilih')}</button>
           </fieldset>}
           <div className="statement-rows">{rows.map((row, index) => {
             const imported = existing.has(idFor(row))
+            const options = matches.get(row.key) ?? []
+            const picked = matched.find(item => item.row.key === row.key)
             return <fieldset key={row.key} className="statement-row" disabled={busy || imported}>
               <legend>{t('Baris {count}', { count: index + 1 })}</legend>
               <label className="checkbox statement-check"><input type="checkbox" checked={row.included && !imported}
@@ -219,8 +242,9 @@ export function StatementImport({ data, day, account, save, notify }: {
                     <option value="">{t('Pilih jenis')}</option>
                     {Object.entries(transactionNames).map(([key, name]) => <option key={key} value={key}>{t(name)}</option>)}
                   </Select>
-                  {row.type === 'expense' || row.type === 'income' ? <CategorySelect data={data} type={row.type} value={row.category}
-                    change={category => changeRow(row.key, { category })} label={t('Kategori')} /> : row.type === 'transfer' && <>
+                  {!row.match && (row.type === 'expense' || row.type === 'income') && <CategorySelect data={data} type={row.type} value={row.category}
+                    change={category => changeRow(row.key, { category })} label={t('Kategori')} />}
+                  {row.type === 'transfer' && <>
                     <Select label={t('Arah transfer')} value={row.direction}
                       onChange={event => changeRow(row.key, { direction: event.target.value as Draft['direction'] })}>
                       <option value="">{t('Pilih arah')}</option><option value="expense">{t('Keluar dari rekening ini')}</option><option value="income">{t('Masuk ke rekening ini')}</option>
@@ -231,8 +255,25 @@ export function StatementImport({ data, day, account, save, notify }: {
                     </Select>
                   </>}
                 </div>
-                <label className="field"><span>{t('Catatan (opsional)')}</span><input maxLength={160} value={row.note}
-                  onChange={event => changeRow(row.key, { note: event.target.value })} /></label>
+                {(options.length > 0 || row.match) && <div className="statement-match">
+                  <Select label={t('Pasangan transfer')} value={picked?.candidate.id ?? (row.match ? 'unavailable' : '')}
+                    onChange={event => changeRow(row.key, { match: options.find(({ candidate }) => candidate.id === event.target.value)?.candidate, allowDuplicate: false })}>
+                    <option value="">{t('Simpan sebagai baris terpisah')}</option>
+                    {row.match && !picked && <option value="unavailable" disabled>{t('Pasangan tidak tersedia')}</option>}
+                    {options.map(({ candidate, transfer }, optionIndex) => {
+                      const from = data.accounts.find(item => item.id === transfer.fromAccountId)?.name
+                      const to = data.accounts.find(item => item.id === transfer.toAccountId)?.name
+                      const description = [`${from} → ${to}`, t(transactionNames[candidate.type]), candidate.note].filter(Boolean).join(' · ')
+                      return <option key={candidate.id} value={candidate.id}>{options.length > 1 ? `${optionIndex + 1}. ${description}` : description}</option>
+                    })}
+                  </Select>
+                  {row.match && <p className="muted" role="status">{t(!picked ? 'Pasangan transfer berubah. Pilih ulang sebelum menyimpan.'
+                    : picked.candidate.type === 'transfer' ? 'Baris akan ditautkan ke transfer yang sudah ada. Saldo tetap sama.'
+                      : picked.candidate.type === 'expense' ? 'Pengeluaran lama akan menjadi transfer dan dikeluarkan dari Budget serta pengeluaran Cashflow.'
+                        : 'Pemasukan lama akan menjadi transfer dan dikeluarkan dari pemasukan Cashflow.')}</p>}
+                </div>}
+                {!row.match && <label className="field"><span>{t('Catatan (opsional)')}</span><input maxLength={160} value={row.note}
+                  onChange={event => changeRow(row.key, { note: event.target.value })} /></label>}
                 {row.uncertain && <label className="checkbox statement-check"><input type="checkbox" checked={row.verified}
                   onChange={event => changeRow(row.key, { verified: event.target.checked })} />{t('Hasil pindai kurang jelas. Saya sudah memeriksa baris ini.')}</label>}
                 {duplicates.has(row.key) && <label className="checkbox statement-check"><input type="checkbox" checked={row.allowDuplicate}
@@ -246,10 +287,10 @@ export function StatementImport({ data, day, account, save, notify }: {
         </div>
         <div className="statement-footer">
           {error && <p className="form-error" role="alert">{error}</p>}
-          <p role="status">{t('{ready} dari {selected} baris terpilih siap disimpan', { ready: ready.length, selected: selected.length })}</p>
+          <p role="status">{t('{ready} dari {selected} baris terpilih siap disimpan', { ready: readyCount, selected: selected.length })}</p>
           <div className="dialog-actions">
             <button className="button secondary" type="button" disabled={busy} onClick={close}>{t('Batal')}</button>
-            <button className="button primary" type="button" disabled={busy || !ready.length || ready.length !== selected.length} onClick={() => void apply()}>
+            <button className="button primary" type="button" disabled={busy || !readyCount || readyCount !== selected.length} onClick={() => void apply()}>
               {t(saving ? 'Menyimpan…' : 'Simpan transaksi impor')}</button>
           </div>
         </div>

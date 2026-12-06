@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { demoLedger } from '../src/domain/demo.ts'
-import { validateLedger } from '../src/domain/finance.ts'
-import { commitStatement, importTransaction, parseStatement, possibleImportDuplicate, type ImportRow, type ScanWord } from '../src/domain/statement.ts'
+import { balanceFor, spentBy, validateLedger } from '../src/domain/finance.ts'
+import { reconciliationInput } from '../src/domain/reconciliation.ts'
+import { commitStatement, importTransaction, matchedStatementTransfer, parseStatement, possibleImportDuplicate, savedStatementIds, type ImportRow, type ScanWord } from '../src/domain/statement.ts'
 
 const word = (text: string, x: number, y: number, ink?: ScanWord['ink']): ScanWord =>
   ({ text, x, y, height: 0.03, confidence: 95, ink })
@@ -87,4 +88,68 @@ test('statement import validates categories, covers both sides of transfers and 
   assert.equal(transfer.type, 'transfer')
   assert.equal(transfer.type === 'transfer' && transfer.fromAccountId, 'bank')
   assert.equal(possibleImportDuplicate(transfer, ledger.transactions, 'cash'), true)
+})
+
+const matchDay = '2026-12-04'
+const matchAmount = 150_000
+const debit: ImportRow = {
+  date: matchDay, amount: String(matchAmount), direction: 'expense', type: 'expense', category: 'makan', counterparty: '',
+  note: 'Top up', observed: '', uncertain: false, included: true, allowDuplicate: false, key: 0,
+}
+const credit: ImportRow = { ...debit, direction: 'income', type: 'income', category: 'gaji' }
+const debitId = 'statement:bank:BCA:debit:0'
+const creditId = 'statement:digital:GoPay:credit:0'
+
+test('matching either import order retains both row IDs and converts the recorded side once', () => {
+  for (const order of [
+    { first: debit, firstId: debitId, firstAccount: 'bank', second: credit, secondId: creditId, secondAccount: 'digital' },
+    { first: credit, firstId: creditId, firstAccount: 'digital', second: debit, secondId: debitId, secondAccount: 'bank' },
+  ]) {
+    const ledger = { ...demoLedger(matchDay), transactions: [] }
+    const candidate = importTransaction(order.first, order.firstId, order.firstAccount, ledger, matchDay)!
+    const original = commitStatement(ledger, [{ tx: candidate, allowDuplicate: false }], order.firstAccount)
+    const fee = importTransaction({ ...debit, amount: '2500' }, 'statement:bank:BCA:debit:1', 'bank', ledger, matchDay)!
+    const pending = order.secondAccount === 'bank' ? [{ tx: fee, allowDuplicate: false }] : []
+    const matching = { day: matchDay, matches: [{ row: order.second, id: order.secondId, candidate }] }
+    const saved = validateLedger(commitStatement(original, pending, order.secondAccount, matching))
+    const transfer = saved.transactions.find(tx => tx.id === candidate.id)
+    assert.ok(transfer?.type === 'transfer')
+    assert.deepEqual([transfer.fromAccountId, transfer.toAccountId], ['bank', 'digital'])
+    assert.equal(saved.transactions.length, 1 + pending.length)
+    for (const [id, delta] of [['bank', -matchAmount - (pending.length ? 2500 : 0)], ['digital', matchAmount]] as const) {
+      const account = ledger.accounts.find(item => item.id === id)!
+      assert.equal(balanceFor(account, saved.transactions), account.openingBalanceIdr + delta)
+    }
+    assert.equal(spentBy(saved.transactions, 'makan', matchDay, matchDay), pending.length ? 2500 : 0)
+    const restored = validateLedger(JSON.parse(JSON.stringify(saved)))
+    assert.ok(savedStatementIds(restored.transactions).has(debitId) && savedStatementIds(restored.transactions).has(creditId))
+    assert.deepEqual(commitStatement(restored, pending, order.secondAccount, matching), saved)
+    assert.deepEqual(commitStatement(restored, [{ tx: candidate, allowDuplicate: true }], order.firstAccount), saved)
+  }
+})
+
+test('matching existing transfers preserves checkpoints and requires a distinct, current choice for each row', () => {
+  const base = demoLedger(matchDay)
+  const account = base.accounts.find(item => item.id === 'digital')!
+  const first = importTransaction({ ...debit, type: 'transfer', counterparty: 'digital' }, 'first', 'bank', base, matchDay)!
+  const second = { ...first, id: 'second', note: 'Second transfer' }
+  const data = { ...base, transactions: [first, second] }
+  assert.ok(matchedStatementTransfer(credit, creditId, account.id, data, matchDay, first))
+  assert.ok(matchedStatementTransfer(credit, creditId, account.id, data, matchDay, second))
+  assert.equal(matchedStatementTransfer(debit, debitId, account.id, data, matchDay, first), undefined)
+  assert.equal(matchedStatementTransfer({ ...credit, amount: '2500' }, creditId, account.id, data, matchDay, first), undefined)
+  assert.equal(matchedStatementTransfer({ ...credit, date: '2026-12-03' }, creditId, account.id, data, matchDay, first), undefined)
+  assert.equal(matchedStatementTransfer(credit, creditId, 'cash', data, matchDay, first), undefined)
+  const choice = { row: credit, id: creditId, candidate: second }
+  const secondRow = { ...choice, id: 'statement:digital:GoPay:credit:1' }
+  assert.throws(() => commitStatement(data, [], account.id, { day: matchDay, matches: [choice, secondRow] }), /pasangan/i)
+  assert.throws(() => commitStatement({ ...data, transactions: [first] }, [], account.id, { day: matchDay, matches: [choice] }), /pasangan/i)
+  assert.throws(() => commitStatement({ ...data, transactions: [first, { ...second, note: 'Edited' }] }, [], account.id,
+    { day: matchDay, matches: [choice] }), /pasangan/i)
+  const saved = validateLedger(commitStatement(data, [], account.id, {
+    day: matchDay, matches: [choice, { ...secondRow, candidate: first }],
+  }))
+  assert.deepEqual(saved.transactions.map(tx => tx.statementRowIds), [[secondRow.id], [creditId]])
+  assert.equal(reconciliationInput(account, saved.transactions, matchDay), reconciliationInput(account, data.transactions, matchDay))
+  assert.equal(matchedStatementTransfer(credit, creditId, account.id, saved, matchDay, saved.transactions[1]), undefined)
 })

@@ -516,6 +516,16 @@ Tambah baris manual|Add a row manually
 {ready} dari {selected} baris terpilih siap disimpan|{ready} of {selected} selected rows ready to save
 Simpan transaksi impor|Save imported transactions
 {count} transaksi impor tersimpan|{count} imported transactions saved
+{inserted} transaksi baru, {linked} baris ditautkan|{inserted} new transactions, {linked} rows linked
+Pasangan transfer|Transfer match
+Simpan sebagai baris terpisah|Save as a separate row
+Pasangan tidak tersedia|Match unavailable
+Pasangan transfer berubah. Pilih ulang sebelum menyimpan.|The transfer match changed. Select it again before saving.
+Baris akan ditautkan ke transfer yang sudah ada. Saldo tetap sama.|This row will link to an existing transfer. Balances stay the same.
+Pengeluaran lama akan menjadi transfer dan dikeluarkan dari Budget serta pengeluaran Cashflow.|The existing expense will become a transfer and be removed from Budget and Cashflow expenses.
+Pemasukan lama akan menjadi transfer dan dikeluarkan dari pemasukan Cashflow.|The existing income will become a transfer and be removed from Cashflow income.
+Tautan baris impor tidak valid.|Invalid statement row link.
+Tautan baris impor ganda.|Duplicate statement row link.
 Semua baris terpilih sudah tersimpan.|All selected rows are already saved.
 Data akun atau kategori berubah. Tinjau ulang draf.|An account or category changed. Review the draft again.
 Ada kemungkinan duplikat baru. Periksa dan konfirmasi barisnya.|Some new possible duplicates were found. Review and confirm their rows.

@@ -21,7 +21,7 @@ export type ManualTithe = { id: string; date: string; amountIdr: number; note: s
 export type Reconciliation = { date: string; balanceIdr: number; digest: string }
 export type Account = Appearance & { id: string; name: string; type: keyof typeof accountTypes; openingBalanceIdr: number; openingDate: string; isSavings: boolean; pockets?: Pocket[]; reconciliation?: Reconciliation }
 export type Category = Appearance & { id: string; name: string; type: 'income' | 'expense'; parentId?: string; archived?: boolean }
-type TransactionBase = { id: string; date: string; amountIdr: number; note: string }
+type TransactionBase = { id: string; date: string; amountIdr: number; note: string; statementRowIds?: string[] }
 export type Transaction = TransactionBase & (
   { type: 'income'; accountId: string; categoryId: string; tithe?: boolean; salaryAllocations?: SalaryAllocation[] } |
   { type: 'expense'; accountId: string; categoryId: string; titheIncomeId?: string; pocketId?: string } |
@@ -295,9 +295,18 @@ export function validateLedger(input: unknown): Ledger {
     requireValid(unique(data.favorites.map(item => JSON.stringify([item.accountId, item.categoryId]))), t("Terdapat favorit ganda."))
   }
   const transactions = new Map(data.transactions.map(item => [item.id, item]))
+  const statementRowIds = new Set(transactions.keys())
   for (const tx of data.transactions) {
     requireValid(isText(tx.id) && validDate(tx.date) && typeof tx.note === 'string'
       && Number.isSafeInteger(tx.amountIdr) && tx.amountIdr > 0, t("Tanggal atau nominal transaksi tidak valid."))
+    if (tx.statementRowIds !== undefined) {
+      requireValid(Array.isArray(tx.statementRowIds) && tx.statementRowIds.every(id => isText(id) && id.startsWith('statement:')),
+        t('Tautan baris impor tidak valid.'))
+      for (const id of tx.statementRowIds) {
+        requireValid(!statementRowIds.has(id), t('Tautan baris impor ganda.'))
+        statementRowIds.add(id)
+      }
+    }
     if (tx.type === 'transfer') {
       requireValid(tx.fromAccountId !== tx.toAccountId, t("Akun asal dan tujuan harus berbeda."))
       const from = accounts.get(tx.fromAccountId)

@@ -140,13 +140,15 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
         }
         if (editor.kind === 'transaction') {
           const type = read(form, 'type') as Transaction['type']
-          const base = { id: editor.item?.id ?? crypto.randomUUID(), amountIdr: parseMoney(read(form, 'amount'), 1), date: read(form, 'date'), note: read(form, 'note').trim() }
+          const id = editor.item?.id ?? crypto.randomUUID()
+          const prior = current.transactions.find(item => item.id === id)
+          const base = { id, amountIdr: parseMoney(read(form, 'amount'), 1), date: read(form, 'date'), note: read(form, 'note').trim(),
+            ...(prior?.statementRowIds ? { statementRowIds: prior.statementRowIds } : {}) }
           if (base.date > day) throw new Error(t("Tanggal transaksi maksimal hari ini."))
           let categoryId = read(form, 'category')
           let categories = current.categories
           const titheIncomeId = read(form, 'titheIncomeId')
           const pocketId = read(form, 'pocket')
-          const prior = current.transactions.find(item => item.id === base.id)
           if (editor.item && !prior) throw new Error(t('Transaksi sudah dihapus.'))
           if (type === 'expense' && titheIncomeId) {
             categoryId = titheCategory.id

@@ -4,6 +4,11 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 6 Desember 2026 WIB — Rekonsiliasi transfer saat impor
+
+- PP-026 menambah pemilihan pasangan transfer di tinjauan OCR. Konfirmasi dapat menautkan baris ke transfer lama atau mengubah sisi lama hasil OCR menjadi transfer. Biaya admin tetap terpisah dan kedua baris dikenali saat impor ulang.
+- Lulus delapan tes terarah, 40 tes suite penuh, build PWA dengan peringatan ukuran chunk, dan Chromium pada 320, 375, dan 1440 px. Uji browser mencakup OCR gambar sintetis, keyboard, penyimpanan offline, dan impor ulang. Perangkat fisik dan Preview belum diuji. Tidak ada migrasi database. [Rencana dan hasil tes](docs/TEST_PHASE_3_IMPORT.md)
+
 ### 6 Desember 2026 WIB — Posisi bintang nominal
 
 - Kembalikan tombol simpan nominal favorit ke kanan `000`. Build, 38 tes, dan regresi Chromium lulus pada salinan dev bersih. Build worktree gabungan masih terhambat perubahan komposisi saldo yang belum selesai.

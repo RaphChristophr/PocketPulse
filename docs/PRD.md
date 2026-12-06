@@ -94,6 +94,8 @@ Tinjau jumlah dan tanggal transaksi terhadap gambar. Koreksi hasil yang tidak pa
 
 Simpan baris terpilih setelah lengkap. Draf belum memengaruhi saldo, Budget, atau Cashflow. Baris yang telah diimpor dari gambar yang sama ditandai. Kemungkinan duplikat dari gambar lain atau catatan manual memerlukan konfirmasi per baris.
 
+Jika tanggal, nominal, dan arah cocok, pengguna dapat menautkan baris ke transfer yang sudah dicatat atau memasangkannya dengan sisi lawan yang sudah diimpor ke rekening lain. Jika ada beberapa pasangan, pengguna memilih transaksi yang sesuai sebelum menyimpan. Pengubahan pengeluaran atau pemasukan lama menjadi transfer mengeluarkannya dari perhitungan Budget dan Cashflow yang relevan. Biaya admin dicatat terpisah. Kedua baris tetap dikenali saat gambar diimpor ulang.
+
 ## Pembagian gaji
 
 Di **Pengaturan → Pembagian gaji**, tentukan rekening penerima, kategori pemasukan, dan tujuan berupa kantong di rekening tersebut. Setiap kantong menerima persentase dari nominal gaji sebelum Tithe atau nominal Rupiah tetap. Pengguna dapat mematikan aturan dan mempertahankan pengaturannya.

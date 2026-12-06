@@ -731,6 +731,8 @@ p { line-height: 1.5; }
 .statement-row { display: grid; gap: var(--space-sm); padding: var(--space-md); min-width: 0; border: 1px solid var(--line); border-radius: var(--control); }
 .statement-row legend { font-weight: 680; padding-inline: var(--space-xs); }
 .statement-check { align-items: center; min-height: 44px; }
+.statement-match { display: grid; gap: var(--space-xs); min-width: 0; }
+.statement-match select { min-height: 44px; }
 .statement-add { justify-self: start; }
 .statement-footer { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line); padding: var(--space-sm) var(--space-lg); }
 .statement-footer .dialog-actions { flex-wrap: wrap; margin-top: var(--space-sm); }

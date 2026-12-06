@@ -90,6 +90,7 @@ Kategori dengan `archived: true` tetap tersimpan dengan ID yang sama. Riwayat da
 
 - Foto, hasil OCR mentah, dan draf berada di memori perangkat saat peninjauan. Simpan hanya record transaksi yang disetujui. Nominal tetap Rupiah utuh dan transfer tetap satu record dengan dua akun.
 - ID transaksi impor berasal dari akun, format, hash SHA-256 file, dan posisi baris. Saat menyimpan batch, baca snapshot terbaru lalu lewati ID yang sudah ada. Cocokkan kemungkinan duplikat lain berdasarkan akun, tanggal, nominal dan arah, termasuk kedua sisi transfer. Kemungkinan duplikat dapat disimpan dengan konfirmasi.
+- Saat pasangan dikonfirmasi, pertahankan ID transaksi lama dan simpan ID baris tambahan di `statementRowIds`. Pencocokan memakai tanggal dan nominal yang sama, dua akun berbeda, serta arah yang saling melengkapi. Jika transaksi lama dikategorikan dari OCR, pengubahan ke transfer menghapus kategori lama. Transaksi dengan alokasi gaji, alokasi atau pembayaran Tithe, atau pengeluaran dari kantong tidak memenuhi syarat untuk pengubahan lewat impor. Pencocokan memeriksa ulang pasangan dalam operasi simpan yang sama. Tautan disertakan dalam backup dan snapshot ledger. Menautkan ke transfer yang sudah ada tidak mengubah pencocokan saldo.
 - Seluruh batch melewati validasi akun, kategori, tanggal, dan saldo pada satu transaksi IndexedDB. Model OCR di-cache secara lokal. Rujuk [keputusan pemrosesan OCR](decisions/2026-12-04-ocr-mutasi-lokal.md).
 
 ### Aturan pembagian gaji
