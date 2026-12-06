@@ -16,4 +16,6 @@ PocketPulse menggantikan catatan keuangan di Notes dengan pencatatan cepat dari 
 - [Changelog](../CHANGELOG.md) mencatat riwayat PocketPulse, fitur per versi, dan pembaruan di Preview.
 - [Checklist setelah perubahan dev](DEV_RELEASE_CHECKLIST.md) menjelaskan langkah GitHub, Supabase, dan Vercel setelah pekerjaan siap.
 - [Panduan deploy manual](MANUAL_DEPLOY.md) berisi langkah dan perintah untuk deploy sendiri ke Supabase dev dan Vercel Preview.
+- [Checklist verifikasi PP-021, PP-004, dan PP-016](VERIFIKASI_PP-021_PP-004_PP-016.md) memandu pengujian sinkronisasi, akun, dan pengingat di lingkungan dev.
 - [Panduan Codex](../AGENTS.md) menetapkan cara chat baru membaca konteks dan mencatat perkembangan.
+- [Prompt setup dokumentasi proyek baru](NEW_PROJECT_DOCS_PROMPT.md) adalah templat untuk menyiapkan sistem dokumentasi Markdown di repo lain.
