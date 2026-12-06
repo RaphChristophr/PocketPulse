@@ -34,29 +34,13 @@ Deskripsi, batasan, dan kriteria penerimaan tiap item disimpan di sini. Gunakan 
 
 Contoh uji: satu debit BCA Rp150.000 dibagi menjadi Makan Rp90.000 dan Rumah tangga Rp60.000. Riwayat menampilkan satu transaksi yang cocok dengan mutasi bank. Saldo dan total pengeluaran Cashflow menghitung Rp150.000 sekali. Setiap kategori memakai bagiannya untuk budget yang berlaku. Saat pembagian dikoreksi menjadi Rp80.000 dan Rp70.000, kedua budget ikut berubah sementara total pembayaran tetap Rp150.000. Validasi kebutuhan dengan beberapa struk campuran sebelum menetapkan prioritas implementasi.
 
-## Tutorial penggunaan PocketPulse
+## Panduan fitur PocketPulse
 
 <a id="pp-034"></a>
 
-**Rancangan 5 Desember 2026 (WIB).** Pengguna baru selesai belajar ketika ia bisa mencatat satu pengeluaran, menemukan catatannya, dan menjelaskan perubahan saldo serta sisa budget. Pengguna lama bisa langsung mencari cara menyelesaikan satu tugas.
+Buka **Pengaturan → Panduan fitur** untuk melihat fitur PocketPulse, kegunaan masing-masing, dan langkah menjalankannya. Susun topik berdasarkan tugas, dari mencatat transaksi dan memeriksa saldo hingga backup. Gunakan nama kontrol yang benar, contoh singkat, serta tautan ke layar terkait jika tersedia. Jelaskan syarat fitur cloud dan opsi yang hanya muncul pada kondisi tertentu.
 
-### Pengalaman pertama
-
-- Tawarkan **Coba tutorial** sekali dari Ringkasan bersama pilihan **Nanti**. Sediakan **Pengaturan → Panduan penggunaan** untuk membuka topik, melanjutkan, atau mengulang latihan kapan saja. Jika dimulai dari ruang pribadi, beri tahu bahwa latihan memakai ruang contoh dan sediakan jalan kembali ke ruang asal.
-- **Latihan 1 dari 3 · Catat makan siang.** Di ruang contoh, arahkan pengguna ke tombol **+**. Minta ia memilih Pengeluaran, mengisi Rp25.000, memilih Makan dan Tunai, lalu mengetuk Simpan. Siapkan contoh dengan saldo Tunai dan jatah Makan yang cukup pada periode latihan.
-- **Latihan 2 dari 3 · Temukan catatannya.** Gunakan pintasan Riwayat sesudah simpan. Minta pengguna menemukan pengeluaran tadi lewat nominal, kategori, dan sumber dananya. Jika isian berbeda, tawarkan koreksi pada transaksi yang sama.
-- **Latihan 3 dari 3 · Baca hasilnya.** Tunjukkan saldo Tunai dan sisa jatah Makan sebelum dan sesudah transaksi. Dengan pengeluaran Rp25.000, keduanya turun Rp25.000. Akhiri dengan pilihan **Kembali ke Ringkasan** atau **Pelajari fitur lain**.
-
-### Panduan per fitur dan tampilan
-
-- Susun topik berdasarkan pertanyaan pengguna. **Bagaimana mulai dengan saldo sendiri?** membahas sumber dana dan saldo awal. **Ke mana uang saya pergi?** membahas Riwayat, Budget, dan Cashflow. **Bagaimana menyisihkan uang?** membahas kantong, Goals, dan Tithe bila tersedia. **Kenapa saldo berbeda?** membahas pencocokan saldo dan pemeriksaan draf OCR. **Bagaimana menjaga catatan?** membahas backup, akun, sinkronisasi, dan perbedaan ruang lokal dengan demo. Setiap topik berisi satu contoh, langkah dengan nama tombol aktual, dan hasil yang bisa diperiksa.
-- Di HP, tampilkan satu instruksi singkat dekat tindakan yang sedang dipelajari. Gunakan nomor langkah serta teks dan ikon untuk menunjuk kontrol. Sisakan ruang untuk keyboard dan tombol Simpan. Di desktop, letakkan instruksi di samping area kerja. Sediakan **Keluar dari latihan** pada setiap langkah, kembalikan fokus ke pemicu, dan simpan progres agar pengguna bisa melanjutkan.
-
-### Tahapan dan kriteria penerimaan
-
-1. Cocokkan naskah dan label Indonesia/English dengan layar yang tersedia. Prioritaskan latihan transaksi dan panduan memulai ruang pribadi. Siapkan rancangan HP dan desktop untuk langkah input, hasil, dan keluar di tengah latihan.
-2. Uji prototipe dengan pengguna yang baru mengenal PocketPulse. Amati apakah ia dapat menyimpan satu transaksi, menemukannya di Riwayat, dan menjelaskan dua angka yang berubah tanpa arahan fasilitator. Perbaiki langkah tempat pengguna salah memilih atau berhenti.
-3. Uji **Nanti**, lanjut setelah aplikasi dibuka ulang, ulang latihan, navigasi keyboard, dan panduan dasar saat offline. Verifikasi bahwa mengulang atau membatalkan latihan tidak menggandakan pengeluaran latihan atau menyentuh catatan pribadi. Setelah alur dasar lolos, tambahkan panduan per fitur di atas. Rujuk [ruang demo](#pp-005) dan [rencana Pengaturan](#pp-032).
+Panduan tersedia dalam Bahasa Indonesia dan English, dapat dibuka saat offline, dan mengikuti tema aplikasi. Pengguna dapat menemukan dan membuka topik dengan sentuhan atau keyboard. Panduan bersifat referensi yang bisa dibaca kapan saja. [Rencana tes](TEST_PHASE_4_GUIDE.md)
 
 ## Desain halaman Masuk dan Buat akun
 

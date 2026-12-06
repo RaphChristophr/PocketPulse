@@ -621,6 +621,7 @@ Aktif|On
 Nonaktif|Off
 Sinkronisasi|Sync
 Preferensi|Preferences
+Panduan fitur|Feature guide
 Keuangan|Finances
 Data dan sinkronisasi|Data and sync
 Bagian pengaturan|Settings sections

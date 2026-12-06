@@ -17,9 +17,8 @@ Tracker ini adalah sumber status PM. Deskripsi, batasan, riset, dan kriteria pen
 | PP-004 | Pendaftaran akun email dan Google                   | Blocked  | P0        | Production Core           | [Deskripsi](BACKLOG.md#pp-004) |
 | PP-016 | Pengingat mencatat transaksi setiap malam           | Blocked  | P1        | Release 1.2               | [Deskripsi](BACKLOG.md#pp-016) |
 | PP-033 | Desain halaman Masuk dan Buat akun                  | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-033) |
-| PP-034 | Tutorial penggunaan PocketPulse                     | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-034) |
 | PP-035 | Bagi satu pengeluaran ke beberapa kategori          | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-035) |
-| PP-003 | Transaksi berulang dan tagihan sebelum gajian       | Proposed | P3        | Setelah penggunaan stabil | [Deskripsi](BACKLOG.md#pp-003) |
+| PP-003 | Transaksi berulang dan tagihan sebelum gajian       | Deferred | P3        | Setelah penggunaan stabil | [Deskripsi](BACKLOG.md#pp-003) |
 
 ## Rencana fase pengembangan — 6 Desember 2026 WIB
 
@@ -27,8 +26,8 @@ Urutan ini dipakai untuk pengembangan di `dev`. Fase 1 selesai diverifikasi pada
 
 1. **Pengaturan dan preferensi.** [PP-032](BACKLOG.md#pp-032) menyusun navigasi Pengaturan, profil, dan akses backup. Lanjutkan [PP-028](BACKLOG.md#pp-028) di halaman itu sambil memastikan alokasi Tithe lama tetap bisa diselesaikan saat sakelar mati.
 2. **Pencatatan dan komposisi saldo.** [PP-015](BACKLOG.md#pp-015) merapikan form Catat transaksi. [PP-013](BACKLOG.md#pp-013) menetapkan pola tampilan saldo per sumber dana, lalu [PP-010](BACKLOG.md#pp-010) memakai pola yang sama untuk panel kantong di Goals.
-3. **Rekonsiliasi impor dan transaksi lanjutan.** Mulai [PP-026](BACKLOG.md#pp-026) setelah impor stabil. Untuk [PP-035](BACKLOG.md#pp-035), validasi kebutuhan dengan struk campuran sebelum memutuskan perubahan model data dan budget. Masukkan [PP-003](BACKLOG.md#pp-003) setelah penggunaan harian, pencocokan saldo, dan impor stabil.
-4. **Masuk dan panduan penggunaan.** Kerjakan [PP-033](BACKLOG.md#pp-033) setelah alur hosted PP-004 terverifikasi. Susun [PP-034](BACKLOG.md#pp-034) setelah alur pencatatan dan navigasi yang diajarkan stabil. Fase ini dapat dijadwalkan terpisah dari fase transaksi lanjutan.
+3. **Rekonsiliasi impor dan transaksi lanjutan.** Mulai [PP-026](BACKLOG.md#pp-026) setelah impor stabil. Untuk [PP-035](BACKLOG.md#pp-035), validasi kebutuhan dengan struk campuran sebelum memutuskan perubahan model data dan budget. [PP-003](BACKLOG.md#pp-003) ditunda atas arahan pengguna karena belum dibutuhkan.
+4. **Masuk dan panduan penggunaan.** Kerjakan [PP-033](BACKLOG.md#pp-033) setelah alur hosted PP-004 terverifikasi. [PP-034](BACKLOG.md#pp-034) menyediakan referensi fitur dari Pengaturan. Fase ini dapat dijadwalkan terpisah dari fase transaksi lanjutan.
 
 PP-004, PP-021, dan PP-016 dijeda atas arahan pengguna. Lanjutkan dari [checklist verifikasi cloud](VERIFIKASI_PP-021_PP-004_PP-016.md) saat jeda dicabut. PP-004 dan PP-021 tetap gate Production Core.
 
@@ -64,3 +63,4 @@ PP-004, PP-021, dan PP-016 dijeda atas arahan pengguna. Lanjutkan dari [checklis
 | PP-013 | Halaman Sumber dana dan komposisi saldo             | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-013) |
 | PP-010 | Penyegaran panel Kantong dana di Goals              | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-010) |
 | PP-026 | Cocokkan dua sisi transfer saat impor               | Done        | P2        | Setelah impor stabil      | [Deskripsi](BACKLOG.md#pp-026) |
+| PP-034 | Panduan fitur PocketPulse                            | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-034) |

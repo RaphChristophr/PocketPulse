@@ -1,10 +1,11 @@
 import { getLanguage, setLanguage, t } from './domain/language.ts'
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Briefcase, ChevronLeft, ChevronRight, Cloud, Database, Download, FileUp, Gift, Languages, Moon, Plus, Smartphone, Tags, Wallet } from 'lucide-react'
+import { Bell, BookOpen, Briefcase, ChevronLeft, ChevronRight, Cloud, Database, Download, FileUp, Gift, Languages, Moon, Plus, Smartphone, Tags, Wallet } from 'lucide-react'
 import { accountTypes, categoryLabel, today, transactionNames, validateLedger, type Ledger } from './domain/finance.ts'
 import { titheCategory, titheEnabled } from './domain/tithe.ts'
 import { CloudProfile, CloudSettings } from './CloudSettings'
 import type { Commit, Editor } from './Editors'
+import { FeatureGuide } from './FeatureGuide'
 import { exportRecords } from './Pages'
 import { ReminderSettings } from './ReminderSettings'
 import { SalarySettings } from './SalarySettings'
@@ -34,6 +35,7 @@ export function Settings({ data, save, edit, notify, install, installed, account
       { id: 'bahasa', label: 'Bahasa', icon: Languages, value: getLanguage() === 'en' ? 'English' : 'Bahasa Indonesia' },
       { id: 'tema', label: 'Tema', icon: Moon, value: t(theme === 'system' ? 'Ikuti perangkat' : theme === 'dark' ? 'Gelap' : 'Terang') },
       ...(account ? [{ id: 'pengingat', label: 'Pengingat harian', icon: Bell }] : []),
+      { id: 'panduan', label: 'Panduan fitur', icon: BookOpen },
       { id: 'akses', label: 'Akses dari HP', icon: Smartphone, value: installed ? t("Terpasang") : undefined },
     ] },
     { title: "Keuangan", items: [
@@ -125,6 +127,7 @@ export function Settings({ data, save, edit, notify, install, installed, account
               </div>
             </>}
         </section>}
+        {selected === 'panduan' && <FeatureGuide />}
         {selected === 'bahasa' && <section className="panel data-panel">
           <Select label={t('Bahasa')} value={getLanguage()} onChange={event => setLanguage(event.target.value === 'en' ? 'en' : 'id')}>
             <option value="id">Bahasa Indonesia</option><option value="en">English</option>
