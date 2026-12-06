@@ -259,9 +259,12 @@ export function AmountInput({ name, label, initial, signed = false, autoFocus, o
         update(raw && raw !== '-' ? raw + '000' : '0')
         box.current?.focus()
       }}>000</button>
+      {onFavoritesChange && <button type="button" className="amount-favorite-save" disabled={favoritesBusy || !canFavorite || validFavorites.includes(amount)}
+        aria-label={t('Simpan nominal favorit')} title={t('Simpan nominal favorit')} aria-busy={favoritesBusy}
+        onClick={() => void changeFavorites([...validFavorites, amount])}><Star size={17} aria-hidden="true" fill={validFavorites.includes(amount) ? 'currentColor' : 'none'} /></button>}
     </div>
     {error && <p id={errorId} className="form-error" role="alert">{error}</p>}
-    {(validFavorites.length > 0 || onFavoritesChange) && <div role="group" aria-label={t('Nominal favorit')}
+    {validFavorites.length > 0 && <div role="group" aria-label={t('Nominal favorit')}
       className="amount-favorites">
       {validFavorites.map(value => <span key={value} className="amount-favorite" data-selected={amount === value}>
         <button type="button" className="amount-favorite-value" aria-pressed={amount === value} onClick={() => {
@@ -272,9 +275,6 @@ export function AmountInput({ name, label, initial, signed = false, autoFocus, o
           aria-label={`${t('Hapus nominal favorit')}: ${groupedAmount(String(value), language)}`}
           onClick={() => void changeFavorites(validFavorites.filter(item => item !== value))}><X size={13} aria-hidden="true" /></button>}
       </span>)}
-      {onFavoritesChange && <button type="button" className="amount-favorite-save" disabled={favoritesBusy || !canFavorite || validFavorites.includes(amount)}
-        aria-label={t('Simpan nominal favorit')} title={t('Simpan nominal favorit')} aria-busy={favoritesBusy}
-        onClick={() => void changeFavorites([...validFavorites, amount])}><Star size={17} aria-hidden="true" fill={validFavorites.includes(amount) ? 'currentColor' : 'none'} /></button>}
     </div>}
     {favoritesError && <p className="danger-text" role="alert">{favoritesError}</p>}
   </div>

@@ -4,6 +4,10 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 6 Desember 2026 WIB — Posisi bintang nominal
+
+- Kembalikan tombol simpan nominal favorit ke kanan `000`. Build, 38 tes, dan regresi Chromium lulus pada salinan dev bersih. Build worktree gabungan masih terhambat perubahan komposisi saldo yang belum selesai.
+
 ### 6 Desember 2026 WIB — Penyempurnaan panel nominal
 
 - Satukan penanda Rupiah, angka, dan pintasan `000` dalam satu bingkai. Perbesar angka dan gunakan garis utuh pada tombol simpan nominal favorit.

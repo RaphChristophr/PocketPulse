@@ -564,27 +564,28 @@ p { line-height: 1.5; }
   font-size: clamp(1.375rem, 5vw, 2rem);
   text-align: start;
 }
-.transaction-amount .money-input button {
+.transaction-amount .money-input > button {
   flex: none;
   min-width: 44px;
   min-height: 44px;
   padding-inline: var(--space-sm);
   border-color: transparent;
   border-inline-start-color: var(--line);
-  border-radius: 0 calc(var(--control) - var(--space-xs)) calc(var(--control) - var(--space-xs)) 0;
+  border-radius: 0;
   background: var(--wash);
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
-.transaction-amount .money-input button:hover { background: var(--accent-light); }
+.transaction-amount .money-input > button:last-child {
+  border-start-end-radius: calc(var(--control) - var(--space-xs));
+  border-end-end-radius: calc(var(--control) - var(--space-xs));
+}
+.transaction-amount .money-input > button:hover:not(:disabled) { background: var(--accent-light); }
+.transaction-amount .money-input > .amount-favorite-save { width: 44px; }
+.transaction-amount .money-input > .amount-favorite-save:disabled { color: var(--muted); }
 .transaction-amount .amount-favorites { justify-content: start; gap: var(--space-sm); }
 .transaction-amount .amount-favorites button { min-height: 44px; }
-.transaction-amount :is(.amount-favorite-remove, .amount-favorite-save) { width: 44px; margin: 0; }
-.transaction-amount .amount-favorite-save {
-  border: 1px solid var(--control-line);
-  background: var(--paper);
-}
-.transaction-amount .amount-favorite-save:disabled { background: var(--wash); }
+.transaction-amount .amount-favorite-remove { width: 44px; margin: 0; }
 .transaction-transfer { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--space-sm); align-items: end; }
 .transaction-transfer .transfer-direction { margin-block-end: 14px; color: var(--muted); }
 .favorite-label { flex-basis: 100%; color: var(--muted); font-size: .875rem; }
@@ -753,9 +754,9 @@ p { line-height: 1.5; }
 .account-overview-body dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .overview-balance-total { grid-column: 1 / -1; }
 .overview-balance-total dd { font-size: 1.45rem; }
+.account-overview-balance .fund-breakdown { margin-top: var(--space-sm); }
 .account-overview-balance .button, .overview-history-link { margin-top: var(--space-md); }
-.account-overview-pockets { display: grid; gap: var(--space-sm); padding: 0; margin: 0; list-style: none; }
-.account-overview-pockets li, .overview-goal > span { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); overflow-wrap: anywhere; }
+.overview-goal > span { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); overflow-wrap: anywhere; }
 .overview-goal { display: grid; gap: var(--space-sm); margin-block: var(--space-sm); }
 .overview-goal:hover { border-color: var(--accent); }
 .reconcile-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
