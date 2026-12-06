@@ -4,6 +4,10 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 6 Desember 2026 WIB — Rencana fase pengembangan
+
+- Catat empat fase untuk sepuluh usulan backlog. Jeda PP-004, PP-021, dan PP-016. PP-004 dan PP-021 tetap menjadi gate Production Core.
+
 ### 5 Desember 2026 WIB — Verifikasi Supabase dev
 
 - PP-021 dan PP-004 lulus uji SQL dengan data sementara yang di-rollback. Pembaruan dengan revisi yang sesuai berhasil, revisi lama mengubah nol baris, dan akun kedua tidak bisa membaca atau memperbarui ledger pertama. Auth hosted mengaktifkan email, Google, pendaftaran, dan konfirmasi email. Pengiriman SMTP, reset, login serta penautan Google, pergantian akun, dan sinkronisasi lewat dua perangkat masih menunggu uji PWA.

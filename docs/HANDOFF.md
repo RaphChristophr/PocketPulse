@@ -1,9 +1,10 @@
 # Handoff PocketPulse
 
-Keadaan per 5 Desember 2026 (WIB), branch `dev`.
+Keadaan per 6 Desember 2026 (WIB), branch `dev`.
 
 - **Fitur terakhir.** Ikon pin kembali ke samping saldo pada baris sumber dana. Baris dan kartu sematan membuka overview akun. Sinkronisasi memeriksa perubahan cloud saat aplikasi aktif kembali. Pengunjung tetap dapat memulai ruang pribadi dari Ringkasan tanpa akun.
-- **Fokus sekarang.** Aktivasi email dan Google di Supabase hosted, pengingat terjadwal, serta pengujian sinkronisasi dua perangkat.
+- **Fokus sekarang.** Rencana empat fase pengembangan berikutnya dicatat di [tracker](BACKLOG_TRACKER.md#rencana-fase-pengembangan--6-desember-2026-wib). Fase pertama yang diusulkan mencakup Pengaturan dan preferensi. Implementasi menunggu pilihan fase.
+- **Verifikasi cloud dijeda.** PP-004, PP-021, dan PP-016 dijeda atas arahan pengguna. PP-004 dan PP-021 tetap gate Production Core. Langkah di bawah menjadi titik lanjut saat pekerjaan ini dibuka kembali.
 - **Tes aplikasi terakhir.** Pada 5 Desember, 35 tes, build lokal, dan build dengan konfigurasi cloud dummy lulus. Pada 4 Desember, Chromium pada 320 dan 1440 px memverifikasi sematan, penyimpanan setelah muat ulang, navigasi ke overview, dan fokus keyboard. Dua profil browser dengan Supabase simulasi memverifikasi edit offline, sinkronisasi saat kembali online dan aktif, penghapusan, serta konflik. PP-021 masih menunggu pengujian Supabase dev pada dua perangkat.
 - **PP-021 dan PP-004.** Uji SQL pada Supabase dev dengan dua identitas sementara dan rollback lulus. Pemilik dapat menulis ledger, revisi lama mengubah nol baris, dan akun kedua tidak dapat membaca atau memperbarui ledger pertama. Auth hosted mengaktifkan email, Google, pendaftaran, dan konfirmasi email. Berikutnya uji pengiriman SMTP, konfirmasi, reset, login Google, penautan identitas dan pergantian akun melalui PWA. Uji sinkronisasi offline, hapus, dan konflik pada dua perangkat fisik masih terbuka.
 - **PP-016.** Fungsi `nightly-reminders` v1 aktif. GET menghasilkan 503 dengan kunci publik kosong. POST tanpa otorisasi menghasilkan 401. Ekstensi `pg_cron` dan `pg_net` aktif. URL proyek dev di Vault sudah benar. Pasang pasangan VAPID dan secret Cron pada Edge Function melalui pengelola secrets, lalu simpan nilai Cron yang sama di Vault sebagai `pocketpulse_cron_secret`. Ulangi GET, pasang jadwal 20.00 WIB, lalu cek log dan penerimaan di HP. Saat diperiksa, belum ada job pengingat. [Panduan deploy](MANUAL_DEPLOY.md)
