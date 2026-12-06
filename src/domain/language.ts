@@ -598,6 +598,28 @@ Terapkan pembagian gaji|Apply salary allocation
 Pertahankan alokasi gaji|Keep salary allocation
 Sisa gaji ke Dana Bebas|Salary remaining as free funds
 Alokasi gaji sebelumnya akan dibatalkan.|The previous salary allocation will be reversed.
+Profil akun|Account profile
+Akun tanpa email|Account without email
+Aktif|On
+Nonaktif|Off
+Sinkronisasi|Sync
+Preferensi|Preferences
+Keuangan|Finances
+Data dan sinkronisasi|Data and sync
+Bagian pengaturan|Settings sections
+Terpasang|Installed
+Tersimpan di perangkat ini|Stored on this device
+Kembali ke Pengaturan|Back to Settings
+Aktifkan alokasi Tithe baru|Enable new tithe allocations
+Alokasi lama tetap bisa dilihat, dikoreksi, dan dibayar.|You can still view, edit, and pay existing allocations.
+Alokasi Tithe baru sedang nonaktif.|New tithe allocations are disabled.
+Pengaturan Tithe|Tithe settings
+Belum ada alokasi Tithe.|There are no tithe allocations yet.
+Alokasi manual sudah dihapus.|The manual allocation has been deleted.
+Keluar dari perangkat ini|Sign out on this device
+Ada perubahan yang belum tersinkron. Sinkronkan sebelum keluar.|Some changes haven’t synced. Sync them before signing out.
+Ada perubahan yang belum tersinkron. Sambungkan perangkat untuk menyinkronkan sebelum keluar.|Some changes haven’t synced. Reconnect the device to sync before signing out.
+Buka sinkronisasi|Open sync settings
 `.trim().split('\n').map(line => line.split('|') as [string, string]))
 
 export function t(source: string, params?: Record<string, string | number>, selected = getLanguage()) {

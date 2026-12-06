@@ -306,7 +306,7 @@ Pengguna bisa memanfaatkan sebagian atau seluruh sisa jatah belanja. Rujuk [atur
 
 <a id="pp-027"></a>
 
-- <a id="pp-028"></a> **Sakelar Tithe di Pengaturan.** Usulan perilaku saat nonaktif adalah menyembunyikan pilihan Tithe pada pemasukan baru dan menonaktifkan tambah alokasi manual. Riwayat dan penyelesaian alokasi lama tetap bisa diakses. Uji matikan, buka ulang PWA, bayar alokasi lama, dan aktifkan kembali. Rujuk [aturan di PRD](PRD.md#pengaturan-tithe--rencana) dan [penyimpanan preferensi](DATA_MODEL.md#preferensi-tithe--rencana).
+- <a id="pp-028"></a> **Sakelar Tithe di Pengaturan.** Saat nonaktif, sembunyikan pilihan Tithe pada pemasukan tanpa alokasi dan cegah penambahan alokasi manual baru. Riwayat dan penyelesaian alokasi lama tetap bisa diakses. Uji matikan, buka ulang PWA, bayar alokasi lama, dan aktifkan kembali. Rujuk [aturan di PRD](PRD.md#pengaturan-tithe) dan [penyimpanan preferensi](DATA_MODEL.md#preferensi-tithe).
 
 - **Tambah alokasi manual.** Di Budget Tithe, pengguna dapat memasukkan nominal sendiri, tanggal, dan catatan opsional, termasuk ketika tidak ada pemasukan baru. Tampilkan asal **Manual** atau **10% pemasukan** pada riwayat. Keduanya masuk total alokasi dan bisa dipilih saat mencatat pembayaran.
 - **Contoh uji.** Gaji Rp5 juta menghasilkan alokasi Rp500.000 saat opsi 10% dicentang. Tambahan manual Rp100.000 membuat total alokasi Rp600.000. Jika alokasi manual dibayar Rp40.000, sisanya Rp60.000 dan total belum dibayar Rp560.000. Saldo rekening berkurang Rp40.000 saat pembayaran dicatat.

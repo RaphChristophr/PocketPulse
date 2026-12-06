@@ -42,3 +42,13 @@ test('status transaksi memerlukan versi yang sama dalam snapshot tersinkron', ()
   assert.equal(hasSyncedTransaction(initial, { ...transaction, note: 'Belum dikirim' }), false)
   assert.equal(hasSyncedTransaction(initial, transaction), true)
 })
+
+test('perangkat dengan ledger kosong lama dapat menarik snapshot, perubahan Tithe tetap tersinkron', () => {
+  const oldEmpty = emptyLedger()
+  delete oldEmpty.titheEnabled
+  assert.equal(syncDirection(oldEmpty, undefined, baseline), 'pull')
+  assert.equal(syncDirection({ ...emptyLedger(), titheEnabled: true }, undefined, baseline), 'conflict')
+  const changed = { ...initial, titheEnabled: false }
+  assert.equal(syncDirection(changed, baseline, baseline), 'push')
+  assert.equal(syncDirection(initial, baseline, { revision: 'B', ledger: changed }), 'pull')
+})

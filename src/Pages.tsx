@@ -1,20 +1,14 @@
-import { getLanguage, setLanguage, t } from './domain/language.ts'
+import { t } from './domain/language.ts'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileUp, ListFilter, Plus, Search, Smartphone, X } from 'lucide-react'
-import { accountTypes, addDays, addMonths, balanceFor, budgetRows, categoryContains, categoryLabel, csv, monthlyLimitsToCopy, originalBudgetOverage, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, spentBy, today, transactionNames, transactionTouchesAccount, validateLedger, type Ledger, type Segment } from './domain/finance.ts'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ListFilter, Plus, Search, X } from 'lucide-react'
+import { accountTypes, addDays, addMonths, balanceFor, budgetRows, categoryContains, categoryLabel, csv, monthlyLimitsToCopy, originalBudgetOverage, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, spentBy, today, transactionNames, transactionTouchesAccount, type Ledger, type Segment } from './domain/finance.ts'
 import { TransactionRow } from './Dashboard'
 import { reconciliationDigest, reconciliationInput } from './domain/reconciliation.ts'
 import { type Commit, type Editor } from './Editors'
-import { AmountInput, download, Empty, Glyph, Select } from './ui'
+import { AmountInput, Empty, Glyph, Select } from './ui'
 import { Tithe } from './Tithe'
-import { SalarySettings } from './SalarySettings'
 import { StatementImport } from './StatementImport'
 import { titheCategory } from './domain/tithe.ts'
-import { ReminderSettings } from './ReminderSettings'
-import { CloudSettings } from './CloudSettings'
-import type { CloudAccount } from './storage/cloud.ts'
-import type { CloudSync } from './useCloudSync'
-import { getTheme, setTheme } from './theme'
 
 type FilterOption = { id: string; name: string; icon: ReactNode; detail?: string }
 
@@ -385,79 +379,4 @@ export function exportRecords(data: Ledger, kind: 'transactions' | 'weekly' | 'm
   for (const { start, segment } of data.budgetTransfers ?? []) if (!segment) periods.add(start)
   return csv([[t("Awal periode"), t("Akhir periode"), ...columns],
     ...[...periods].flatMap(start => budgetRows(data, start).map(row => [start, periodEnd(start), ...amounts(row)]))])
-}
-
-export function Settings({ data, save, edit, notify, install, installed, account, cloudSync, demoWorkspace, startPersonal }: {
-  data: Ledger; save: Commit; edit: (editor: Editor) => void; notify: (message: string) => void;
-  install: (() => void) | undefined; installed: boolean; account?: CloudAccount; cloudSync: CloudSync; demoWorkspace: boolean;
-  startPersonal: () => Promise<void>;
-}) {
-  const upload = useRef<HTMLInputElement>(null)
-  const [restoring, setRestoring] = useState(false)
-  const [theme, updateTheme] = useState(getTheme)
-  async function restore(file?: File) {
-    if (!file) return
-    setRestoring(true)
-    try {
-      const backup = validateLedger(JSON.parse(await file.text()))
-      if (!window.confirm(t("Ganti catatan yang ada dengan isi backup ini?"))) return
-      await save(() => backup)
-      notify(t("Backup berhasil dipulihkan"))
-    } catch (error) { notify(error instanceof Error ? error.message : t("Backup tidak dapat dibaca.")) }
-    finally { setRestoring(false) }
-  }
-  return <>
-    <div className="page-title"><div><h1>{t("Pengaturan")}</h1><p>{t("Kelola tampilan akun, kategori, dan data PocketPulse.")}</p></div></div>
-    {data.demo && !demoWorkspace && <section className="demo-settings"><div><strong>{t("Data contoh")}</strong><p>{t("Coba alur PocketPulse atau mulai dengan catatan kosong.")}</p></div>
-      <button className="button primary" onClick={() => void startPersonal()}>{t("Mulai ruang pribadi")}</button></section>}
-    <div className="settings-grid">
-      <section className="panel data-panel settings-grid">
-        <Select label={t('Bahasa')} value={getLanguage()} onChange={event => setLanguage(event.target.value === 'en' ? 'en' : 'id')}>
-          <option value="id">Bahasa Indonesia</option><option value="en">English</option>
-        </Select>
-        <Select label={t('Tema')} value={theme} onChange={event => {
-          const value = event.target.value
-          const next = value === 'light' || value === 'dark' ? value : 'system'
-          setTheme(next)
-          updateTheme(next)
-        }}>
-          <option value="system">{t('Ikuti perangkat')}</option>
-          <option value="light">{t('Terang')}</option>
-          <option value="dark">{t('Gelap')}</option>
-        </Select>
-      </section>
-      {account && <><CloudSettings account={account} synchronization={cloudSync} notify={notify} /><ReminderSettings ownerId={account.id} /></>}
-      <SalarySettings key={JSON.stringify(data.salaryPlan)} data={data} save={save} notify={notify} />
-      <section className="panel"><div className="panel-heading"><div><h2>{t("Sumber dana")}</h2><p>{t("Bank, bank digital, dan tunai")}</p></div>
-        <button className="button secondary" onClick={() => edit({ kind: 'account' })}><Plus size={16} /> {t("Tambah")}</button></div>
-        {data.accounts.length ? data.accounts.map(item => <button key={item.id} className="manage-row" onClick={() => edit({ kind: 'account', item })}>
-          <Glyph item={item} /><span><strong>{item.name}</strong><small>{t(accountTypes[item.type])}{item.isSavings ? ` · ${t("Disisihkan")}` : ''}</small></span><span className="text-button">Edit</span>
-        </button>) : <Empty>{t("Belum ada sumber dana.")}</Empty>}
-      </section>
-      <section className="panel"><div className="panel-heading"><div><h2>{t("Kategori")}</h2><p>{t("Pengelompokan transaksi")}</p></div>
-        <button className="button secondary" onClick={() => edit({ kind: 'category' })}><Plus size={16} /> {t("Tambah")}</button></div>
-        {data.categories.length ? data.categories.filter(item => item.id !== titheCategory.id).map(item => <button key={item.id} className="manage-row" onClick={() => edit({ kind: 'category', item })}>
-          <Glyph item={item} /><span><strong>{categoryLabel(data.categories, item)}</strong><small>{t(transactionNames[item.type])}{item.archived && ` · ${t("Diarsipkan")}`}</small></span><span className="text-button">Edit</span>
-        </button>) : <Empty>{t("Belum ada kategori.")}</Empty>}
-      </section>
-      <section id="backup" className="panel data-panel" tabIndex={-1} aria-labelledby="backup-title"><div className="panel-heading"><div><h2 id="backup-title">{t("Data dan backup")}</h2><p>{t("Data tersimpan di perangkat ini.")}</p></div></div>
-        <div className="tool-buttons">
-          <button className="button secondary" onClick={() => download('pocketpulse-transaksi.csv', exportRecords(data, 'transactions'), 'text/csv;charset=utf-8')}><Download size={16} /> {t("CSV transaksi")}</button>
-          <button className="button secondary" onClick={() => download('pocketpulse-budget-mingguan.csv', exportRecords(data, 'weekly'), 'text/csv;charset=utf-8')}><Download size={16} /> {t("CSV mingguan")}</button>
-          <button className="button secondary" onClick={() => download('pocketpulse-budget-bulanan.csv', exportRecords(data, 'monthly'), 'text/csv;charset=utf-8')}><Download size={16} /> {t("CSV bulanan")}</button>
-          <button className="button secondary" onClick={() => download(`pocketpulse-backup-${today()}.json`, JSON.stringify(data, null, 2), 'application/json')}><Download size={16} /> {t("Unduh backup")}</button>
-          {!demoWorkspace && <><button className="button secondary" disabled={restoring} onClick={() => upload.current?.click()}><FileUp size={16} /> {t("Pulihkan backup")}</button>
-          <input ref={upload} type="file" accept=".json,application/json" hidden onChange={event => {
-            const file = event.target.files?.[0]
-            event.target.value = ''
-            void restore(file)
-          }} /></>}
-        </div>
-      </section>
-      <section className="panel data-panel"><div className="panel-heading"><div><h2>{t("Akses dari HP")}</h2><p>{installed ? t("PocketPulse berjalan sebagai aplikasi terpasang.") : t("Buka langsung dari layar utama.")}</p></div><Smartphone className="panel-icon" size={19} /></div>
-        {!installed && (install ? <button className="button secondary" onClick={install}>{t("Pasang PocketPulse")}</button>
-          : <p className="muted">{t("Di Chrome Android, pilih Tambahkan ke Layar Utama lalu Pasang aplikasi. Di Safari iPhone, gunakan Bagikan → Tambahkan ke Layar Utama, lalu aktifkan Buka sebagai App Web.")}</p>)}
-      </section>
-    </div>
-  </>
 }

@@ -18,10 +18,16 @@ export function hasSyncedTransaction(baseline: Ledger | undefined, transaction: 
   return stored !== undefined && JSON.stringify(stored, sorted) === JSON.stringify(transaction, sorted)
 }
 
+export function isPristineLedger(ledger: Ledger) {
+  const empty = emptyLedger()
+  if (ledger.titheEnabled === undefined) delete empty.titheEnabled
+  return sameLedger(ledger, empty)
+}
+
 export function syncDirection(local: Ledger, baseline: SyncBaseline | undefined, remote: SyncBaseline | undefined) {
   if (remote && sameLedger(local, remote.ledger)) return 'aligned'
   if (!remote) return baseline ? 'conflict' : 'push'
-  if (!baseline) return sameLedger(local, emptyLedger()) ? 'pull' : 'conflict'
+  if (!baseline) return isPristineLedger(local) ? 'pull' : 'conflict'
   if (sameLedger(local, baseline.ledger)) return 'pull'
   return remote.revision === baseline.revision ? 'push' : 'conflict'
 }

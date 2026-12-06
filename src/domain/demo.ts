@@ -7,7 +7,7 @@ export function demoLedger(day: string): Ledger {
   const third = addDays(day, -2)
   const openingDate = addDays(day, -50)
   return {
-    ...emptyLedger(), demo: true,
+    ...emptyLedger(), demo: true, titheEnabled: true,
     accounts: [
       { id: 'bank', name: 'Bank Utama', type: 'bank', openingBalanceIdr: 1800000, openingDate, isSavings: false, iconKey: 'bank', colorKey: 'jade' },
       { id: 'save', name: 'Bank Tabungan', type: 'bank', openingBalanceIdr: 2800000, openingDate, isSavings: true, iconKey: 'piggy', colorKey: 'violet' },

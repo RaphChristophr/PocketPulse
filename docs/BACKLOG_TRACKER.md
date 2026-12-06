@@ -20,8 +20,6 @@ Tracker ini adalah sumber status PM. Deskripsi, batasan, riset, dan kriteria pen
 | PP-013 | Halaman Sumber dana dan komposisi saldo             | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-013) |
 | PP-015 | Penyegaran tampilan sheet Catat transaksi           | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-015) |
 | PP-026 | Cocokkan dua sisi transfer saat impor               | Proposed | P2        | Setelah impor stabil      | [Deskripsi](BACKLOG.md#pp-026) |
-| PP-028 | Sakelar Tithe di Pengaturan                         | Proposed | P2        | Release 1.2               | [Deskripsi](BACKLOG.md#pp-028) |
-| PP-032 | Halaman Pengaturan dan profil akun                  | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-032) |
 | PP-033 | Desain halaman Masuk dan Buat akun                  | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-033) |
 | PP-034 | Tutorial penggunaan PocketPulse                     | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-034) |
 | PP-035 | Bagi satu pengeluaran ke beberapa kategori          | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-035) |
@@ -29,7 +27,7 @@ Tracker ini adalah sumber status PM. Deskripsi, batasan, riset, dan kriteria pen
 
 ## Rencana fase pengembangan — 6 Desember 2026 WIB
 
-Urutan ini dipakai untuk pengembangan di `dev`. Mulai implementasi setelah fase dipilih. Siapkan test plan sebelum mulai dan verifikasi tiap fase sesuai [checklist dev](DEV_RELEASE_CHECKLIST.md).
+Urutan ini dipakai untuk pengembangan di `dev`. Fase 1 selesai diverifikasi pada 6 Desember 2026 WIB. Mulai fase berikutnya setelah dipilih. Siapkan test plan sebelum mulai dan verifikasi tiap fase sesuai [checklist dev](DEV_RELEASE_CHECKLIST.md).
 
 1. **Pengaturan dan preferensi.** [PP-032](BACKLOG.md#pp-032) menyusun navigasi Pengaturan, profil, dan akses backup. Lanjutkan [PP-028](BACKLOG.md#pp-028) di halaman itu sambil memastikan alokasi Tithe lama tetap bisa diselesaikan saat sakelar mati.
 2. **Pencatatan dan komposisi saldo.** [PP-015](BACKLOG.md#pp-015) merapikan form Catat transaksi. [PP-013](BACKLOG.md#pp-013) menetapkan pola tampilan saldo per sumber dana, lalu [PP-010](BACKLOG.md#pp-010) memakai pola yang sama untuk panel kantong di Goals.
@@ -64,3 +62,5 @@ PP-004, PP-021, dan PP-016 dijeda atas arahan pengguna. Lanjutkan dari [checklis
 | PP-029 | Dropdown kategori dan sumber dana | Done | — | — | [Deskripsi](BACKLOG.md#pp-029) |
 | PP-030 | Input nominal dengan pemisah ribuan dan tombol 000 | Done | — | — | [Deskripsi](BACKLOG.md#pp-030) |
 | PP-031 | Subkategori pengeluaran | Done | — | — | [Deskripsi](BACKLOG.md#pp-031) |
+| PP-028 | Sakelar Tithe di Pengaturan                         | Done        | P2        | Release 1.2               | [Deskripsi](BACKLOG.md#pp-028) |
+| PP-032 | Halaman Pengaturan dan profil akun                  | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-032) |

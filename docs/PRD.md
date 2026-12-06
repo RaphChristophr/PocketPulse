@@ -82,9 +82,9 @@ Ketuk baris sumber dana atau kartu sematan untuk membuka rincian rekening. Panel
 
 **Cocokkan saldo** membuka Riwayat dengan rekening terpilih dan membandingkan saldo aktual dengan saldo total PocketPulse. Jika saldo bank lebih rendah, pengguna bisa membuka draf pengeluaran dengan rekening terisi dan memeriksa mutasi sebelum mencatat. Saat saldo cocok, pengguna dapat menyimpan tanggal dan saldo pembanding. Riwayat sejak pencocokan dimulai pada tanggal tersebut. Perubahan catatan sampai tanggal pencocokan menandainya untuk diperiksa ulang.
 
-### Pengaturan Tithe — rencana
+### Pengaturan Tithe
 
-Pengguna dapat mengaktifkan atau menonaktifkan Tithe di **Pengaturan**. Usulan saat nonaktif adalah menyembunyikan **Sisihkan Tithe (10%)** pada pemasukan baru dan menghentikan pembuatan alokasi manual baru. Riwayat, koreksi transaksi, dan pembayaran alokasi yang sudah ada tetap tersedia. Mengaktifkan kembali Tithe menampilkan opsi alokasi untuk transaksi berikutnya.
+Di **Pengaturan → Keuangan → Tithe**, pengguna dapat mengaktifkan atau menonaktifkan alokasi Tithe baru. Saat nonaktif, pilihan **Sisihkan Tithe (10%)** disembunyikan pada pemasukan yang belum memiliki alokasi dan pembuatan alokasi manual baru dihentikan. Riwayat, koreksi, dan pembayaran alokasi yang sudah ada tetap tersedia. Mengaktifkan kembali Tithe menampilkan opsi alokasi untuk transaksi berikutnya. [Penyimpanan preferensi](DATA_MODEL.md#preferensi-tithe)
 
 ## Impor mutasi dari tangkapan layar
 
@@ -105,6 +105,10 @@ Untuk pemasukan baru yang cocok, form menampilkan nominal per tujuan dan sisa ga
 Pengguna baru dapat memilih **Buat akun** dengan email dan kata sandi, lalu memverifikasi email sebelum masuk, atau memilih **Lanjutkan dengan Google** untuk daftar dan masuk. Pengguna lama tetap bisa masuk dengan email dan kata sandi serta memulihkan akses lewat **Lupa kata sandi**. Jika Supabase menautkan dua metode masuk ke identitas pengguna yang sama, keduanya membuka catatan yang sama.
 
 Pendaftaran dibuka untuk publik. Setiap akun cloud memiliki catatan keuangan sendiri. Pendaftaran tidak memindahkan catatan dari mode lokal secara otomatis. Rujuk [keputusan pendaftaran publik](decisions/2026-12-04-pendaftaran-publik.md).
+
+### Profil ruang dan keluar akun
+
+Baris pertama Pengaturan menunjukkan email akun aktif atau identitas ruang lokal dan demo. **Profil akun** membuka aksi **Keluar dari perangkat ini**. Jika perubahan masih tertunda, profil menyediakan akses ke sinkronisasi. Pengguna dapat kembali ke Pengaturan atau menyelesaikan sinkronisasi saat online sebelum keluar. Backup JSON dan ekspor CSV tersedia di **Data dan backup**.
 
 ### Demo dan ajakan masuk
 

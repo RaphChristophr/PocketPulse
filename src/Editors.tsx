@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Check, X } from 'lucide-react'
 import { accountTypes, applyPocketExpense, balanceFor, balanceSummary, budgetRows, categoryLabel, colors, icons, moveBudget, parseMoney, periodEnd, rupiah, segments, sum, transactionNames, type Account, type Category, type Ledger, type ManualTithe, type Segment, type Transaction } from './domain/finance.ts'
 import { changeSalaryPockets, salaryPreview, validatedSalaryPlan } from './domain/salary.ts'
-import { titheAllocations, titheAmount, titheCategory } from './domain/tithe.ts'
+import { isTitheIncome, titheAllocations, titheAmount, titheCategory, titheEnabled } from './domain/tithe.ts'
 import { AmountInput, Glyph, Select, VisualPicker } from './ui.tsx'
 
 export type Change = (current: Ledger) => Ledger
@@ -92,6 +92,10 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
             : { ...base, ...(editor.segment ? { segment: editor.segment } : {}), to: read(form, 'target') }, day)
         }
         if (editor.kind === 'manual-tithe') {
+          if (editor.item && !current.manualTithes?.some(row => row.id === editor.item?.id)) {
+            throw new Error(t("Alokasi manual sudah dihapus."))
+          }
+          if (!editor.item && !titheEnabled(current)) throw new Error(t("Alokasi Tithe baru sedang nonaktif."))
           const allocation = {
             id: editor.item?.id ?? crypto.randomUUID(), date: read(form, 'date'),
             amountIdr: parseMoney(read(form, 'amount'), 1), note: read(form, 'note').trim(),
@@ -123,6 +127,10 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
           }
           if (type !== 'transfer' && categories.find(item => item.id === categoryId)?.archived
             && (prior?.type === 'transfer' || prior?.categoryId !== categoryId)) throw new Error(t("Kategori ini sudah diarsipkan."))
+          const allocateTithe = type === 'income' && form.has('tithe')
+          if (allocateTithe && !titheEnabled(current) && !(prior && isTitheIncome(prior))) {
+            throw new Error(t("Alokasi Tithe baru sedang nonaktif."))
+          }
           const accountId = read(form, 'account')
           let salaryAllocations: Extract<Transaction, { type: 'income' }>['salaryAllocations']
           if (type === 'income' && form.has('applySalary')) {
@@ -141,7 +149,7 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
           const tx: Transaction = type === 'transfer'
             ? { ...base, type, fromAccountId: read(form, 'from'), toAccountId: read(form, 'to') }
             : type === 'income'
-              ? { ...base, type, accountId, categoryId, ...(form.has('tithe') ? { tithe: true } : {}),
+              ? { ...base, type, accountId, categoryId, ...(allocateTithe ? { tithe: true } : {}),
                 ...(salaryAllocations?.length ? { salaryAllocations } : {}) }
               : { ...base, type, accountId: read(form, 'account'), categoryId, ...(titheIncomeId ? { titheIncomeId } : {}), ...(pocketId ? { pocketId } : {}) }
           form.set('savedId', tx.id)
@@ -481,7 +489,7 @@ function TransactionFields({ data, day, tx, duplicate, expenseAccountId, linkedI
           setFavoriteAction(event.target.checked === favoriteExists ? '' : event.target.checked ? 'add' : 'remove')
         }} /> {t("Simpan sebagai favorit")}</label>
       </>}
-      {type === 'income' && <label className="checkbox"><input type="checkbox" name="tithe" checked={tithe} onChange={event => setTithe(event.target.checked)} />{t("Sisihkan Tithe (10%)")}{tithe && Number.isSafeInteger(amount) && amount >= 0 ? ` · ${rupiah(titheAmount(amount))}` : ''}</label>}
+      {type === 'income' && (titheEnabled(data) || (tx && isTitheIncome(tx))) && <label className="checkbox"><input type="checkbox" name="tithe" checked={tithe} onChange={event => setTithe(event.target.checked)} />{t("Sisihkan Tithe (10%)")}{tithe && Number.isSafeInteger(amount) && amount >= 0 ? ` · ${rupiah(titheAmount(amount))}` : ''}</label>}
       {(newSalary || retainSalary) && <div className="salary-preview">
         <label className="checkbox salary-toggle"><input type="checkbox" name="applySalary" checked={applySalary}
           onChange={event => setApplySalary(event.target.checked)} />{t(retainSalary ? 'Pertahankan alokasi gaji' : 'Terapkan pembagian gaji')}</label>

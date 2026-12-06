@@ -4,6 +4,13 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 6 Desember 2026 WIB — Pengaturan, profil ruang, dan preferensi Tithe
+
+- PP-032 mengelompokkan Pengaturan menjadi profil, preferensi, keuangan, dan data. Pengguna dapat membuka backup atau pengingat lewat pintasan. Profil akun cloud memberi akses ke sinkronisasi saat perubahan masih tertunda sebelum keluar.
+- PP-028 menambahkan sakelar alokasi Tithe baru. Ruang pribadi baru mulai nonaktif, backup lama tanpa preferensi tetap aktif, dan koreksi serta pembayaran alokasi yang sudah ada tetap tersedia.
+- Lulus 22 tes terarah, 38 tes suite penuh, build PWA, dan `git diff --check`. Chromium pada 320, 375, 740, dan 1440 px memverifikasi fokus, tema, bahasa, backup offline dan pemulihan, serta pembayaran saat sakelar mati. Supabase simulasi memverifikasi kegagalan dan retry sinkronisasi, pergantian akun, serta penyimpanan preferensi.
+- Build masih melaporkan peringatan ukuran chunk. Uji hosted dan perangkat fisik tetap dijeda. Preview menunggu push. Tidak ada migrasi database.
+
 ### 6 Desember 2026 WIB — Rencana fase pengembangan
 
 - Catat empat fase untuk sepuluh usulan backlog. Jeda PP-004, PP-021, dan PP-016. PP-004 dan PP-021 tetap menjadi gate Production Core.

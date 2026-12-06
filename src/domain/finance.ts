@@ -35,9 +35,9 @@ export type BudgetTransfer = { start: string; from: string; amountIdr: number } 
   { segment?: Segment; to: string; savings?: never } |
   { segment?: never; to?: never; savings: { accountId: string; pocketId: string } }
 )
-export type Ledger = { schemaVersion: 1; demo: boolean; accounts: Account[]; categories: Category[]; transactions: Transaction[]; monthlyBudgets: MonthlyBudget[]; weeklyBudgets: WeeklyBudget[]; favorites?: Favorite[]; goals?: Goal[]; manualTithes?: ManualTithe[]; pinnedAccountIds?: string[]; favoriteAmounts?: number[]; budgetTransfers?: BudgetTransfer[]; salaryPlan?: SalaryPlan }
+export type Ledger = { schemaVersion: 1; demo: boolean; accounts: Account[]; categories: Category[]; transactions: Transaction[]; monthlyBudgets: MonthlyBudget[]; weeklyBudgets: WeeklyBudget[]; favorites?: Favorite[]; goals?: Goal[]; manualTithes?: ManualTithe[]; pinnedAccountIds?: string[]; favoriteAmounts?: number[]; budgetTransfers?: BudgetTransfer[]; salaryPlan?: SalaryPlan; titheEnabled?: boolean }
 export const emptyLedger = (): Ledger => ({
-  schemaVersion: 1, demo: false, accounts: [], categories: [], transactions: [], monthlyBudgets: [], weeklyBudgets: [],
+  schemaVersion: 1, demo: false, titheEnabled: false, accounts: [], categories: [], transactions: [], monthlyBudgets: [], weeklyBudgets: [],
 })
 
 export const rupiah = (amount: number) =>
@@ -236,6 +236,7 @@ function unique(keys: string[]) { return new Set(keys).size === keys.length }
 export function validateLedger(input: unknown): Ledger {
   const data = input as Ledger
   requireValid(data && data.schemaVersion === 1 && typeof data.demo === 'boolean', t("Format backup PocketPulse tidak dikenali."))
+  requireValid(data.titheEnabled === undefined || typeof data.titheEnabled === 'boolean', t("Pilihan Tithe tidak valid."))
   for (const list of [data.accounts, data.categories, data.transactions, data.monthlyBudgets, data.weeklyBudgets]) {
     requireValid(Array.isArray(list) && list.every(item => item && typeof item === 'object'), t("Isi catatan tidak lengkap."))
   }

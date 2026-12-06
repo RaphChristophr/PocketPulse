@@ -8,9 +8,9 @@ Snapshot versi 1 menerima field opsional `goals`, `manualTithes`, `pinnedAccount
 
 Jumlah kantong dibatasi saldo rekening positif. Setiap kantong merujuk paling banyak satu tujuan. Dana bebas dihitung dari saldo dikurangi kantong. Saat `pockets` belum tersedia, perhitungan mengikuti `isSavings` lama. Alokasi Tithe manual memiliki ID tersendiri yang bisa dirujuk pembayaran melalui `titheIncomeId`.
 
-### Preferensi Tithe — rencana
+### Preferensi Tithe
 
-Usulkan `titheEnabled` sebagai preferensi opsional pada snapshot ledger agar status mengikuti penyimpanan offline, backup, dan sinkronisasi. Snapshot lama tanpa preferensi mempertahankan perilaku aktif. Untuk ledger baru, usulkan default nonaktif. Sakelar mengendalikan pembuatan alokasi baru. Perhitungan dan referensi alokasi serta pembayaran yang sudah ada tetap mengikuti data transaksi.
+`titheEnabled` adalah boolean opsional pada snapshot ledger. Preferensi mengikuti penyimpanan offline, backup, dan sinkronisasi. Snapshot lama tanpa field mempertahankan perilaku aktif. Ledger pribadi baru, lokal maupun cloud, mulai dengan nilai `false`. Data contoh baru memakai `true` agar alur Tithe dapat dicoba. Sakelar mengendalikan pembuatan alokasi baru. Perhitungan dan referensi alokasi serta pembayaran yang sudah ada tetap mengikuti data transaksi.
 
 ## Representasi dan penyimpanan
 

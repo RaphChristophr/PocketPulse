@@ -1,7 +1,7 @@
 import { t } from './domain/language.ts'
 import { useState } from 'react'
 import { inRange, periodEnd, rupiah, shortDate, sum, type Ledger } from './domain/finance.ts'
-import { titheAllocations } from './domain/tithe.ts'
+import { titheAllocations, titheEnabled } from './domain/tithe.ts'
 import { Empty } from './ui'
 import type { Editor } from './Editors'
 
@@ -19,7 +19,9 @@ export function Tithe({ data, period, edit }: { data: Ledger; period: string; ed
   return <section className="panel">
     <div className="panel-heading"><div><h2>{t("Tithe / Persepuluhan")}</h2><p>{t("Alokasi dari pemasukan dan riwayat pembayaran")}</p></div>
       <button className="text-button" aria-pressed={allHistory} onClick={() => setAllHistory(!allHistory)}>{allHistory ? t("Ringkas riwayat") : t("Semua riwayat")}</button></div>
-    <button className="button secondary" onClick={() => edit({ kind: 'manual-tithe' })}>{t("Tambah alokasi manual")}</button>
+    {titheEnabled(data)
+      ? <button className="button secondary" onClick={() => edit({ kind: 'manual-tithe' })}>{t("Tambah alokasi manual")}</button>
+      : <p className="muted">{t("Alokasi Tithe baru sedang nonaktif.")} <a href="#pengaturan?bagian=tithe">{t("Pengaturan Tithe")}</a></p>}
     <div className="tithe-summary">{summary.map(([label, value]) => <div key={label}><small>{label}</small><strong>{rupiah(value)}</strong></div>)}</div>
     {history.length ? history.map(row => {
       const source = data.categories.find(category => category.id === row.income.categoryId)
@@ -37,6 +39,6 @@ export function Tithe({ data, period, edit }: { data: Ledger; period: string; ed
           {shortDate(payment.date, true)} · {rupiah(payment.amountIdr)}{payment.note ? ` · ${payment.note}` : ''}
         </button>)}
       </div>
-    }) : <Empty>{t("Tambahkan alokasi manual atau centang Sisihkan Tithe (10%) saat mencatat pemasukan.")}</Empty>}
+    }) : <Empty>{t(titheEnabled(data) ? "Tambahkan alokasi manual atau centang Sisihkan Tithe (10%) saat mencatat pemasukan." : "Belum ada alokasi Tithe.")}</Empty>}
   </section>
 }

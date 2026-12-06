@@ -1,6 +1,7 @@
 import type { Category, Ledger, Transaction } from './finance.ts'
 
 export const titheCategory: Category = { id: 'pocketpulse-tithe', name: 'Tithe', type: 'expense', iconKey: 'gift', colorKey: 'violet' }
+export const titheEnabled = (ledger: Ledger) => ledger.titheEnabled !== false
 export const titheAmount = (income: number) => Math.round(income / 10)
 export const isTitheIncome = (tx: Transaction): tx is Extract<Transaction, { type: 'income' }> & { tithe: true } =>
   tx.type === 'income' && tx.tithe === true

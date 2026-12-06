@@ -2,7 +2,7 @@ import { t } from './domain/language.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Commit } from './Editors'
 import { emptyLedger, type Ledger, type Transaction } from './domain/finance.ts'
-import { changedTransactions, hasSyncedTransaction, sameLedger, syncDirection } from './domain/sync.ts'
+import { changedTransactions, hasSyncedTransaction, isPristineLedger, sameLedger, syncDirection } from './domain/sync.ts'
 import { readCloudLedger, writeCloudLedger } from './storage/cloud.ts'
 import { readLedger, readSyncBaseline, writeSyncBaseline } from './storage/ledger.ts'
 
@@ -58,7 +58,7 @@ export function useCloudSync({ ownerId, storageKey, data, save, online, paused }
       ])
       const local = stored ?? current.current.data
       if (!local || local.demo) throw new Error(t("Gunakan catatan pribadi sebelum menyinkronkan data."))
-      if (!prior && !remote && sameLedger(local, emptyLedger())) {
+      if (!prior && !remote && isPristineLedger(local)) {
         setStatus('idle')
         return
       }
@@ -118,7 +118,7 @@ export function useCloudSync({ ownerId, storageKey, data, save, online, paused }
     }
   }, [ownerId, data, online, paused, rerun, sync])
 
-  const pending = Boolean(data && !sameLedger(data, baseline ?? emptyLedger()))
+  const pending = Boolean(data && (baseline ? !sameLedger(data, baseline) : !isPristineLedger(data)))
   return { sync, pending, lastSync, status, result, message,
     isTransactionSynced: (transaction: Transaction) => hasSyncedTransaction(baseline, transaction),
   }

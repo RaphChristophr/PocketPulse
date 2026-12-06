@@ -6,7 +6,8 @@ import { AccountOverview } from './AccountOverview'
 import { Cashflow } from './Cashflow'
 import { Goals } from './Goals'
 import { EditorDialog, type Change, type Editor } from './Editors'
-import { Budgets, History, Settings } from './Pages'
+import { Budgets, History } from './Pages'
+import { Settings } from './Settings'
 import { demoLedger } from './domain/demo.ts'
 import { budgetRows, emptyLedger, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, today, weekStart, type Ledger, type Segment, type Transaction } from './domain/finance.ts'
 import { type CloudAccount } from './storage/cloud.ts'
@@ -95,14 +96,6 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
     const timer = window.setTimeout(() => setToast(null), 5000)
     return () => clearTimeout(timer)
   }, [toast])
-
-  useEffect(() => {
-    if (data && route.screen === 'pengaturan') {
-      const section = route.filters.get('bagian')
-      if (section === 'pengingat') document.getElementById(section)?.scrollIntoView({ block: 'center' })
-      if (section === 'backup') document.getElementById(section)?.focus()
-    }
-  }, [data, route])
 
   function navigate(path: string) {
     window.location.hash = path
@@ -211,7 +204,7 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
       </div>
       <div className="sidebar-bottom">
         {data?.demo && <button className="workspace-label" onClick={() => navigate('pengaturan')}><span className="avatar">P</span><span><strong>{t("Ruang contoh")}</strong><small>{t("Data demo")}</small></span><ChevronRight size={15} /></button>}
-        {!data?.demo && <div className="workspace-label"><span className="avatar">P</span><span><strong>{t("Ruang pribadi")}</strong><small>{t("Perangkat ini")}</small></span></div>}
+        {!data?.demo && <div className="workspace-label"><span className="avatar">P</span><span><strong>{t("Ruang pribadi")}</strong><small>{account ? t("Profil akun") : t("Perangkat ini")}</small></span></div>}
       </div>
     </aside>
     <div className="workspace" data-screen={data ? route.screen : undefined}>
@@ -228,7 +221,7 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
         {refresh && <div className="update-notice"><span>{t("Versi baru tersedia.")}</span><button className="text-button" onClick={refresh} disabled={Boolean(editor)}>{t("Muat ulang")}</button></div>}
         {!data && <section className="panel loading-panel"><h1>PocketPulse</h1><p>{storageError ? t("Penyimpanan perangkat gagal dibuka.") : t("Memuat catatan keuangan…")}</p>
           {storageError && <button className="button secondary" onClick={() => window.location.reload()}>{t("Coba lagi")}</button>}</section>}
-        {data && !account && ((route.screen === 'ringkasan' && !overviewId) || (route.screen === 'pengaturan' && onAuth)) &&
+        {data && !account && (route.screen === 'ringkasan' && !overviewId) &&
           <section className="guest-notice" aria-labelledby="guest-title">
             <div>
               <h2 id="guest-title">{t(data.demo ? 'Kamu sedang mencoba demo' : 'Catatan lokal')}</h2>
@@ -236,13 +229,13 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
               {onAuth && <p>{t('Gunakan akun jika ingin menyinkronkan catatan antarperangkat.')}</p>}
             </div>
             <div className="guest-actions">
-              {data.demo && !demoWorkspace && route.screen === 'ringkasan' &&
+              {data.demo && !demoWorkspace &&
                 <button className="button primary" onClick={() => void startPersonal()}>{t('Mulai ruang pribadi')}</button>}
               {onAuth && <>
                 <button className="button secondary" onClick={() => onAuth('signup')}>{t('Buat akun')}</button>
                 <button className="button secondary" onClick={() => onAuth('login')}>{t('Masuk')}</button>
               </>}
-              {!demoWorkspace && route.screen === 'ringkasan' && <a className="button secondary" href="#pengaturan?bagian=backup">{t('Data dan backup')}</a>}
+              {!demoWorkspace && <a className="button secondary" href="#pengaturan?bagian=backup">{t('Data dan backup')}</a>}
             </div>
           </section>}
         {data && route.screen === 'ringkasan' && <Dashboard data={data} day={day} period={period} setPeriod={setPeriod}
@@ -269,7 +262,12 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
         {data && route.screen === 'goals' && <Goals data={data} day={day} save={save} notify={notify}
           goalId={route.filters.get('tujuan')} addPocketAccount={route.filters.get('tambahKantong')} />}
         {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed}
-          account={account} cloudSync={cloudSync} demoWorkspace={demoWorkspace} startPersonal={startPersonal} />}
+          account={account} cloudSync={cloudSync} demoWorkspace={demoWorkspace} startPersonal={startPersonal} onAuth={onAuth} online={online}
+          section={route.filters.get('bagian')} closeSection={() => {
+            window.history.replaceState(window.history.state, '', '#pengaturan')
+            setRoute(getRoute())
+            window.scrollTo(0, 0)
+          }} />}
       </main>
     </div>
     {overviewId && data && !editor && <AccountOverview key={overviewId} data={data} id={overviewId}
