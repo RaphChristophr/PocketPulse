@@ -249,9 +249,11 @@ export function AmountInput({ name, label, initial, signed = false, autoFocus, o
   }
   return <div className="field"><span>{label}</span>
     <div className="money-input">
-      {prefix && <span aria-hidden="true" className="amount-prefix">{prefix}</span>}
-      <input ref={box} aria-label={label} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} autoFocus={autoFocus} required inputMode={signed ? 'decimal' : 'numeric'}
-        placeholder="0" value={groupedAmount(raw, language)} onChange={event => update(event.currentTarget.value, event.currentTarget.selectionStart ?? undefined)} />
+      <div className="money-field">
+        {prefix && <span aria-hidden="true" className="amount-prefix">{prefix}</span>}
+        <input ref={box} aria-label={label} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} autoFocus={autoFocus} required inputMode={signed ? 'decimal' : 'numeric'}
+          placeholder="0" value={groupedAmount(raw, language)} onChange={event => update(event.currentTarget.value, event.currentTarget.selectionStart ?? undefined)} />
+      </div>
       <input type="hidden" name={name} value={raw} />
       <button type="button" className="button secondary" aria-label={t("Tambah tiga nol")} onClick={() => {
         update(raw && raw !== '-' ? raw + '000' : '0')

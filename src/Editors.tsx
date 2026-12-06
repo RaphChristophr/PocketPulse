@@ -1,6 +1,6 @@
 import { t } from './domain/language.ts'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Check, X } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, X } from 'lucide-react'
 import { accountTypes, applyPocketExpense, balanceFor, balanceSummary, budgetRows, categoryLabel, colors, icons, moveBudget, parseMoney, periodEnd, rupiah, segments, sum, transactionNames, type Account, type Category, type Ledger, type ManualTithe, type Segment, type Transaction } from './domain/finance.ts'
 import { changeSalaryPockets, salaryPreview, validatedSalaryPlan } from './domain/salary.ts'
 import { isTitheIncome, titheAllocations, titheAmount, titheCategory, titheEnabled } from './domain/tithe.ts'
@@ -17,6 +17,12 @@ export function replaceById<T extends { id: string }>(list: T[], item: T) {
   return list.some(row => row.id === item.id) ? list.map(row => row.id === item.id ? item : row) : [item, ...list]
 }
 const read = (form: FormData, key: string) => String(form.get(key) ?? '')
+
+const transactionTypes = [
+  { type: 'expense', icon: ArrowUpRight },
+  { type: 'income', icon: ArrowDownLeft },
+  { type: 'transfer', icon: ArrowLeftRight },
+] as const
 
 export function EditorDialog({ editor, data, day, save, onSaved, close }: {
   editor: Editor; data: Ledger; day: string; save: Commit;
@@ -48,6 +54,35 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
   useEffect(() => {
     if (error) errorSummary.current?.focus({ preventScroll: true })
   }, [error])
+  useEffect(() => {
+    if (!amountError) return
+    const input = dialog.current?.querySelector<HTMLInputElement>('.transaction-amount input[inputmode]')
+    input?.focus({ preventScroll: true })
+    dialog.current?.querySelector('.transaction-amount .form-error')?.scrollIntoView({ block: 'nearest' })
+  }, [amountError])
+  useEffect(() => {
+    const modal = dialog.current
+    const viewport = window.visualViewport
+    if (!isTransaction || !modal || !viewport) return
+    let height = viewport.height
+    const fitViewport = () => {
+      const shortened = viewport.height < height
+      height = viewport.height
+      modal.style.setProperty('--entry-visible-height', `${viewport.height}px`)
+      modal.style.setProperty('--entry-visible-top', `${viewport.offsetTop}px`)
+      const focused = document.activeElement
+      if (shortened && focused instanceof HTMLElement && modal.contains(focused) && focused.matches('input, textarea')) {
+        focused.scrollIntoView({ block: 'nearest' })
+      }
+    }
+    fitViewport()
+    viewport.addEventListener('resize', fitViewport)
+    viewport.addEventListener('scroll', fitViewport)
+    return () => {
+      viewport.removeEventListener('resize', fitViewport)
+      viewport.removeEventListener('scroll', fitViewport)
+    }
+  }, [isTransaction])
   const title = editor.kind === 'transaction' ? (editor.item ? t("Edit transaksi") : editor.duplicate ? t("Duplikasi transaksi") : t("Catat transaksi"))
     : editor.kind === 'budget-transfer' ? t('Alokasikan sisa')
     : editor.kind === 'account' ? (editor.item ? t("Edit sumber dana") : t("Tambah sumber dana"))
@@ -68,7 +103,7 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
     if (isTransaction && Number(read(form, 'amount')) === 0) {
       setError('')
       setAmountError(t("Masukkan nominal lebih dari Rp0."))
-      event.currentTarget.querySelector<HTMLInputElement>('.transaction-amount input[inputmode]')?.focus()
+      event.currentTarget.querySelector<HTMLInputElement>('.transaction-amount input[inputmode]')?.focus({ preventScroll: true })
       return
     }
     if (editor.kind === 'transaction' && editor.item?.type === 'income') {
@@ -418,12 +453,17 @@ function TransactionFields({ data, day, tx, duplicate, expenseAccountId, linkedI
       onChange={value => { update(value); setFavoriteAction('') }} />
   return <>
     <div className="transaction-sheet">
-      {linkedId ? <h3>{t("Pembayaran Tithe")}</h3> : <div className="segmented" role="group" aria-label={t("Jenis")}>
-        {Object.entries(transactionNames).map(([key, label]) => <button type="button" key={key} aria-pressed={key === type}
-          onClick={() => { if (type !== key) { setType(key as Transaction['type']); chooseCategory('') } }}>{t(label)}</button>)}</div>}
-      <div className="transaction-amount">
-        <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" onAmount={raw => setAmount(Number(raw))}
-          error={amountError} favorites={data.favoriteAmounts ?? []} onFavoritesChange={saveFavoriteAmounts} />
+      <div className="transaction-entry">
+        {linkedId ? <h3>{t("Pembayaran Tithe")}</h3> : <div className="segmented transaction-types" role="group" aria-label={t("Jenis")}>
+          {transactionTypes.map(({ type: option, icon: Icon }) => <button type="button" key={option} aria-pressed={option === type}
+            onClick={() => { if (type !== option) { setType(option); chooseCategory('') } }}>
+            <Icon size={16} aria-hidden="true" /><span>{t(transactionNames[option])}</span>
+          </button>)}
+        </div>}
+        <div className="transaction-amount">
+          <AmountInput name="amount" label={t("Nominal")} initial={initialAmount} prefix="Rp" onAmount={raw => setAmount(Number(raw))}
+            error={amountError} favorites={data.favoriteAmounts ?? []} onFavoritesChange={saveFavoriteAmounts} />
+        </div>
       </div>
       {duplicate && duplicate.type !== 'transfer' && data.categories.some(item => item.id === duplicate.categoryId && item.archived)
         && !category && <p className="muted">{t("Kategori asal diarsipkan. Pilih kategori aktif.")}</p>}
@@ -435,9 +475,10 @@ function TransactionFields({ data, day, tx, duplicate, expenseAccountId, linkedI
           <summary>{t("Favorit lainnya")}</summary><div className="favorite-buttons">{favorites.slice(3).map(favoriteButton)}</div>
         </details>}
       </div>}
-      {type === 'transfer' ? <div className="form-columns">
-        {accountField(t("Akun asal"), 'from', from, setFrom)}
-        {accountField(t("Akun tujuan"), 'to', to, setTo)}
+      {type === 'transfer' ? <div className="transaction-transfer">
+        {accountField(t("Dari"), 'from', from, setFrom)}
+        <ArrowRight className="transfer-direction" size={18} aria-hidden="true" />
+        {accountField(t("Ke"), 'to', to, setTo)}
       </div> : linkedId ? <>
         <input type="hidden" name="titheIncomeId" value={linkedId} />
         <p className="muted">{linkedAllocation?.income.note || t("Alokasi Tithe yang dipilih")}</p>

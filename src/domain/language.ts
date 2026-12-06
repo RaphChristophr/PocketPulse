@@ -198,6 +198,7 @@ Kategori utama|Top-level category
 Riwayat|History
 Periksa dan koreksi setiap transaksi.|Review and correct your transactions.
 Dari|From
+Ke|To
 Sampai|To
 Semua akun|All accounts
 Kategori|Category

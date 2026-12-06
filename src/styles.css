@@ -292,7 +292,8 @@ p { line-height: 1.5; }
 .select-wrap:not(.custom-select) > svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
 .with-icon, .money-input { display: flex; align-items: center; gap: 8px; }
 .with-icon .select-wrap { flex: 1; }
-.money-input > span { font-weight: 700; color: var(--accent); }
+.money-field { display: contents; }
+.money-input .amount-prefix { font-weight: 700; color: var(--accent); }
 .money-input input:not([type="hidden"]) { font-size: 1.21rem; font-weight: 700; }
 .form-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
 .checkbox { display: flex; gap: 8px; align-items: center; font-size: .89rem; min-height: 33px; }
@@ -489,7 +490,7 @@ p { line-height: 1.5; }
 .trend-dates { display: flex; justify-content: space-between; gap: 4px; margin-top: 4px; color: var(--muted); font-size: .72rem; }
 .chart-detail { margin-top: 8px; font-size: .82rem; }
 
-.transaction-dialog { width: min(calc(100% - 32px), 540px); max-height: calc(100dvh - 32px); border: 1px solid var(--line); border-radius: var(--ledger-radius); background: var(--paper); overflow: clip; }
+.transaction-dialog { width: min(calc(100% - 32px), 540px); max-height: calc(var(--entry-visible-height, 100dvh) - 32px); border: 1px solid var(--line); border-radius: var(--ledger-radius); background: var(--paper); overflow: clip; }
 .transaction-dialog[open] { display: flex; flex-direction: column; }
 .transaction-dialog .dialog-heading { flex: none; min-height: 60px; padding: var(--space-sm) var(--space-xl); color: var(--ink); background: var(--paper); }
 .transaction-dialog .dialog-heading h2 { font-size: 1.25rem; }
@@ -499,23 +500,68 @@ p { line-height: 1.5; }
 .transaction-dialog .fields { gap: 0; }
 .transaction-sheet { display: grid; gap: var(--space-lg); padding: var(--space-xl); }
 .transaction-sheet h3 { margin: 0; }
-.transaction-sheet .segmented button { min-width: 0; min-height: 44px; padding: 4px; overflow-wrap: anywhere; }
-.transaction-amount { padding: var(--space-md); background: var(--accent-light); border-radius: var(--control); }
-.transaction-amount .money-input { gap: var(--space-sm); }
-.transaction-amount .money-input :is(.amount-prefix, input:not([type="hidden"])) { color: var(--accent-ink); font-weight: 720; font-variant-numeric: tabular-nums; }
-.transaction-amount .money-input .amount-prefix { font-size: 1.25rem; }
-.transaction-amount .money-input input:not([type="hidden"]) { font-size: 1.625rem; background: var(--paper); border-color: var(--control-line); }
-.transaction-amount .money-input button { flex: none; padding-inline: 12px; }
+.transaction-entry {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.transaction-types { padding: 0; gap: var(--space-xs); background: transparent; border: 0; }
+.transaction-types button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-xs);
+  overflow-wrap: anywhere;
+}
+.transaction-types button > svg { flex: none; }
+.transaction-types button[aria-pressed="true"] {
+  background: var(--accent-light);
+  color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px var(--control-line);
+}
+.transaction-amount .money-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--space-md);
+  background: var(--paper);
+  border: 1px solid var(--control-line);
+  border-radius: var(--control);
+}
+.transaction-amount .money-field:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.transaction-amount .money-field:has([aria-invalid="true"]) { border-color: var(--danger); }
+.transaction-amount .amount-prefix,
+.transaction-sheet .transaction-amount .money-field input {
+  color: var(--ink);
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+.transaction-amount .amount-prefix { font-size: 1.125rem; }
+.transaction-sheet .transaction-amount .money-field input {
+  flex: 1;
+  width: 0;
+  padding: var(--space-xs) 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: clamp(1.25rem, 4vw, 1.625rem);
+  text-align: start;
+}
+.transaction-amount .money-input button { flex: none; min-height: 44px; padding-inline: 12px; }
 .transaction-amount .amount-favorites { justify-content: start; gap: var(--space-sm); }
 .transaction-amount .amount-favorites button { min-height: 44px; }
 .transaction-amount :is(.amount-favorite-remove, .amount-favorite-save) { width: 44px; margin: 0; }
 .transaction-amount .amount-favorite-save { border-color: var(--control-line); }
-.transaction-amount > .field:has(.amount-favorite-save:only-child) {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-}
-.transaction-amount > .field:has(.amount-favorite-save:only-child) > :is(span, p) { grid-column: 1 / -1; }
-.transaction-amount .amount-favorites:has(.amount-favorite-save:only-child) { grid-column: 2; grid-row: 2; }
+.transaction-transfer { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--space-sm); align-items: end; }
+.transaction-transfer .transfer-direction { margin-block-end: 14px; color: var(--muted); }
 .favorite-label { flex-basis: 100%; color: var(--muted); font-size: .875rem; }
 .transaction-sheet .favorite-buttons > .button { display: grid; gap: 0; text-align: start; padding: 4px 12px; }
 .favorite-buttons .button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-light); }
@@ -536,7 +582,6 @@ p { line-height: 1.5; }
 .transaction-sheet .field > span:first-child { color: var(--ink); }
 .transaction-sheet .field input:not([type="hidden"]), .transaction-sheet .visual-picker { background: var(--paper); border-radius: var(--control); border-color: var(--control-line); }
 .transaction-sheet .field input:not([type="hidden"]) { min-height: 44px; }
-.transaction-amount .money-input input[aria-invalid="true"] { border-color: var(--danger); }
 .transaction-sheet .visual-picker summary { gap: 4px; font-size: .875rem; }
 .transaction-sheet .visual-picker > .picker-options { max-height: min(224px, 45dvh); overflow-y: auto; overscroll-behavior: contain; }
 .transaction-sheet .visual-picker summary .glyph { width: 24px; height: 24px; }
@@ -577,12 +622,28 @@ p { line-height: 1.5; }
   .spending-home-body { grid-template-columns: minmax(0, 1fr); padding-inline: var(--gutter); }
   .category-cards { grid-auto-columns: max(152px, 58%); }
   .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
-  .transaction-dialog { width: 100%; max-width: none; height: 100%; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .transaction-dialog {
+    position: fixed;
+    inset: var(--entry-visible-top, 0px) 0 auto;
+    width: 100%;
+    max-width: none;
+    height: var(--entry-visible-height, 100dvh);
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .transaction-types button { flex-direction: column; }
+  .transaction-transfer .visual-picker summary .glyph { display: none; }
   .transaction-dialog .dialog-heading,
   .transaction-dialog .editor-footer,
   .transaction-sheet { padding-inline: var(--gutter); }
   .transaction-dialog .dialog-heading { padding-top: max(var(--space-sm), env(safe-area-inset-top, 0px)); }
   .transaction-dialog .editor-footer { padding-bottom: max(var(--space-md), env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 380px) {
+  .transaction-types button { padding-inline: 2px; font-size: .78rem; }
 }
 
 /* The native control remains available to forms and constraint validation. */

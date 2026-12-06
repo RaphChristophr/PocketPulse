@@ -4,6 +4,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 6 Desember 2026 WIB — Form Catat transaksi
+
+- PP-015 menyatukan pemilih jenis berikon, bidang nominal Rupiah, tombol `000`, dan favorit. Transfer menampilkan Dari → Ke. Area gulir menyesuaikan tinggi viewport yang terlihat untuk menjaga akses ke tombol Simpan.
+- Lulus 22 tes terarah, 38 tes suite penuh, build PWA, dan Chromium pada 320, 375, dan 1440 px. Pengeluaran lewat favorit tetap empat tindakan. Skenario pemasukan Tithe, transfer dan koreksi, nominal nol, serta transfer ke akun yang sama lulus. Pesan validasi dan tombol Simpan terlihat pada simulasi viewport setinggi 340 px.
+- Build masih melaporkan peringatan ukuran chunk. Keyboard perangkat fisik belum diuji. Preview PP-015 menunggu push.
+
 ### 6 Desember 2026 WIB — Pengaturan, profil ruang, dan preferensi Tithe
 
 - PP-032 mengelompokkan Pengaturan menjadi profil, preferensi, keuangan, dan data. Pengguna dapat membuka backup atau pengingat lewat pintasan. Profil akun cloud memberi akses ke sinkronisasi saat perubahan masih tertunda sebelum keluar.
