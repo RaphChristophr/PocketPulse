@@ -1,0 +1,7 @@
+# Rencana tes Fase 2 untuk PP-013 dan PP-010
+
+- **Komposisi.** Pulihkan backup uji dengan dua saldo positif hampir sama, satu saldo nol, satu negatif, satu nama panjang, dan kantong aktif. Ringkasan → Lihat semua → overview akun menampilkan total bersih, Dana Bebas, dana disisihkan, dan peringkat positif. Persen memakai total positif. Nol dan negatif tetap tampak tanpa batang. Ulangi dengan hanya saldo nonpositif dan daftar kosong.
+- **Transfer dan regresi.** Transfer antar akun positif mengubah porsi kedua akun dengan total bersih tetap. Tutup overview dengan Escape dan pastikan fokus kembali ke baris. Coba tombol kembali dan kontrol periode serta grafik Cashflow.
+- **Kantong.** Gunakan rekening tanpa kantong, tabungan lama, serta rekening dengan beberapa kantong dan satu Goal aktif. Buka editor dari baris, tambah dan ubah alokasi, batalkan penghapusan, lalu konfirmasi penghapusan. Dana Bebas dan progres Goal harus mengikuti alokasi dan saldo total tetap. Ulangi untuk kantong yang dirujuk transaksi atau aturan gaji. Error harus tetap terlihat di editor. Muat ulang untuk memastikan perubahan tersimpan.
+- **Tampilan.** Cek 320 px, 375 px, dan 1440 px di Chromium, tema terang dan gelap, label bahasa Indonesia dan English, target sentuh, fokus keyboard, dan overflow nama panjang.
+- **Otomatis.** Jalankan `node --test tests/finance.test.ts tests/goals.test.ts tests/language.test.ts`, `npm test`, `npm run build`, dan `git diff --check`.

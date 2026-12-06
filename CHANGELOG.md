@@ -8,6 +8,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 - Kembalikan tombol simpan nominal favorit ke kanan `000`. Build, 38 tes, dan regresi Chromium lulus pada salinan dev bersih. Build worktree gabungan masih terhambat perubahan komposisi saldo yang belum selesai.
 
+### 6 Desember 2026 WIB — Komposisi saldo dan panel kantong dana
+
+- PP-013 menambah halaman Sumber dana dari Ringkasan. Saldo bersih, Dana Bebas, dan dana disisihkan tampil di atas daftar yang bisa membuka overview tiap akun. Batang membandingkan saldo positif, sementara saldo nol dan negatif tetap tampil dengan nominalnya.
+- PP-010 merapikan panel Goals dan overview akun dengan rincian saldo dan baris kantong yang membuka editor. Penghapusan dikonfirmasi di editor dan tetap memeriksa referensi transaksi serta aturan gaji. Tabungan lama mempertahankan alokasinya saat mulai diatur.
+- Lulus 14 tes terarah, 38 tes suite penuh, build PWA dengan peringatan ukuran chunk, serta Chromium pada 320, 375, dan 1440 px. Uji mencakup transfer pada data uji, fokus keyboard, tema, bahasa, saldo nonpositif, daftar kosong, alokasi lama, CRUD kantong, progres Goal, penolakan penghapusan, penyimpanan setelah muat ulang, dan kontrol Cashflow. Lint statis Hallmark lulus. Mode render linter tidak berjalan karena puppeteer-core tidak tersedia. Tampilan diverifikasi melalui Chromium. Perangkat fisik dan Preview menunggu verifikasi saat push. [Rencana tes](docs/TEST_PHASE_2_BALANCES.md)
+
 ### 6 Desember 2026 WIB — Penyempurnaan panel nominal
 
 - Satukan penanda Rupiah, angka, dan pintasan `000` dalam satu bingkai. Perbesar angka dan gunakan garis utuh pada tombol simpan nominal favorit.

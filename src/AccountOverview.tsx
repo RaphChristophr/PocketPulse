@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ChevronRight, X } from 'lucide-react'
+import { BalanceBreakdown, PocketRows } from './FundSources'
 import { TransactionRow } from './Dashboard'
 import { accountTypes, balanceSummary, rupiah, sum, transactionTouchesAccount, type Ledger } from './domain/finance.ts'
 import { t } from './domain/language.ts'
@@ -43,20 +44,21 @@ export function AccountOverview({ data, id, close, openTransaction }: {
       <section className="panel account-overview-balance" aria-label={t('Saldo total')}>
         <dl>
           <div className="overview-balance-total"><dt>{t('Saldo total')}</dt><dd>{rupiah(account.balance)}</dd></div>
-          <div><dt>{t('Dana Bebas')}</dt><dd>{rupiah(account.available)}</dd></div>
-          <div><dt>{t('Dana disisihkan')}</dt><dd>{rupiah(account.reserved)}</dd></div>
         </dl>
+        <BalanceBreakdown available={account.available} reserved={account.reserved} />
         <a className="button secondary" href={`#riwayat?${reconcile}`}>{t('Cocokkan saldo')}</a>
       </section>
 
       <section aria-labelledby="overview-pockets">
-        <div className="panel-heading"><h3 id="overview-pockets">{t('Kantong dana')}</h3>
-          <a className="button secondary" href={`#goals?${new URLSearchParams({ tambahKantong: id })}`}>{t('Tambah kantong')}</a>
+        <div className="panel-heading"><h3 id="overview-pockets">{t('Kantong dana')}</h3></div>
+        {pockets.length > 0 && <PocketRows source={account} goals={goals} />}
+        <div className="fund-pocket-action">
+          {!pockets.length && <span className="muted">{!account.pockets && account.isSavings
+            ? t('Seluruh saldo rekening ini masih disisihkan.') : t('Belum ada kantong dana.')}</span>}
+          <a className="button secondary" href={`#goals?${new URLSearchParams({ tambahKantong: id })}`}>
+            {t(pockets.length ? 'Tambah kantong' : 'Atur kantong')}
+          </a>
         </div>
-        {pockets.length ? <ul className="account-overview-pockets">
-          {pockets.map(pocket => <li key={pocket.id}><span>{pocket.name}</span><strong>{rupiah(pocket.amountIdr)}</strong></li>)}
-        </ul> : <p className="muted">{!account.pockets && account.isSavings
-          ? t('Seluruh saldo rekening ini masih disisihkan.') : t('Belum ada kantong dana.')}</p>}
       </section>
 
       {goals.length > 0 && <section aria-labelledby="overview-goals">

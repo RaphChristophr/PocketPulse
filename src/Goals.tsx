@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react'
 import type { Change, Commit } from './Editors.tsx'
 import { balanceFor, balanceSummary, goalPaydayAmount, parseMoney, rupiah, shortDate, sum, type Account, type Goal, type Ledger, type Pocket } from './domain/finance.ts'
 import { t } from './domain/language.ts'
+import { BalanceBreakdown, PocketRows } from './FundSources'
 import { AmountInput, Empty, Glyph, Select } from './ui.tsx'
 
 type Editor = { kind: 'goal' } | { kind: 'pocket'; accountId: string; pocket?: Pocket }
@@ -14,8 +15,8 @@ function existingOrLegacyPockets(account: Account, transactions: Ledger['transac
     : [])
 }
 
-export function Goals({ data, day, save, notify, goalId, addPocketAccount }: {
-  data: Ledger; day: string; save: Commit; notify: (message: string) => void; goalId: string | null; addPocketAccount: string | null;
+export function Goals({ data, day, save, notify, goalId, addPocketAccount, editPocketId }: {
+  data: Ledger; day: string; save: Commit; notify: (message: string) => void; goalId: string | null; addPocketAccount: string | null; editPocketId: string | null;
 }) {
   const [editor, setEditor] = useState<Editor>()
   const [error, setError] = useState('')
@@ -27,15 +28,17 @@ export function Goals({ data, day, save, notify, goalId, addPocketAccount }: {
   const archived = (data.goals ?? []).filter(goal => goal.archived)
   const { sources } = balanceSummary(data)
   const account = editor?.kind === 'pocket' ? sources.find(item => item.id === editor.accountId) : undefined
+  const editedPocket = editor?.kind === 'pocket' ? editor.pocket : undefined
   const fundSource = sources.find(item => item.id === fundingAccount)
 
-  const requestedAccount = data.accounts.find(item => item.id === addPocketAccount)?.id
   useEffect(() => {
-    if (requestedAccount) {
-      setError('')
-      setEditor({ kind: 'pocket', accountId: requestedAccount })
-    }
-  }, [requestedAccount])
+    const requested = data.accounts.find(item => item.id === addPocketAccount)
+    if (!requested) return
+    const pocket = requested.pockets?.find(item => item.id === editPocketId)
+    if (editPocketId && !pocket) return
+    setError('')
+    setEditor({ kind: 'pocket', accountId: requested.id, pocket })
+  }, [addPocketAccount, editPocketId])
   useEffect(() => {
     if (goalId) document.getElementById(`goal-${goalId}`)?.focus()
   }, [goalId])
@@ -220,25 +223,27 @@ export function Goals({ data, day, save, notify, goalId, addPocketAccount }: {
       <section className="panel" aria-labelledby="pockets-heading">
         <div className="panel-heading"><div><h2 id="pockets-heading">{t('Kantong dana')}</h2><p>{t('Alokasi kantong tidak memindahkan uang antar rekening.')}</p></div></div>
         {!sources.length && <Empty>{t('Tambahkan sumber dana di Pengaturan terlebih dahulu.')}</Empty>}
-        {sources.map(source => <article key={source.id}>
+        {sources.map(source => <article className="fund-pocket-group" key={source.id}>
           <div className="account-row"><Glyph item={source} /><strong>{source.name}</strong><strong>{rupiah(source.balance)}</strong></div>
-          <p className="muted">{t('Dana Bebas')}: {rupiah(source.available)} · {t('Disisihkan')}: {rupiah(source.reserved)}</p>
-          {source.pockets === undefined ? <>
-            <p className="muted">{source.isSavings ? t('Seluruh saldo rekening ini masih disisihkan. Atur kantong untuk mengubah pembagiannya.') : t('Atur kantong untuk mulai menyisihkan sebagian saldo.')}</p>
-            <button className="button secondary" disabled={busy} onClick={() => initialize(source.id)}>{t('Atur kantong')}</button>
-          </> : <>
-            {source.pockets.map(pocket => <div className="manage-row" key={pocket.id}>
-              <span className="item-main"><strong>{pocket.name}</strong><small>{rupiah(pocket.amountIdr)} · {goals.find(goal => goal.id === pocket.goalId)?.name ?? t('Tanpa tujuan')}</small></span>
-              <button className="text-button" disabled={busy} onClick={() => open({ kind: 'pocket', accountId: source.id, pocket })} aria-label={`${t('Edit kantong')} ${pocket.name}`}>{t('Edit')}</button>
-              <button className="text-button" disabled={busy} onClick={() => removePocket(source.id, pocket.id)} aria-label={`${t('Hapus kantong')} ${pocket.name}`}>{t('Hapus')}</button>
-            </div>)}
-            {!source.pockets.length && <p className="muted">{t('Belum ada kantong dana.')}</p>}
-            <button className="button secondary" disabled={busy} onClick={() => open({ kind: 'pocket', accountId: source.id })}><Plus size={16} />{t('Tambah kantong')}</button>
-          </>}
+          <BalanceBreakdown available={source.available} reserved={source.reserved} />
+          {source.pockets?.length ? <>
+            <PocketRows source={source} goals={goals} busy={busy}
+              edit={pocket => open({ kind: 'pocket', accountId: source.id, pocket })} />
+            <div className="fund-pocket-action">
+              <button className="button secondary" disabled={busy} onClick={() => open({ kind: 'pocket', accountId: source.id })}><Plus size={16} aria-hidden="true" />{t('Tambah kantong')}</button>
+            </div>
+          </> : <div className="fund-pocket-action">
+            <span className="muted">{!source.pockets && source.isSavings
+              ? t('Seluruh saldo rekening ini masih disisihkan.') : t('Belum ada kantong dana.')}</span>
+            <button className="button secondary" disabled={busy} onClick={() => {
+              if (!source.pockets && source.isSavings) initialize(source.id)
+              else open({ kind: 'pocket', accountId: source.id })
+            }}>{t('Atur kantong')}</button>
+          </div>}
         </article>)}
       </section>
     </div>
-    {editor && <dialog ref={dialog} className="dialog" aria-labelledby="goal-editor-heading" onCancel={event => { event.preventDefault(); if (!busy) setEditor(undefined) }}>
+    {editor && <dialog ref={dialog} className={editor.kind === 'pocket' ? 'dialog fund-pocket-editor' : 'dialog'} aria-labelledby="goal-editor-heading" onCancel={event => { event.preventDefault(); if (!busy) setEditor(undefined) }}>
       <div className="dialog-heading"><h2 id="goal-editor-heading">{editor.kind === 'fund' ? t('Tambah dana') : editor.kind === 'archive' ? t('Arsipkan tujuan') : editor.kind === 'goal' ? t('Tambah tujuan') : editor.kind === 'pocket' && editor.pocket ? t('Edit kantong') : t('Tambah kantong')}</h2>
         <button type="button" className="icon-button" disabled={busy} aria-label={t('Tutup')} onClick={() => setEditor(undefined)}><X size={22} /></button></div>
       <form onSubmit={submit}>
@@ -275,7 +280,10 @@ export function Goals({ data, day, save, notify, goalId, addPocketAccount }: {
           </>}
         </>}</fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="dialog-actions"><button type="button" className="button secondary" disabled={busy} onClick={() => setEditor(undefined)}>{t('Batal')}</button>
+        <div className="dialog-actions">
+          {editor.kind === 'pocket' && editedPocket && <button type="button" className="button secondary danger-text"
+            disabled={busy} onClick={() => removePocket(editor.accountId, editedPocket.id)}>{t('Hapus kantong')}</button>}
+          <button type="button" className="button secondary" disabled={busy} onClick={() => setEditor(undefined)}>{t('Batal')}</button>
           <button type="submit" className="button primary" disabled={busy || (editor.kind === 'fund' && !fundSource)}>
             {busy ? t('Menyimpan…') : editor.kind === 'archive' ? t('Arsipkan') : t('Simpan')}</button></div>
       </form>

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react
 import { Activity, ArrowLeftRight, ChartNoAxesColumn, ChevronRight, CircleCheck, ClipboardList, CloudOff, House, Plus, Settings as SettingsIcon, Target, X } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { AccountOverview } from './AccountOverview'
+import { FundSources } from './FundSources'
 import { Cashflow } from './Cashflow'
 import { Goals } from './Goals'
 import { EditorDialog, type Change, type Editor } from './Editors'
@@ -27,7 +28,7 @@ const swipeRoutes = routes.filter(item => item.id !== 'riwayat').map(item => ite
 
 function getRoute() {
   const [path = '', search = ''] = window.location.hash.slice(1).split('?')
-  const screen = path === 'insight' ? 'cashflow' : routes.find(item => item.id === path)?.id ?? 'ringkasan'
+  const screen: typeof routes[number]['id'] | 'sumber-dana' = path === 'insight' ? 'cashflow' : path === 'sumber-dana' ? 'sumber-dana' : routes.find(item => item.id === path)?.id ?? 'ringkasan'
   return { screen, filters: new URLSearchParams(search) }
 }
 
@@ -36,6 +37,7 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
 }) {
   const storageKey = account ? `cloud:${account.id}` : demoWorkspace ? 'demo' : 'primary'
   const content = useRef<HTMLElement>(null)
+  const previousLocation = useRef('')
   const guestOpened = Boolean(onAuth)
   const { install, installed, readyOffline, refresh } = pwa
   const [day, setDay] = useState(today)
@@ -43,7 +45,12 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
   const [data, setData] = useState<Ledger | null>(null)
   const [storageError, setStorageError] = useState(false)
   const [route, setRoute] = useState(getRoute)
-  const overviewId = route.screen === 'ringkasan' ? route.filters.get('akun') : null
+  const overviewId = route.screen === 'ringkasan' || route.screen === 'sumber-dana' ? route.filters.get('akun') : null
+  useEffect(() => {
+    if (route.screen === 'sumber-dana' && !overviewId && data) {
+      document.getElementById('fund-title')?.focus({ preventScroll: true })
+    }
+  }, [route.screen, Boolean(data)])
   const [composeRequested, requestCompose] = useState(() => window.location.hash === '#catat')
   const [period, setPeriod] = useState(() => periodStart(day))
   const [week, setWeek] = useState(() => weekStart(day))
@@ -65,7 +72,9 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
       const next = getRoute()
       setRoute(next)
       const previousHash = new URL(event.oldURL).hash || '#ringkasan'
-      if (next.screen !== 'ringkasan' || !previousHash.startsWith('#ringkasan')) window.scrollTo(0, 0)
+      previousLocation.current = previousHash
+      const previousPath = previousHash.split('?')[0]
+      if (previousPath !== `#${next.screen}` || (next.screen !== 'ringkasan' && next.screen !== 'sumber-dana')) window.scrollTo(0, 0)
     }
     function syncNetwork() { setOnline(navigator.onLine) }
     function refreshDate() {
@@ -108,7 +117,7 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
   function beginSwipe(event: TouchEvent<HTMLElement>) {
     swipe.current = null
     const touch = event.touches[0]
-    if (!data || editor || route.screen === 'riwayat' || event.touches.length !== 1
+    if (!data || editor || !swipeRoutes.some(screen => screen === route.screen) || event.touches.length !== 1
       || !window.matchMedia('(max-width: 760px)').matches
       || touch.clientX < 24 || touch.clientX > window.innerWidth - 24
       || (event.target instanceof Element && event.target.closest('a, button, input, select, textarea, summary, label, [contenteditable], [data-no-swipe]'))) return
@@ -124,12 +133,12 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
     const start = swipe.current
     swipe.current = null
     const touch = event.changedTouches[0]
-    if (!start || !touch || start.screen !== route.screen || start.screen === 'riwayat'
+    if (!start || !touch || start.screen !== route.screen || !swipeRoutes.some(screen => screen === start.screen)
       || editor || window.getSelection()?.toString()) return
     const dx = touch.clientX - start.x
     const dy = touch.clientY - start.y
     if (Math.abs(dx) < 72 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
-    const target = swipeRoutes[swipeRoutes.indexOf(start.screen) + (dx < 0 ? 1 : -1)]
+    const target = swipeRoutes[swipeRoutes.findIndex(screen => screen === start.screen) + (dx < 0 ? 1 : -1)]
     if (target) navigate(target)
   }
   function drillDown(category: string, start: string, end: string, segment?: Segment) {
@@ -197,7 +206,7 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
       <a className="brand" href="#ringkasan"><span className="brand-mark"><Activity size={22} strokeWidth={2.35} /></span><span>PocketPulse</span></a>
       <div className="main-nav-shell">
         <nav className="main-nav" aria-label={t("Navigasi utama")}>{routes.map(({ id, name, icon: Symbol }) =>
-          <a key={id} className={`nav-${id}`} href={`#${id}`} aria-label={t(name)} aria-current={route.screen === id ? 'page' : undefined}>
+          <a key={id} className={`nav-${id}`} href={`#${id}`} aria-label={t(name)} aria-current={route.screen === id || (route.screen === 'sumber-dana' && id === 'ringkasan') ? 'page' : undefined}>
             <Symbol size={21} strokeWidth={1.8} aria-hidden="true" /><span>{t(name)}</span>
           </a>)}</nav>
         {data && <button type="button" className="quick-add" aria-label={t("Catat transaksi")} onClick={() => openTransaction()}><Plus size={25} aria-hidden="true" /></button>}
@@ -210,7 +219,7 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
     <div className="workspace" data-screen={data ? route.screen : undefined}>
       <header className="topbar">
         <a className="brand mobile-brand" href="#ringkasan"><span className="brand-mark"><Activity size={19} strokeWidth={2.35} /></span><span>PocketPulse</span></a>
-        <span className="desktop-breadcrumb">{t("Keuangan pribadi")} <ChevronRight size={14} /> <strong>{t(routes.find(item => item.id === route.screen)?.name ?? '')}</strong></span>
+        <span className="desktop-breadcrumb">{t("Keuangan pribadi")} <ChevronRight size={14} /> <strong>{t(route.screen === 'sumber-dana' ? 'Sumber dana' : routes.find(item => item.id === route.screen)?.name ?? '')}</strong></span>
         <div className="header-meta">
           {!online ? <span className="connection"><CloudOff size={16} /> Offline</span> : readyOffline && <span className="connection desktop-status"><CircleCheck size={16} /> {t("Siap offline")}</span>}
           {data?.demo && <button className="demo-chip" onClick={() => navigate('pengaturan')}>{t("Data contoh")}</button>}
@@ -241,6 +250,7 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
         {data && route.screen === 'ringkasan' && <Dashboard data={data} day={day} period={period} setPeriod={setPeriod}
           save={save} notify={notify}
           initials={account?.email.slice(0, 1).toUpperCase()} reminders={Boolean(account)} openTransaction={openTransaction} drillDown={drillDown} />}
+        {data && route.screen === 'sumber-dana' && <FundSources data={data} />}
         {data && route.screen === 'cashflow' && <Cashflow data={data} day={day} filters={route.filters}
           setPeriod={(mode, date) => {
             const filters = new URLSearchParams({ periode: mode })
@@ -260,7 +270,7 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
         {data && route.screen === 'budget' && <Budgets data={data} day={day} week={week} period={period} setWeek={setWeek} setPeriod={setPeriod} mode={mode} setMode={setMode}
           edit={setEditor} save={save} notify={notify} drillDown={drillDown} />}
         {data && route.screen === 'goals' && <Goals data={data} day={day} save={save} notify={notify}
-          goalId={route.filters.get('tujuan')} addPocketAccount={route.filters.get('tambahKantong')} />}
+          goalId={route.filters.get('tujuan')} addPocketAccount={route.filters.get('tambahKantong') ?? route.filters.get('akunKantong')} editPocketId={route.filters.get('editKantong')} />}
         {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed}
           account={account} cloudSync={cloudSync} demoWorkspace={demoWorkspace} startPersonal={startPersonal} onAuth={onAuth} online={online}
           section={route.filters.get('bagian')} closeSection={() => {
@@ -272,7 +282,12 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
     </div>
     {overviewId && data && !editor && <AccountOverview key={overviewId} data={data} id={overviewId}
       close={() => {
-        window.history.replaceState(window.history.state, '', '#ringkasan')
+        const parent = `#${route.screen}`
+        if (previousLocation.current === parent) {
+          window.history.back()
+          return
+        }
+        window.history.replaceState(window.history.state, '', parent)
         setRoute(getRoute())
       }} openTransaction={id => navigate(`riwayat?${new URLSearchParams({ akun: overviewId, transaksi: id })}`)} />}
     {editor && data && <EditorDialog key={editor.kind === 'transaction' && editor.duplicate ? 'duplicate' : editor.kind}

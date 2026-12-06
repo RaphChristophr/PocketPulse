@@ -1,0 +1,40 @@
+/* Hallmark: PocketPulse tokens, ledger layout, live account data. */
+/* The net total leads, with labeled account bars sharing a zero baseline. */
+.fund-page { max-inline-size: 760px; margin-inline: auto; display: grid; gap: 16px; }
+.fund-page-heading { display: grid; justify-items: start; gap: 4px; }
+.fund-page-heading h1 { margin: 0; text-wrap: balance; }
+.fund-page-heading a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.fund-total h2 { color: var(--muted); font-size: .9rem; }
+.fund-total > p { margin: 4px 0 16px; font-size: clamp(1.75rem, 5vw, 3.15rem); font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fund-breakdown { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fund-breakdown dt { color: var(--muted); font-size: .79rem; }
+.fund-breakdown dd { margin: 4px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fund-composition > p { margin: 4px 0 12px; }
+.fund-composition h3 { margin: 16px 0 4px; }
+.fund-list { list-style: none; margin: 0; padding: 0; }
+.fund-list > li + li { border-block-start: 1px solid var(--line); }
+.fund-source-row, .fund-pocket-row { display: grid; align-items: center; gap: 8px; min-height: 44px; width: 100%; padding: 8px 0; text-align: start; color: inherit; text-decoration: none; }
+.fund-source-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, auto) auto; }
+.fund-pocket-row { grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto; border: 0; background: none; }
+.fund-source-name, .fund-source-value { min-width: 0; overflow-wrap: anywhere; }
+.fund-source-name small, .fund-source-value small { display: block; color: var(--muted); }
+.fund-source-value { text-align: end; font-variant-numeric: tabular-nums; }
+.fund-meter { grid-column: 2 / -1; display: flex; height: 5px; background: var(--line); border-radius: 3px; overflow: clip; }
+.fund-meter i { display: block; background: var(--tone, var(--muted)); }
+.fund-source-row > svg, .fund-pocket-row > svg { color: var(--muted); }
+.fund-source-row:hover .fund-source-name strong, .fund-pocket-row:hover .fund-source-name strong { text-decoration: underline; }
+.fund-touch-target { min-height: 44px; display: inline-flex; align-items: center; }
+.fund-pocket-group { display: grid; gap: 8px; padding-block: 12px; }
+.fund-pocket-group + .fund-pocket-group { border-block-start: 1px solid var(--line); }
+.fund-pocket-group .account-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, auto); }
+.fund-pocket-group .account-row > strong:last-child { text-align: end; }
+.fund-pocket-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.fund-pocket-action .button, .fund-pocket-editor .button { min-height: 44px; }
+.fund-pocket-editor .dialog-actions { flex-wrap: wrap; }
+@media (max-width: 360px) {
+  .fund-source-row, .fund-pocket-row { column-gap: 8px; font-size: .86rem; }
+}
+
+.fund-page a:focus-visible, .fund-pocket-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fund-page a:active, .fund-pocket-row:active:not(:disabled) { background: var(--wash); }
+.fund-pocket-row:disabled { opacity: .6; cursor: default; }

@@ -522,6 +522,12 @@ Ada kemungkinan duplikat baru. Periksa dan konfirmasi barisnya.|Some new possibl
 Sumber dana tidak ditemukan.|Funding account not found.
 Transaksi dipilih|Selected transaction
 Saldo total|Total balance
+Saldo bersih|Net balance
+Komposisi saldo|Balance composition
+% dari saldo positif|% of positive balances
+% dari total saldo|% of total balance
+Saldo nol|Zero balances
+Saldo negatif|Negative balances
 Dana disisihkan|Reserved funds
 Cocokkan saldo|Reconcile balance
 Seluruh saldo rekening ini masih disisihkan.|This account's full balance is still reserved.

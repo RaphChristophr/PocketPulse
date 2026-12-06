@@ -16,8 +16,6 @@ Tracker ini adalah sumber status PM. Deskripsi, batasan, riset, dan kriteria pen
 | PP-021 | Sinkronisasi otomatis dan validasi lintas perangkat | Blocked  | P0        | Production Core           | [Deskripsi](BACKLOG.md#pp-021) |
 | PP-004 | Pendaftaran akun email dan Google                   | Blocked  | P0        | Production Core           | [Deskripsi](BACKLOG.md#pp-004) |
 | PP-016 | Pengingat mencatat transaksi setiap malam           | Blocked  | P1        | Release 1.2               | [Deskripsi](BACKLOG.md#pp-016) |
-| PP-010 | Penyegaran panel Kantong dana di Goals              | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-010) |
-| PP-013 | Halaman Sumber dana dan komposisi saldo             | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-013) |
 | PP-026 | Cocokkan dua sisi transfer saat impor               | Proposed | P2        | Setelah impor stabil      | [Deskripsi](BACKLOG.md#pp-026) |
 | PP-033 | Desain halaman Masuk dan Buat akun                  | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-033) |
 | PP-034 | Tutorial penggunaan PocketPulse                     | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-034) |
@@ -64,3 +62,5 @@ PP-004, PP-021, dan PP-016 dijeda atas arahan pengguna. Lanjutkan dari [checklis
 | PP-028 | Sakelar Tithe di Pengaturan                         | Done        | P2        | Release 1.2               | [Deskripsi](BACKLOG.md#pp-028) |
 | PP-032 | Halaman Pengaturan dan profil akun                  | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-032) |
 | PP-015 | Penyegaran tampilan sheet Catat transaksi           | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-015) |
+| PP-013 | Halaman Sumber dana dan komposisi saldo             | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-013) |
+| PP-010 | Penyegaran panel Kantong dana di Goals              | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-010) |

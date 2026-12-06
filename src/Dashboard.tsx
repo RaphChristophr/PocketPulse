@@ -202,9 +202,9 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
               <small><span data-color={category.colorKey}>{formatPercent(percent(spent, budget.limitIdr))}</span> {t("dari {amount}", { amount: rupiah(budget.limitIdr) })}</small></>}
           </button>)}</div> : <Empty>{t("Belum ada pengeluaran di periode ini.")}</Empty>}
       </section>
-      <section className="panel home-balances">
-        <div className="panel-heading"><h2>{t("Sumber dana")}</h2>
-          <a className="text-button" href="#pengaturan">{t("Kelola")}</a></div>
+      <section className="panel home-balances" aria-labelledby="home-balances-heading">
+        <div className="panel-heading"><h2 id="home-balances-heading">{t("Sumber dana")}</h2>
+          <a className="text-button fund-touch-target" href="#sumber-dana">{t("Lihat semua")}</a></div>
         {sources.length ? <div className="account-list">{sources.map(account => {
           const pinned = pinnedIds.includes(account.id)
           const pinLabel = t(pinned ? 'Lepas pin {account}' : 'Sematkan {account}', { account: account.name })
