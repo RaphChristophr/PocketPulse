@@ -1,8 +1,9 @@
 import { getLanguage, setLanguage, t } from './domain/language.ts'
 import { useEffect, useRef, useState } from 'react'
-import { Bell, BookOpen, Briefcase, ChevronLeft, ChevronRight, Cloud, Database, Download, FileUp, Gift, Languages, Moon, Plus, Smartphone, Tags, Wallet } from 'lucide-react'
-import { accountTypes, categoryLabel, today, transactionNames, validateLedger, type Ledger } from './domain/finance.ts'
+import { Bell, BookOpen, Briefcase, ChevronLeft, ChevronRight, Cloud, Database, Download, Gift, Languages, Moon, Plus, Smartphone, Tags, Wallet } from 'lucide-react'
+import { accountTypes, categoryLabel, transactionNames, type Ledger } from './domain/finance.ts'
 import { titheCategory, titheEnabled } from './domain/tithe.ts'
+import { BackupRestore, downloadBackup } from './BackupRestore'
 import { CloudProfile, CloudSettings } from './CloudSettings'
 import type { Commit, Editor } from './Editors'
 import { FeatureGuide } from './FeatureGuide'
@@ -20,8 +21,6 @@ export function Settings({ data, save, edit, notify, install, installed, account
   startPersonal: () => Promise<void>; onAuth?: (view: 'login' | 'signup') => void;
   section: string | null; closeSection: () => void; online: boolean;
 }) {
-  const upload = useRef<HTMLInputElement>(null)
-  const [restoring, setRestoring] = useState(false)
   const [theme, updateTheme] = useState(getTheme)
   const [newTithePreference, setNewTithePreference] = useState<boolean>()
   const [titheError, setTitheError] = useState('')
@@ -78,17 +77,6 @@ export function Settings({ data, save, edit, notify, install, installed, account
     finally { setNewTithePreference(undefined) }
   }
 
-  async function restore(file?: File) {
-    if (!file) return
-    setRestoring(true)
-    try {
-      const backup = validateLedger(JSON.parse(await file.text()))
-      if (!window.confirm(t("Ganti catatan yang ada dengan isi backup ini?"))) return
-      await save(() => backup)
-      notify(t("Backup berhasil dipulihkan"))
-    } catch (error) { notify(error instanceof Error ? error.message : t("Backup tidak dapat dibaca.")) }
-    finally { setRestoring(false) }
-  }
   return <>
     <div className="page-title"><h1>{t("Pengaturan")}</h1></div>
     <div className="settings-layout" data-detail={Boolean(selected)}>
@@ -157,6 +145,7 @@ export function Settings({ data, save, edit, notify, install, installed, account
             {t("Aktifkan alokasi Tithe baru")}
           </label>
           <p id="tithe-preference-description" className="muted">{t("Alokasi lama tetap bisa dilihat, dikoreksi, dan dibayar.")}</p>
+          <a id="settings-tithe-link" className="button secondary" href="#budget?bagian=tithe&asal=pengaturan">{t("Buka Tithe")}</a>
           {titheError && <p className="form-error" role="alert">{titheError}</p>}
         </section>}
         {selected === 'sumber-dana' && <section className="panel"><div className="panel-heading"><div><h2>{t("Sumber dana")}</h2><p>{t("Bank, bank digital, dan tunai")}</p></div>
@@ -176,13 +165,8 @@ export function Settings({ data, save, edit, notify, install, installed, account
             <button className="button secondary" onClick={() => download('pocketpulse-transaksi.csv', exportRecords(data, 'transactions'), 'text/csv;charset=utf-8')}><Download size={16} /> {t("CSV transaksi")}</button>
             <button className="button secondary" onClick={() => download('pocketpulse-budget-mingguan.csv', exportRecords(data, 'weekly'), 'text/csv;charset=utf-8')}><Download size={16} /> {t("CSV mingguan")}</button>
             <button className="button secondary" onClick={() => download('pocketpulse-budget-bulanan.csv', exportRecords(data, 'monthly'), 'text/csv;charset=utf-8')}><Download size={16} /> {t("CSV bulanan")}</button>
-            <button className="button secondary" onClick={() => download(`pocketpulse-backup-${today()}.json`, JSON.stringify(data, null, 2), 'application/json')}><Download size={16} /> {t("Unduh backup")}</button>
-            {!demoWorkspace && <><button className="button secondary" disabled={restoring} onClick={() => upload.current?.click()}><FileUp size={16} /> {t("Pulihkan backup")}</button>
-            <input ref={upload} type="file" accept=".json,application/json" hidden onChange={event => {
-              const file = event.target.files?.[0]
-              event.target.value = ''
-              void restore(file)
-            }} /></>}
+            <button className="button secondary" onClick={() => downloadBackup(data)}><Download size={16} /> {t("Unduh backup")}</button>
+            {!demoWorkspace && <BackupRestore data={data} save={save} notify={notify} />}
           </div>
         </section>}
         {selected === 'akses' && <section className="panel data-panel"><div className="panel-heading"><div><h2>{t("Akses dari HP")}</h2><p>{installed ? t("PocketPulse berjalan sebagai aplikasi terpasang.") : t("Buka langsung dari layar utama.")}</p></div><Smartphone className="panel-icon" size={19} /></div>

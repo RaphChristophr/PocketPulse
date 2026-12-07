@@ -4,6 +4,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 7 Desember 2026 WIB — Pratinjau backup dan akses fitur
+
+- PP-038 memvalidasi file dan membandingkan catatan sebelum pemulihan. Pengguna dapat membatalkan atau mengunduh salinan data saat ini dari dialog.
+- PP-043 membuka Tithe dari Budget mingguan, Budget bulanan, dan Pengaturan. PP-044 memperjelas arah tautan Ringkasan dan akses pengelolaan rekening dari Riwayat kosong, serta memperbarui Panduan fitur.
+- Lulus 18 tes terarah, 40 tes suite penuh, build PWA dengan peringatan ukuran chunk, dan Chromium pada 320 dan 1440 px untuk ruang lokal dan demo. Akun hosted, perangkat fisik, dan Preview belum diuji. PP-044 menunggu dibukanya kembali verifikasi cloud. [Rencana dan hasil tes](docs/TEST_BACKUP_TITHE_NAV.md)
+
 ### 6 Desember 2026 WIB — Panduan fitur
 
 - PP-034 menambah panduan referensi di Pengaturan dengan delapan topik, langkah penggunaan, dan tautan ke layar terkait. PP-003 ditunda atas arahan pengguna.

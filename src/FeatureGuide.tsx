@@ -19,6 +19,7 @@ const topics: Topic[] = [
       ['Tekan +. Pilih Pengeluaran, Pemasukan, atau Transfer.', 'Press +. Choose Expense, Income, or Transfer.'],
       ['Isi nominal. Pilih kategori dan sumber dana, atau pilih Dari dan Ke untuk transfer.', 'Enter the amount. Choose a category and account, or choose From and To for a transfer.'],
       ['Periksa tanggal lalu tekan Simpan. Buka Riwayat untuk melihat atau mengoreksi catatan.', 'Check the date and press Save. Open History to view or correct the record.'],
+      ['Untuk menyalin transaksi, buka detailnya di Riwayat lalu pilih Duplikasi.', 'To copy a transaction, open its details in History and choose Duplicate.'],
     ],
     destination: { hash: 'riwayat', label: 'Riwayat' },
   },
@@ -28,7 +29,7 @@ const topics: Topic[] = [
     purpose: ['Lihat uang di setiap rekening atau dompet dan bagian yang sudah disisihkan.', 'See how much is in each account or wallet and how much is set aside.'],
     steps: [
       ['Di Pengaturan → Sumber dana, tekan Tambah untuk mencatat rekening atau tunai dan saldo awalnya.', 'In Settings → Accounts, press Add to enter a bank or cash account and its opening balance.'],
-      ['Buka Ringkasan untuk melihat saldo. Pilih sumber dana untuk membuka rinciannya.', 'Open Overview to see balances. Select an account to open its details.'],
+      ['Di Ringkasan → Sumber dana, pilih rekening lalu Cocokkan saldo. Kamu juga bisa membuka Cocokkan saldo rekening langsung dari Riwayat.', 'In Overview → Accounts, select an account and choose Reconcile balance. You can also open Reconcile account balance directly from History.'],
     ],
     destination: { hash: 'pengaturan?bagian=sumber-dana', label: 'Sumber dana' },
   },
@@ -57,7 +58,7 @@ const topics: Topic[] = [
     title: ['Goals, kantong, dan pembagian gaji', 'Goals, pockets, and salary allocation'],
     purpose: ['Sisihkan uang untuk tujuan tertentu dan siapkan rencana pembagian gaji.', 'Set money aside for a goal and prepare a plan for allocating your salary.'],
     steps: [
-      ['Buka Goals. Gunakan Tambah tujuan untuk menentukan target atau Tambah kantong untuk menyisihkan saldo dari satu rekening.', 'Open Goals. Use Add goal to set a target or Add pocket to set aside part of an account balance.'],
+      ['Buka Goals. Gunakan Tambah tujuan untuk menentukan target. Di Kantong dana, pilih rekening lalu pilih Atur kantong atau Tambah kantong.', 'Open Goals. Use Add goal to set a target. Under Pockets, select an account and choose Set up pockets or Add pocket.'],
       ['Buka Pengaturan → Pembagian gaji untuk mengatur tujuan alokasi. Tinjau pembagian saat mencatat gaji.', 'Open Settings → Salary allocation to set allocation destinations. Review the allocation when recording your salary.'],
     ],
     destination: { hash: 'goals', label: 'Goals' },
@@ -77,10 +78,10 @@ const topics: Topic[] = [
     title: ['Tithe / Persepuluhan', 'Tithe'],
     purpose: ['Sisihkan sebagian pemasukan untuk persepuluhan dan catat pembayarannya.', 'Set aside part of your income for tithing and record its payment.'],
     steps: [
-      ['Buka Pengaturan → Tithe untuk mengaktifkan alokasi. Periksa pilihan Tithe saat mencatat pemasukan.', 'Open Settings → Tithe to enable allocations. Review the Tithe option when recording income.'],
-      ['Buka Budget → Bulanan, lalu cari bagian Tithe untuk melihat alokasi atau mencatat pembayaran.', 'Open Budget → Monthly, then find Tithe to review allocations or record a payment.'],
+      ['Di Pengaturan → Keuangan → Tithe, gunakan sakelar untuk mengaktifkan alokasi baru atau pilih Buka Tithe untuk melihat panelnya.', 'In Settings → Finances → Tithe, use the switch to enable new allocations or choose Open Tithe to see the panel.'],
+      ['Pilih Tithe di bagian atas Budget mingguan atau bulanan untuk melihat alokasi atau mencatat pembayaran.', 'Choose Tithe at the top of Weekly or Monthly Budget to review allocations or record a payment.'],
     ],
-    destination: { hash: 'pengaturan?bagian=tithe', label: 'Tithe' },
+    destination: { hash: 'budget?bagian=tithe', label: 'Tithe' },
   },
   {
     id: 'backup',
@@ -88,7 +89,7 @@ const topics: Topic[] = [
     purpose: ['Simpan salinan catatan dan periksa status sinkronisasi jika memakai akun cloud.', 'Keep a copy of your records and check sync status if you use a cloud account.'],
     steps: [
       ['Buka Pengaturan → Data dan backup. Gunakan Unduh backup untuk salinan JSON yang bisa dipulihkan atau pilih CSV untuk rekap.', 'Open Settings → Data and backup. Use Download backup for a restorable JSON copy or choose CSV for a report.'],
-      ['Pulihkan backup mengganti catatan ruang yang sedang dibuka. Unduh salinan sebelum menggantinya.', 'Restore backup replaces the current workspace’s records. Download a copy before replacing them.'],
+      ['Pilih Pulihkan backup dan bandingkan isi file dengan data perangkat. Kamu bisa mengunduh salinan saat ini sebelum memilih Ganti dengan isi file.', 'Choose Restore backup and compare the file with the data on this device. You can download a copy before choosing Replace with file contents.'],
       ['Jika memakai akun cloud, buka Pengaturan → Sinkronisasi untuk memeriksa perubahan yang masih tertunda.', 'If you use a cloud account, open Settings → Sync to check for pending changes.'],
     ],
     destination: { hash: 'pengaturan?bagian=backup', label: 'Data dan backup' },

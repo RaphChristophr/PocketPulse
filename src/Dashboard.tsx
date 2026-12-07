@@ -194,7 +194,7 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
         </div>
       </section>
       <section className="home-categories">
-        <div className="panel-heading"><h2>{t("Kategori")}</h2><a className="text-button" href={`#cashflow?tanggal=${period}`}>{t("Lihat semua")}</a></div>
+        <div className="panel-heading"><h2>{t("Kategori")}</h2><a className="text-button" href={`#cashflow?tanggal=${period}`}>{t("Buka Cashflow")}</a></div>
         {categories.length ? <div className="category-cards" data-no-swipe>{categories.map(({ category, spent, budget }) =>
           <button type="button" className="panel category-card" key={category.id} onClick={() => drillDown(category.id, period, end)}>
             <span>{category.name}</span><strong>{rupiah(spent)}</strong>
@@ -204,7 +204,7 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
       </section>
       <section className="panel home-balances" aria-labelledby="home-balances-heading">
         <div className="panel-heading"><h2 id="home-balances-heading">{t("Sumber dana")}</h2>
-          <a className="text-button fund-touch-target" href="#sumber-dana">{t("Lihat semua")}</a></div>
+          <a className="text-button fund-touch-target" href="#sumber-dana">{t("Lihat semua sumber dana")}</a></div>
         {sources.length ? <div className="account-list">{sources.map(account => {
           const pinned = pinnedIds.includes(account.id)
           const pinLabel = t(pinned ? 'Lepas pin {account}' : 'Sematkan {account}', { account: account.name })
@@ -223,7 +223,7 @@ export function Dashboard({ data, day, period, setPeriod, drillDown, openTransac
               {pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}
             </button>
           </div>
-        })}</div> : <Empty>{t("Belum ada sumber dana. Tambahkan akun dari Pengaturan.")}</Empty>}
+        })}</div> : <Empty><a href="#pengaturan?bagian=sumber-dana">{t("Kelola sumber dana")}</a></Empty>}
         {pinError && <p className="danger-text" role="alert">{pinError}</p>}
       </section>
       <section className="panel home-remaining">

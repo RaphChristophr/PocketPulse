@@ -259,6 +259,24 @@ CSV mingguan|Weekly CSV
 CSV bulanan|Monthly CSV
 Unduh backup|Download backup
 Pulihkan backup|Restore backup
+Pratinjau pemulihan backup|Preview backup restore
+Memulihkan backup akan mengganti catatan di ruang ini dengan isi file.|Restoring a backup replaces this workspace’s records with the contents of the file.
+Di perangkat ini|On this device
+Di file backup|In the backup file
+Jumlah transaksi|Transaction count
+Jumlah sumber dana|Account count
+Tanggal transaksi terakhir|Latest transaction date
+Belum ada transaksi|No transactions yet
+Unduh backup saat ini|Download current backup
+Ganti dengan isi file|Replace with file contents
+File ini bukan backup PocketPulse yang valid.|This file is not a valid PocketPulse backup.
+Catatan berubah. Buka ulang halaman backup sebelum mencoba lagi.|Records changed. Reload the backup page before trying again.
+Buka Tithe|Open Tithe
+Buka Cashflow|Open Cashflow
+Lihat semua sumber dana|View all accounts
+Kelola sumber dana|Manage accounts
+Tambahkan sumber dana untuk mengimpor mutasi atau mencocokkan saldo.|Add an account to import statements or reconcile balances.
+Kembali ke Budget|Back to Budget
 Akses dari HP|Mobile access
 PocketPulse berjalan sebagai aplikasi terpasang.|PocketPulse is running as an installed app.
 Buka langsung dari layar utama.|Open directly from your home screen.

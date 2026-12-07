@@ -1,11 +1,16 @@
 import { t } from './domain/language.ts'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import { inRange, periodEnd, rupiah, shortDate, sum, type Ledger } from './domain/finance.ts'
 import { titheAllocations, titheEnabled } from './domain/tithe.ts'
 import { Empty } from './ui'
 import type { Editor } from './Editors'
 
-export function Tithe({ data, period, edit }: { data: Ledger; period: string; edit: (editor: Editor) => void }) {
+export function Tithe({ data, period, edit, fromSettings, onBack }: {
+  data: Ledger; period: string; edit: (editor: Editor) => void; fromSettings: boolean; onBack: () => void;
+}) {
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
   const [allHistory, setAllHistory] = useState(false)
   const rows = titheAllocations(data.transactions, data.manualTithes)
   const current = rows.filter(row => inRange(row.income.date, period, periodEnd(period)))
@@ -16,8 +21,9 @@ export function Tithe({ data, period, edit }: { data: Ledger; period: string; ed
   ] as const
   const history = (allHistory ? rows : rows.filter(row => row.outstanding > 0 || current.includes(row)))
     .sort((left, right) => right.income.date.localeCompare(left.income.date))
-  return <section className="panel">
-    <div className="panel-heading"><div><h2>{t("Tithe / Persepuluhan")}</h2><p>{t("Alokasi dari pemasukan dan riwayat pembayaran")}</p></div>
+  return <section className="panel" data-no-swipe>
+    <button type="button" className="text-button settings-back" onClick={onBack}><ChevronLeft size={18} aria-hidden="true" />{t(fromSettings ? 'Kembali ke Pengaturan' : 'Kembali ke Budget')}</button>
+    <div className="panel-heading"><div><h1 ref={title} tabIndex={-1}>{t("Tithe / Persepuluhan")}</h1><p>{t("Alokasi dari pemasukan dan riwayat pembayaran")}</p></div>
       <button className="text-button" aria-pressed={allHistory} onClick={() => setAllHistory(!allHistory)}>{allHistory ? t("Ringkas riwayat") : t("Semua riwayat")}</button></div>
     {titheEnabled(data)
       ? <button className="button secondary" onClick={() => edit({ kind: 'manual-tithe' })}>{t("Tambah alokasi manual")}</button>

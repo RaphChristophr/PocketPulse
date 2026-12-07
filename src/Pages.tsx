@@ -1,12 +1,11 @@
 import { t } from './domain/language.ts'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ListFilter, Plus, Search, X } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Gift, ListFilter, Plus, Search, X } from 'lucide-react'
 import { accountTypes, addDays, addMonths, balanceFor, budgetRows, categoryContains, categoryLabel, csv, monthlyLimitsToCopy, originalBudgetOverage, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, shortDate, spentBy, today, transactionNames, transactionTouchesAccount, type Ledger, type Segment } from './domain/finance.ts'
 import { TransactionRow } from './Dashboard'
 import { reconciliationDigest, reconciliationInput } from './domain/reconciliation.ts'
 import { type Commit, type Editor } from './Editors'
 import { AmountInput, Empty, Glyph, Select } from './ui'
-import { Tithe } from './Tithe'
 import { StatementImport } from './StatementImport'
 import { titheCategory } from './domain/tithe.ts'
 
@@ -223,13 +222,16 @@ export function History({ data, day, filters, setFilters, edit, save, notify }: 
         {segment && <><span>{t(segments[segment])}</span><button className="text-button" onClick={() => change('bagian', '')}>{t("Hapus filter bagian")}</button></>}
         <button className="text-button" onClick={() => setFilters(new URLSearchParams())}>{t("Hapus semua filter")}</button>
       </div>}
-      {data.accounts.length > 0 && <>
+      {data.accounts.length > 0 ? <>
         <StatementImport data={data} day={day} account={account} save={save} notify={notify} />
         <ReconcileBalance data={data} day={day} account={account} open={reconcile} save={save} notify={notify}
           draftExpense={accountId => edit({ kind: 'transaction', expenseAccountId: accountId })}
           showTransactions={(accountId, start) => setFilters(new URLSearchParams({ akun: accountId,
             ...(start ? { dari: start } : {}), ...(reconcile ? { cocokkan: '1' } : {}) }))} />
-      </>}
+      </> : <div className="tool-buttons">
+        <p>{t("Tambahkan sumber dana untuk mengimpor mutasi atau mencocokkan saldo.")}</p>
+        <a className="button secondary" href="#pengaturan?bagian=sumber-dana">{t("Kelola sumber dana")}</a>
+      </div>}
       <div className="history-rows">
         {rows.length ? rows.map(tx => <TransactionRow key={tx.id} tx={tx} data={data} accountId={account || undefined}
           onClick={() => edit({ kind: 'transaction', item: tx })} />)
@@ -289,6 +291,7 @@ export function Budgets({ data, day, week, period, setWeek, setPeriod, mode, set
   return <>
     <div className="page-title"><div><h1>Budget</h1><p>{t("Atur jatah dan lihat pemakaian per kategori.")}</p></div></div>
     <div className="budget-tools">
+      <a className="button secondary" id="budget-tithe-link" href="#budget?bagian=tithe"><Gift size={16} aria-hidden="true" />{t("Tithe")}</a>
       <div className="segmented"><button aria-pressed={weekly} onClick={() => setMode('weekly')}>{t("Mingguan")}</button>
         <button aria-pressed={!weekly} onClick={() => setMode('monthly')}>{t("Bulanan")}</button></div>
       <div className="date-control"><button className="icon-button" aria-label={t("Periode sebelumnya")} onClick={() => step(-1)}><ChevronLeft size={18} /></button>
@@ -346,7 +349,7 @@ export function Budgets({ data, day, week, period, setWeek, setPeriod, mode, set
         }) : <Empty>{overOriginal ? t('Tidak ada kategori yang lewat budget awal.')
           : categories.length ? t("Belum ada limit atau pengeluaran di bagian ini.") : t("Tambahkan kategori pengeluaran di Pengaturan.")}</Empty>}
       </section>
-    })}{!weekly && <Tithe data={data} period={period} edit={edit} />}</div>
+    })}</div>
   </>
 }
 

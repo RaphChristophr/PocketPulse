@@ -16,6 +16,7 @@ Tracker ini adalah sumber status PM. Deskripsi, batasan, riset, dan kriteria pen
 | PP-021 | Sinkronisasi otomatis dan validasi lintas perangkat | Blocked  | P0        | Production Core           | [Deskripsi](BACKLOG.md#pp-021) |
 | PP-004 | Pendaftaran akun email dan Google                   | Blocked  | P0        | Production Core           | [Deskripsi](BACKLOG.md#pp-004) |
 | PP-016 | Pengingat mencatat transaksi setiap malam           | Blocked  | P1        | Release 1.2               | [Deskripsi](BACKLOG.md#pp-016) |
+| PP-044 | Audit dan permudah akses ke semua fitur              | Blocked     | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-044) |
 | PP-033 | Desain halaman Masuk dan Buat akun                  | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-033) |
 | PP-035 | Bagi satu pengeluaran ke beberapa kategori          | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-035) |
 | PP-003 | Transaksi berulang dan tagihan sebelum gajian       | Deferred | P3        | Setelah penggunaan stabil | [Deskripsi](BACKLOG.md#pp-003) |
@@ -64,3 +65,5 @@ PP-004, PP-021, dan PP-016 dijeda atas arahan pengguna. Lanjutkan dari [checklis
 | PP-010 | Penyegaran panel Kantong dana di Goals              | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-010) |
 | PP-026 | Cocokkan dua sisi transfer saat impor               | Done        | P2        | Setelah impor stabil      | [Deskripsi](BACKLOG.md#pp-026) |
 | PP-034 | Panduan fitur PocketPulse                            | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-034) |
+| PP-038 | Pratinjau sebelum memulihkan backup | Done | P2 | Production Core | [Deskripsi](BACKLOG.md#pp-038) |
+| PP-043 | Permudah akses ke menu Tithe | Done | P1 | Release 1.2 | [Deskripsi](BACKLOG.md#pp-043) |

@@ -2,6 +2,32 @@
 
 Deskripsi, batasan, dan kriteria penerimaan tiap item disimpan di sini. Gunakan [Backlog Tracker](BACKLOG_TRACKER.md) untuk status, prioritas, dan milestone.
 
+## Audit dan permudah akses ke semua fitur
+
+<a id="pp-044"></a>
+
+Petakan jalur masuk semua fitur PocketPulse. Mulai dari tugas yang ingin dilakukan pengguna, lalu catat layar awal, jumlah ketukan, kebutuhan menggulir, kejelasan label, dan hambatan yang ditemukan. Periksa di HP dan desktop, termasuk ruang lokal, demo, dan akun cloud untuk fitur yang relevan.
+
+Mulai dari Budget, Riwayat, Cashflow, Sumber dana, Goals, dan Pengaturan. Uji tugas seperti membuka Tithe, impor mutasi, duplikasi transaksi, cocokkan saldo, mengelola kantong, memulihkan backup, dan menemukan panduan. Gunakan [PP-043](#pp-043) untuk perbaikan akses Tithe yang sudah dicatat.
+
+Kriteria penerimaan. Setiap fitur punya jalur masuk yang tercatat. Untuk hambatan yang terbukti, perbaiki label, posisi, atau pintasannya pada layar yang relevan, lalu ulangi skenario yang sama. Bandingkan jumlah ketukan dan apakah pengguna bisa menemukan aksi tanpa arahan. Perbarui Panduan Fitur sesuai jalur yang dirilis.
+
+## Permudah akses ke menu Tithe
+
+<a id="pp-043"></a>
+
+Tithe saat ini ada di bawah daftar Budget bulanan, sedangkan sakelarnya berada di Pengaturan. Tambahkan pintasan bernama **Tithe** di bagian atas Budget, terlihat sebelum daftar kategori pada tampilan mingguan dan bulanan. Ketuk untuk membuka panel Tithe langsung. Tambahkan **Buka Tithe** di Pengaturan → Keuangan → Tithe dan cantumkan kedua jalur di Panduan fitur.
+
+Uji di HP bahwa pengguna bisa membuka Tithe dari Budget tanpa menggulir daftar. Saat fitur nonaktif, tampilkan riwayat dan akses pembayaran untuk alokasi lama yang masih terbuka sesuai aturan sakelar. Jika belum ada alokasi, jelaskan status nonaktif dan arahkan ke Pengaturan. Uji tombol kembali dan navigasi keyboard. [Aturan sakelar Tithe](#pp-028)
+
+## Pratinjau sebelum memulihkan backup
+
+<a id="pp-038"></a>
+
+Saat pengguna memilih file di **Pengaturan → Data dan backup → Pulihkan backup**, validasi file lalu bandingkan catatan perangkat dan isi file sebelum meminta konfirmasi penggantian. Tampilkan jumlah transaksi, jumlah sumber dana, dan tanggal transaksi terakhir di masing-masing sisi. Beri label tanggal tersebut secara eksplisit agar pengguna bisa membedakannya dari tanggal pembuatan backup. Sediakan **Batal**, **Unduh backup saat ini**, dan **Ganti dengan isi file**.
+
+Contoh uji: perangkat berisi 120 transaksi sampai 6 Desember, file berisi 98 transaksi sampai 1 Desember. Kedua ringkasan terlihat sebelum konfirmasi. Membatalkan, mengunduh salinan, atau memilih file rusak mempertahankan 120 transaksi. Setelah pengguna mengonfirmasi file yang valid, Riwayat memuat 98 transaksi dari file tersebut. Gunakan tanda kosong yang jelas bila file valid berisi nol transaksi.
+
 ## Halaman Pengaturan dan profil akun
 
 <a id="pp-032"></a>

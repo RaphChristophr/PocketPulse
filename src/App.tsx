@@ -8,6 +8,7 @@ import { Cashflow } from './Cashflow'
 import { Goals } from './Goals'
 import { EditorDialog, type Change, type Editor } from './Editors'
 import { Budgets, History } from './Pages'
+import { Tithe } from './Tithe'
 import { Settings } from './Settings'
 import { demoLedger } from './domain/demo.ts'
 import { budgetRows, emptyLedger, periodEnd, periodStart, rangeLabel, rupiah, segmentFor, segments, today, weekStart, type Ledger, type Segment, type Transaction } from './domain/finance.ts'
@@ -45,6 +46,14 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
   const [data, setData] = useState<Ledger | null>(null)
   const [storageError, setStorageError] = useState(false)
   const [route, setRoute] = useState(getRoute)
+  const titheOpen = route.screen === 'budget' && route.filters.get('bagian') === 'tithe'
+  const titheFromSettings = route.filters.get('asal') === 'pengaturan'
+  useEffect(() => {
+    if (!data || titheOpen || !previousLocation.current.startsWith('#budget?bagian=tithe')) return
+    const target = route.screen === 'budget' ? 'budget-tithe-link'
+      : route.screen === 'pengaturan' && route.filters.get('bagian') === 'tithe' ? 'settings-tithe-link' : ''
+    if (target) document.getElementById(target)?.focus({ preventScroll: true })
+  }, [route, Boolean(data), titheOpen])
   const overviewId = route.screen === 'ringkasan' || route.screen === 'sumber-dana' ? route.filters.get('akun') : null
   useEffect(() => {
     if (route.screen === 'sumber-dana' && !overviewId && data) {
@@ -267,8 +276,18 @@ export function App({ account, pwa, demoWorkspace = false, onAuth }: {
             setToast(null)
             setEditor({ ...item, onDuplicate: tx => setEditor({ kind: 'transaction', duplicate: tx }) })
           }} />}
-        {data && route.screen === 'budget' && <Budgets data={data} day={day} week={week} period={period} setWeek={setWeek} setPeriod={setPeriod} mode={mode} setMode={setMode}
-          edit={setEditor} save={save} notify={notify} drillDown={drillDown} />}
+        {data && titheOpen && <Tithe data={data} period={period} edit={setEditor} fromSettings={titheFromSettings} onBack={() => {
+          const target = titheFromSettings ? '#pengaturan?bagian=tithe' : '#budget'
+          if (previousLocation.current === target) window.history.back()
+          else {
+            previousLocation.current = window.location.hash
+            window.history.replaceState(window.history.state, '', target)
+            setRoute(getRoute())
+            window.scrollTo(0, 0)
+          }
+        }} />}
+        {data && route.screen === 'budget' && <div hidden={titheOpen}><Budgets data={data} day={day} week={week} period={period} setWeek={setWeek} setPeriod={setPeriod} mode={mode} setMode={setMode}
+          edit={setEditor} save={save} notify={notify} drillDown={drillDown} /></div>}
         {data && route.screen === 'goals' && <Goals data={data} day={day} save={save} notify={notify}
           goalId={route.filters.get('tujuan')} addPocketAccount={route.filters.get('tambahKantong') ?? route.filters.get('akunKantong')} editPocketId={route.filters.get('editKantong')} />}
         {data && route.screen === 'pengaturan' && <Settings data={data} save={save} edit={setEditor} notify={notify} install={startInstall} installed={installed}

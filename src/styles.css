@@ -870,3 +870,13 @@ p { line-height: 1.5; }
 .feature-guide-steps ol { padding-inline-start: 24px; }
 .feature-guide-steps li + li { margin-top: 8px; }
 .feature-guide-steps .button { min-height: 44px; }
+
+.restore-body { padding: 16px; }
+.restore-body > p { margin-top: 0; }
+.restore-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.restore-summary { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); }
+.restore-summary h3 { margin: 0 0 8px; }
+.restore-summary dl { display: grid; gap: 8px; margin: 0; }
+.restore-summary dd { margin: 0; font-weight: 650; }
+.restore-actions { flex-wrap: wrap; }
+.restore-error { flex-basis: 100%; }
