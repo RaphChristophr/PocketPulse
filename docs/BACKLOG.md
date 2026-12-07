@@ -62,6 +62,24 @@ Usulkan **Catat refund** dari detail pengeluaran di Riwayat. Pengguna memilih no
 
 Contoh uji. Belanja Rp250.000 dengan refund sebagian Rp100.000 menghasilkan pengeluaran bersih Rp150.000 dan saldo rekening penerima bertambah Rp100.000 pada tanggal pengembalian. Uji refund penuh, beberapa refund sebagian, nominal kumulatif yang melebihi pembayaran asli, dan penghapusan atau koreksi transaksi terkait. Sebelum implementasi, putuskan perlakuan untuk Budget ketika pengembalian diterima pada periode yang berbeda.
 
+## Pilihan bulan kalender atau periode gajian
+
+<a id="pp-042"></a>
+
+Tambahkan **Pengaturan → Periode bulanan** dengan pilihan **Bulan kalender** dan **Periode gajian**. Pada mode gajian, tampilkan pemilih tanggal dan pratinjau rentangnya. Label dan panah periode pada layar terkait mengikuti pengaturan. Gunakan aturan di [PRD](PRD.md#pengaturan-periode-bulanan--rencana) dan [Model data](DATA_MODEL.md#batas-periode-bulanan--rencana).
+
+Uji bahwa bulan kalender menampilkan **1–31 Des 2026**, gajian tanggal 10 menampilkan **10 Nov – 9 Des 2026** untuk tanggal 5 Desember, dan tanggal 25 mempertahankan **25 Nov – 24 Des 2026**. Uji Februari, pergantian tahun, perubahan pengaturan, dan akses ke limit sebelumnya. Tentukan kebijakan perpindahan limit lama sebelum implementasi.
+
+## Evaluasi migrasi OCR ke Python
+
+<a id="pp-036"></a>
+
+Permintaan 6 Desember 2026 (WIB). OCR saat ini berjalan di browser melalui Tesseract.js. Mulai dengan prototipe Python lokal pada sampel anonim BCA, BNI, dan GoPay yang sama. Bandingkan jumlah baris yang terbaca, ketepatan tanggal, nominal, arah debit/kredit, dan waktu proses. Gunakan hasilnya untuk memilih mesin OCR. Bahasa Python saja tidak menjamin peningkatan akurasi.
+
+Usulkan keluaran berupa teks dan posisi kata agar parser mutasi dan alur tinjauan yang sudah ada bisa dipakai. Verifikasi koreksi baris, deteksi impor ulang, dan pencocokan transfer. Simpan transaksi hanya setelah pengguna mengonfirmasi draf.
+
+Sebelum integrasi PWA, putuskan tempat Python berjalan. Layanan Python jarak jauh memerlukan koneksi dan pengiriman gambar mutasi. Untuk opsi itu, tentukan persetujuan pengguna, penanganan gambar dan log, serta opsi pemindaian saat offline. Jika gambar harus tetap di perangkat, validasi opsi Python lokal pada perangkat target sebelum mengganti OCR browser.
+
 ## Halaman Pengaturan dan profil akun
 
 <a id="pp-032"></a>

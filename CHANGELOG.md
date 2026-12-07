@@ -4,6 +4,12 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 7 Desember 2026 WIB — Benchmark OCR lokal dan rencana uji periode
+
+- PP-036 membandingkan OCR browser dan Tesseract native lewat Python pada tiga gambar sintetis. Kedua jalur menghasilkan keluaran parser yang identik. Native lebih cepat di Mac uji. Sampel anonim dan verifikasi perangkat target masih diperlukan. [Hasil benchmark](docs/TEST_OCR_PYTHON.md)
+- PP-042 menyiapkan rencana tes perubahan periode. Implementasi menunggu keputusan tentang limit lama. [Rencana tes](docs/TEST_MONTHLY_PERIOD.md)
+- Lulus tujuh tes impor, 43 tes suite penuh, dan build PWA dengan peringatan ukuran chunk. Benchmark berjalan lokal di Chromium dan Python.
+
 ### 7 Desember 2026 WIB — Insight Cashflow dan simulasi Budget
 
 - PP-041 menambah laporan bulan kalender di Cashflow, termasuk arsip bulan dengan transaksi dan perubahan kategori terbesar.

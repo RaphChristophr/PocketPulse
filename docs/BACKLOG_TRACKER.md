@@ -20,6 +20,8 @@ Tracker ini adalah sumber status PM. Deskripsi, batasan, riset, dan kriteria pen
 | PP-033 | Desain halaman Masuk dan Buat akun                  | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-033) |
 | PP-035 | Bagi satu pengeluaran ke beberapa kategori          | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-035) |
 | PP-037 | Tautkan refund ke pengeluaran asal                  | Deferred | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-037) |
+| PP-036 | Evaluasi migrasi OCR ke Python                       | Blocked  | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-036) |
+| PP-042 | Pilihan bulan kalender atau periode gajian           | Blocked  | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-042) |
 | PP-003 | Transaksi berulang dan tagihan sebelum gajian       | Deferred | P3        | Setelah penggunaan stabil | [Deskripsi](BACKLOG.md#pp-003) |
 
 ## Rencana fase pengembangan — 6 Desember 2026 WIB
