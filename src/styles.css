@@ -880,3 +880,16 @@ p { line-height: 1.5; }
 .restore-summary dd { margin: 0; font-weight: 650; }
 .restore-actions { flex-wrap: wrap; }
 .restore-error { flex-basis: 100%; }
+
+.feature-dialog-body { padding: 16px; }
+.feature-dialog-body > p:first-child { margin-top: 0; }
+.feature-metrics { display: grid; gap: 8px; }
+.feature-metrics > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.feature-metrics dd { margin: 0; font-weight: 680; }
+.feature-result { background: var(--paper); border: 1px solid var(--line); padding: 12px; border-radius: var(--control); }
+.feature-result h3 { margin-top: 0; }
+.feature-actions { flex-wrap: wrap; }
+.purchase-options { display: grid; gap: 8px; margin-top: 16px; }
+@media (min-width: 500px) {
+  .purchase-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

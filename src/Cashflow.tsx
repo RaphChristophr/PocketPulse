@@ -5,6 +5,7 @@ import { rangeLabel, rupiah, shortDate, sum, type Ledger } from './domain/financ
 import { cashflowPeriods, cashflowTrend, paydayProgress, type CashflowPeriod } from './domain/cashflow.ts'
 import { spendingCategories } from './domain/spending.ts'
 import { Empty, Glyph } from './ui'
+import { CashflowInsights } from './CashflowInsights'
 import './cashflow.css'
 
 const monthIndex = (date: string) => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7))
@@ -96,6 +97,7 @@ export function Cashflow({ data, day, filters, setPeriod, drillDown }: {
         <div><span>{t("Jadwal gajian")}</span><time dateTime={payday.payday}>{shortDate(payday.payday, true)}</time></div>
       </section>
     </section>
+    <CashflowInsights data={data} day={day} />
     <section aria-labelledby="cashflow-categories-heading">
       <div className="panel-heading cashflow-categories-heading">
         <h2 id="cashflow-categories-heading">{t("Pengeluaran per kategori")}</h2>

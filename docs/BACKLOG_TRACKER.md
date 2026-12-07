@@ -19,6 +19,7 @@ Tracker ini adalah sumber status PM. Deskripsi, batasan, riset, dan kriteria pen
 | PP-044 | Audit dan permudah akses ke semua fitur              | Blocked     | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-044) |
 | PP-033 | Desain halaman Masuk dan Buat akun                  | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-033) |
 | PP-035 | Bagi satu pengeluaran ke beberapa kategori          | Proposed | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-035) |
+| PP-037 | Tautkan refund ke pengeluaran asal                  | Deferred | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-037) |
 | PP-003 | Transaksi berulang dan tagihan sebelum gajian       | Deferred | P3        | Setelah penggunaan stabil | [Deskripsi](BACKLOG.md#pp-003) |
 
 ## Rencana fase pengembangan — 6 Desember 2026 WIB
@@ -67,3 +68,6 @@ PP-004, PP-021, dan PP-016 dijeda atas arahan pengguna. Lanjutkan dari [checklis
 | PP-034 | Panduan fitur PocketPulse                            | Done        | P2        | Unscheduled               | [Deskripsi](BACKLOG.md#pp-034) |
 | PP-038 | Pratinjau sebelum memulihkan backup | Done | P2 | Production Core | [Deskripsi](BACKLOG.md#pp-038) |
 | PP-043 | Permudah akses ke menu Tithe | Done | P1 | Release 1.2 | [Deskripsi](BACKLOG.md#pp-043) |
+| PP-041 | Insight keuangan akhir bulan | Done | P2 | Unscheduled | [Deskripsi](BACKLOG.md#pp-041) |
+| PP-039 | Kalau jadi beli? Simulasi belanja atau mendanai Goal | Done | P2 | Unscheduled | [Deskripsi](BACKLOG.md#pp-039) |
+| PP-040 | Tebak pengeluaran periode gajian lalu | Done | P2 | Unscheduled | [Deskripsi](BACKLOG.md#pp-040) |

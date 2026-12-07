@@ -1,4 +1,5 @@
-import { addDays, addMonths, periodEnd, periodStart, weekStart, type Transaction } from './finance.ts'
+import { addDays, addMonths, categoryContains, inRange, periodEnd, periodStart, weekStart, type Ledger, type Transaction } from './finance.ts'
+import { spendingCategories } from './spending.ts'
 
 export const monthStart = (day: string) => `${day.slice(0, 7)}-01`
 export const monthEnd = (start: string) => addDays(addMonths(start, 1), -1)
@@ -33,4 +34,39 @@ export function paydayProgress(day: string) {
   const daysLeft = daysBetween(day, payday)
   const duration = daysBetween(from, payday)
   return { payday, daysLeft, percent: Math.round((1 - daysLeft / duration) * 100) }
+}
+
+export function previousMonth(day: string) {
+  return addMonths(monthStart(day), -1)
+}
+
+export function monthlyInsight(data: Ledger, start: string) {
+  const current = cashflowTrend(data.transactions, start, 'bulan').slice(-2)
+  const [previous, report] = current
+  const end = monthEnd(start)
+  const hasRecords = (from: string, to: string) =>
+    data.transactions.some(tx => tx.type !== 'transfer' && inRange(tx.date, from, to))
+  const hasData = hasRecords(start, end)
+  const hasComparison = hasRecords(previous.start, monthEnd(previous.start))
+  const before = new Map(spendingCategories(data, previous.start, monthEnd(previous.start))
+    .map(({ category, spent }) => [category.id, spent]))
+  const increase = hasData && hasComparison
+    ? spendingCategories(data, start, end).map(({ category, spent }) => {
+      const prior = before.get(category.id) ?? 0
+      return { category, prior, spent, difference: spent - prior }
+    }).filter(row => row.difference > 0).sort((a, b) => b.difference - a.difference)[0]
+    : undefined
+  return { ...report, end, hasData, increase }
+}
+
+export function paydayQuestion(data: Ledger, day: string) {
+  const start = addMonths(periodStart(day), -1)
+  const end = periodEnd(start)
+  return spendingCategories(data, start, end).filter(row => row.spent > 0)
+    .map(row => ({
+      ...row, start, end,
+      count: data.transactions.filter(tx => tx.type === 'expense' && inRange(tx.date, start, end)
+        && categoryContains(data.categories, row.category.id, tx.categoryId)).length,
+    }))
+    .sort((left, right) => right.count - left.count)[0]
 }

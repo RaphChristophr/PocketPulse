@@ -8,7 +8,8 @@ import { AmountInput, Glyph, Select, VisualPicker } from './ui.tsx'
 
 export type Change = (current: Ledger) => Ledger
 export type Commit = (change: Change) => Promise<Ledger>
-export type Editor = { kind: 'transaction'; item?: Transaction; duplicate?: Transaction; expenseAccountId?: string; titheIncomeId?: string; onDuplicate?: (tx: Transaction) => void } | { kind: 'account'; item?: Account }
+type PurchaseDraft = Pick<Extract<Transaction, { type: 'expense' }>, 'type' | 'amountIdr' | 'categoryId' | 'accountId'>
+export type Editor = { kind: 'transaction'; item?: Transaction; duplicate?: Transaction; purchaseDraft?: PurchaseDraft; expenseAccountId?: string; titheIncomeId?: string; onDuplicate?: (tx: Transaction) => void } | { kind: 'account'; item?: Account }
   | { kind: 'manual-tithe'; item?: ManualTithe }
   | { kind: 'category'; item?: Category } | { kind: 'budget'; start: string; segment?: Segment; categoryId?: string; limit?: number }
   | { kind: 'budget-transfer'; start: string; segment?: Segment; categoryId: string }
@@ -38,7 +39,7 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
     ? editor.titheIncomeId ?? (editor.item?.type === 'expense' ? editor.item.titheIncomeId : undefined)
     : undefined
   const linkedAllocation = linkedId ? titheAllocations(data.transactions, data.manualTithes).find(row => row.income.id === linkedId) : undefined
-  const initialAmount = editor.kind === 'transaction' ? editor.item?.amountIdr ?? editor.duplicate?.amountIdr ?? linkedAllocation?.outstanding
+  const initialAmount = editor.kind === 'transaction' ? editor.item?.amountIdr ?? editor.duplicate?.amountIdr ?? editor.purchaseDraft?.amountIdr ?? linkedAllocation?.outstanding
     : editor.kind === 'manual-tithe' ? editor.item?.amountIdr : undefined
   const [amount, setAmount] = useState(initialAmount ?? 0)
   const isTransaction = editor.kind === 'transaction'
@@ -297,7 +298,7 @@ export function EditorDialog({ editor, data, day, save, onSaved, close }: {
     <form onSubmit={submit}>
       <div className={isTransaction ? "entry-scroll" : undefined}>
         <fieldset className="fields" disabled={busy}>
-          {editor.kind === 'transaction' && <TransactionFields data={data} day={day} tx={editor.item} duplicate={editor.duplicate} expenseAccountId={editor.expenseAccountId} linkedId={linkedId} linkedAllocation={linkedAllocation}
+          {editor.kind === 'transaction' && <TransactionFields data={data} day={day} tx={editor.item} duplicate={editor.duplicate} purchaseDraft={editor.purchaseDraft} expenseAccountId={editor.expenseAccountId} linkedId={linkedId} linkedAllocation={linkedAllocation}
             amount={amount} initialAmount={initialAmount} setAmount={value => { setAmount(value); setAmountError(''); setError('') }}
             amountError={amountError} save={save} />}
           {editor.kind === 'manual-tithe' && <>
@@ -385,12 +386,12 @@ function BudgetTransferFields({ data, day, editor }: { data: Ledger; day: string
   </>
 }
 
-function TransactionFields({ data, day, tx, duplicate, expenseAccountId, linkedId, linkedAllocation, amount, initialAmount, setAmount, amountError, save }: {
-  data: Ledger; day: string; tx?: Transaction; duplicate?: Transaction; expenseAccountId?: string; linkedId?: string; linkedAllocation?: ReturnType<typeof titheAllocations>[number];
+function TransactionFields({ data, day, tx, duplicate, purchaseDraft, expenseAccountId, linkedId, linkedAllocation, amount, initialAmount, setAmount, amountError, save }: {
+  data: Ledger; day: string; tx?: Transaction; duplicate?: Transaction; purchaseDraft?: PurchaseDraft; expenseAccountId?: string; linkedId?: string; linkedAllocation?: ReturnType<typeof titheAllocations>[number];
   amount: number; amountError: string; initialAmount?: number; setAmount: (amount: number) => void; save: Commit;
 }) {
   const saveFavoriteAmounts = (values: number[]) => save(current => ({ ...current, favoriteAmounts: values }))
-  const initial = tx ?? duplicate
+  const initial = tx ?? duplicate ?? purchaseDraft
   const [tithe, setTithe] = useState(tx?.type === 'income' && tx.tithe === true)
   const [type, setType] = useState<Transaction['type']>(initial?.type ?? 'expense')
   const [account, setAccount] = useState(initial?.type !== 'transfer' ? initial?.accountId ?? expenseAccountId ?? '' : '')
@@ -525,7 +526,7 @@ function TransactionFields({ data, day, tx, duplicate, expenseAccountId, linkedI
         {!pocketId && amount > freeFunds && pockets.some(pocket => pocket.amountIdr > 0) && <p className="muted">
           {t('Dana Bebas kurang {amount}. Pilih kantong atau ubah nominal.', { amount: rupiah(amount - freeFunds) })}</p>}
       </>}
-      <Label title={t("Catatan (opsional)")}><input name="note" placeholder={t("Contoh: makan siang")} maxLength={160} defaultValue={initial?.note} /></Label>
+      <Label title={t("Catatan (opsional)")}><input name="note" placeholder={t("Contoh: makan siang")} maxLength={160} defaultValue={tx?.note ?? duplicate?.note} /></Label>
       {type === 'expense' && !linkedId && account && activeCategoryIds.has(category) && !creating && <>
         <input type="hidden" name="favoriteAction" value={favoriteAction} />
         <label className="checkbox"><input type="checkbox" checked={isFavorite} onChange={event => {

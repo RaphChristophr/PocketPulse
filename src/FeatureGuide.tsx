@@ -40,6 +40,7 @@ const topics: Topic[] = [
     steps: [
       ['Buka Budget dan pilih Mingguan atau Bulanan. Periode bulanan berjalan dari tanggal 25 sampai 24 berikutnya.', 'Open Budget and choose Weekly or Monthly. The monthly period runs from the 25th to the following 24th.'],
       ['Atur limit kategori. Pengeluaran pada kategori itu mengurangi sisa jatah yang berlaku.', 'Set a category limit. Expenses in that category reduce the applicable allowance.'],
+      ['Pilih Kalau jadi beli? untuk membandingkan belanja dengan menyisihkan uang ke kantong Goal.', 'Choose What if I buy it? to compare spending with setting money aside in a Goal pocket.'],
     ],
     destination: { hash: 'budget', label: 'Budget' },
   },
@@ -50,6 +51,7 @@ const topics: Topic[] = [
     steps: [
       ['Buka Cashflow dan pilih periode gajian, minggu ini, atau bulan kalender.', 'Open Cashflow and choose the payday period, this week, or the calendar month.'],
       ['Pilih kategori pengeluaran untuk melihat transaksi yang membentuk totalnya.', 'Select an expense category to see the transactions behind its total.'],
+      ['Pilih Lihat insight bulan lalu untuk rekap bulanan. Pilih Tebak pengeluaran periode lalu jika tersedia.', "Choose View last month's insights for a monthly summary. Choose Guess last period's spending when available."],
     ],
     destination: { hash: 'cashflow', label: 'Cashflow' },
   },

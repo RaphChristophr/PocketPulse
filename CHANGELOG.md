@@ -4,6 +4,13 @@ Riwayat pengembangan PocketPulse, dari ide awal sampai fitur di Vercel Preview. 
 
 ## Unreleased — Dev Preview, calon 0.2.0
 
+### 7 Desember 2026 WIB — Insight Cashflow dan simulasi Budget
+
+- PP-041 menambah laporan bulan kalender di Cashflow, termasuk arsip bulan dengan transaksi dan perubahan kategori terbesar.
+- PP-039 membandingkan pembelian dengan pendanaan Goal dari Budget. Pengguna dapat membuka draf atau mengonfirmasi alokasi.
+- PP-040 menambah satu pertanyaan opsional untuk kategori dengan transaksi terbanyak pada periode gajian lalu. PP-037 ditunda sambil menunggu keputusan perlakuan refund lintas periode.
+- Lulus 8 tes terarah, 43 tes suite penuh, build PWA dengan peringatan ukuran chunk, dan Chromium pada 320 dan 1440 px. Perangkat fisik, akun hosted, dan Preview belum diuji. [Rencana dan hasil tes](docs/TEST_CASHFLOW_DECISIONS.md)
+
 ### 7 Desember 2026 WIB — Pratinjau backup dan akses fitur
 
 - PP-038 memvalidasi file dan membandingkan catatan sebelum pemulihan. Pengguna dapat membatalkan atau mengunduh salinan data saat ini dari dialog.

@@ -277,6 +277,36 @@ Lihat semua sumber dana|View all accounts
 Kelola sumber dana|Manage accounts
 Tambahkan sumber dana untuk mengimpor mutasi atau mencocokkan saldo.|Add an account to import statements or reconcile balances.
 Kembali ke Budget|Back to Budget
+Lihat insight bulan lalu|View last month's insights
+Insight bulanan|Monthly insights
+Bulan laporan|Report month
+Belum ada transaksi tercatat pada bulan ini.|No transactions were recorded this month.
+Kenaikan pengeluaran terbesar|Largest increase in spending
+Tebak pengeluaran periode lalu|Guess last period's spending
+Berapa pengeluaran untuk {category}?|How much did you spend on {category}?
+Tebakanmu|Your guess
+Langsung lihat hasil|Show the result
+Cek tebakan|Check guess
+Total tercatat|Recorded total
+Sama dengan tebakanmu.|Exactly what you guessed.
+{amount} lebih tinggi dari tebakanmu.|{amount} higher than your guess.
+{amount} lebih rendah dari tebakanmu.|{amount} lower than your guess.
+Kalau jadi beli?|What if I buy it?
+Hubungkan kantong rekening ke Goal untuk membandingkan pilihan.|Link an account pocket to a Goal to compare your options.
+Buka Goals|Open Goals
+Harga|Price
+Simulasi untuk {date}|Simulation for {date}
+Goal dan kantong|Goal and pocket
+Pilih Goal dan kantong|Choose a Goal and pocket
+Masukkan harga Rupiah yang valid.|Enter a valid Rupiah price.
+Sisihkan {amount} ke kantong {pocket}?|Set aside {amount} in {pocket}?
+Konfirmasi alokasi|Confirm allocation
+Beli|Buy
+Sisa budget mingguan|Remaining weekly budget
+Sisa budget bulanan|Remaining monthly budget
+Tanpa limit|No limit
+Saldo rekening|Account balance
+Sisihkan ke Goal|Fund a Goal
 Akses dari HP|Mobile access
 PocketPulse berjalan sebagai aplikasi terpasang.|PocketPulse is running as an installed app.
 Buka langsung dari layar utama.|Open directly from your home screen.

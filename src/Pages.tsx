@@ -6,6 +6,7 @@ import { TransactionRow } from './Dashboard'
 import { reconciliationDigest, reconciliationInput } from './domain/reconciliation.ts'
 import { type Commit, type Editor } from './Editors'
 import { AmountInput, Empty, Glyph, Select } from './ui'
+import { PurchaseSimulation } from './PurchaseSimulation'
 import { StatementImport } from './StatementImport'
 import { titheCategory } from './domain/tithe.ts'
 
@@ -297,6 +298,7 @@ export function Budgets({ data, day, week, period, setWeek, setPeriod, mode, set
       <div className="date-control"><button className="icon-button" aria-label={t("Periode sebelumnya")} onClick={() => step(-1)}><ChevronLeft size={18} /></button>
         <span><CalendarDays size={16} />{rangeLabel(start, end)}</span>
         <button className="icon-button" aria-label={t("Periode berikutnya")} onClick={() => step(1)}><ChevronRight size={18} /></button></div>
+      <PurchaseSimulation data={data} day={day} weekly={weekly} save={save} edit={edit} notify={notify} />
       <button className="button secondary budget-original-filter" type="button" aria-pressed={overOriginal}
         onClick={() => setOverOriginal(value => !value)}>{t('Lewat budget awal')}</button>
       {weekly && !weekHasLimits && lastWeekHasLimits && <button className="button secondary" disabled={copying} onClick={() => void copy()}>{t("Salin limit minggu lalu")}</button>}

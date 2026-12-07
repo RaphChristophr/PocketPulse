@@ -28,6 +28,40 @@ Saat pengguna memilih file di **Pengaturan → Data dan backup → Pulihkan back
 
 Contoh uji: perangkat berisi 120 transaksi sampai 6 Desember, file berisi 98 transaksi sampai 1 Desember. Kedua ringkasan terlihat sebelum konfirmasi. Membatalkan, mengunduh salinan, atau memilih file rusak mempertahankan 120 transaksi. Setelah pengguna mengonfirmasi file yang valid, Riwayat memuat 98 transaksi dari file tersebut. Gunakan tanda kosong yang jelas bila file valid berisi nol transaksi.
 
+## Insight keuangan akhir bulan
+
+<a id="pp-041"></a>
+
+Saat bulan kalender berakhir di WIB, sediakan rekap personal berdasarkan transaksi yang tercatat. Mulai tanggal 1, tampilkan satu pintasan **Lihat insight bulan lalu** di Cashflow dan simpan akses ke bulan terdahulu. Hitung saat aplikasi dibuka, termasuk jika pengguna melewatkan pergantian bulan. Untuk versi awal, gunakan laporan di aplikasi.
+
+Tampilkan pemasukan, pengeluaran, dan arus kas bersih sesuai aturan Cashflow. Pilih satu perubahan yang membantu pengguna memahami pengeluarannya, misalnya kategori dengan kenaikan nominal terbesar dibanding bulan kalender sebelumnya. Cantumkan kedua nominal, selisih, dan tautan ke Riwayat dengan periode serta kategori terisi. Jika bulan pembanding kosong, tampilkan ringkasan bulan ini saja. Jika bulan laporan kosong, jelaskan bahwa belum ada transaksi tercatat. Hitung ulang setelah transaksi lama dikoreksi.
+
+Contoh uji: pemasukan Rp5 juta dan pengeluaran Rp4,2 juta menghasilkan arus kas bersih +Rp800.000. Jika Transportasi naik dari Rp450.000 menjadi Rp600.000, tampilkan kenaikan Rp150.000. Uji transfer antar rekening, Februari, pergantian tahun, serta transaksi pada tanggal 24, 25, dan hari terakhir bulan. Jangan bandingkan pengeluaran bulan kalender dengan limit periode gajian 25–24.
+
+## Tebak dulu, baru lihat pengeluaranmu
+
+<a id="pp-040"></a>
+
+Saat satu periode gajian selesai, tawarkan satu pertanyaan opsional di Cashflow tentang kategori yang sering dipakai. Pengguna bisa menebak nominal atau langsung melihat jawabannya. Buka hasil dengan total tercatat, selisih dari tebakan, jumlah transaksi, dan pintasan ke Riwayat dengan kategori serta periode terpilih. Gunakan bahasa netral. Jawaban bersumber dari catatan pengguna dan tebakan hanya berlaku dalam sesi itu.
+
+Contoh uji. Untuk pertanyaan “Berapa yang kamu keluarkan buat ojek selama periode gajian lalu?”, tebakan Rp150.000 dan delapan pengeluaran tercatat berjumlah Rp230.000 menghasilkan keterangan “Rp80.000 lebih tinggi dari perkiraanmu”. Delapan transaksi di Riwayat harus berjumlah sama. Pakai perhitungan kategori Cashflow, termasuk aturan subkategori dan transfer. Lewati tawaran jika periode kosong. Uji tebakan tepat, terlalu tinggi, serta pilihan langsung melihat hasil.
+
+## Kalau jadi beli? Bandingkan belanja dengan mendanai Goal
+
+<a id="pp-039"></a>
+
+Dari Budget, coba satu keputusan sebelum mengeluarkan uang. Masukkan harga, kategori, rekening, dan satu Goal yang punya kantong di rekening itu. Bandingkan **Beli** (sisa budget dan Dana Bebas sesudah belanja) dengan **Sisihkan ke Goal** (kontribusi dan progres baru). Tampilkan alternatif **Tutup** untuk membiarkan uang di rekening. Simulasi memakai angka dari catatan saat ini.
+
+Contoh uji. Harga tiket Rp150.000, sisa budget Hiburan Rp200.000, Dana Bebas Rp400.000, dan Goal Liburan terkumpul Rp600.000 dari target Rp1 juta. Membeli menyisakan budget Rp50.000. Menyisihkan Rp150.000 membuat Goal mencapai 75%. Kedua pilihan menyisakan Dana Bebas Rp250.000, tetapi hanya pembelian mengurangi saldo total. Tampilkan hasil sebagai pratinjau. Setelah pengguna memilih, buka draf pengeluaran atau konfirmasi alokasi ke kantong. Menutup simulasi tidak menulis transaksi. Uji Dana Bebas kurang serta kategori tanpa limit.
+
+## Tautkan refund ke pengeluaran asal
+
+<a id="pp-037"></a>
+
+Usulkan **Catat refund** dari detail pengeluaran di Riwayat. Pengguna memilih nominal, tanggal, dan rekening tempat refund diterima. Riwayat menampilkan pembayaran asli dan refund sebagai dua transaksi yang saling tertaut agar keduanya bisa dicocokkan dengan mutasi. Refund yang diterima menambah saldo rekening penerima dan mengurangi pengeluaran bersih pada kategori asal. [Referensi pencatatan refund dan penggantian biaya di YNAB](https://support.ynab.com/en_us/how-to-add-income-and-other-inflows-H1ZNjfZJi)
+
+Contoh uji. Belanja Rp250.000 dengan refund sebagian Rp100.000 menghasilkan pengeluaran bersih Rp150.000 dan saldo rekening penerima bertambah Rp100.000 pada tanggal pengembalian. Uji refund penuh, beberapa refund sebagian, nominal kumulatif yang melebihi pembayaran asli, dan penghapusan atau koreksi transaksi terkait. Sebelum implementasi, putuskan perlakuan untuk Budget ketika pengembalian diterima pada periode yang berbeda.
+
 ## Halaman Pengaturan dan profil akun
 
 <a id="pp-032"></a>
