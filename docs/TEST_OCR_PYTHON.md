@@ -33,3 +33,13 @@ OCR_BENCH_DEPS=/tmp/pocketpulse-ocr-node \
 ```
 
 Set `OCR_BENCH_CHROME` jika Chrome tidak ada di jalur default macOS. Skrip menjalankan Vite di localhost:5182 dan hanya memakai gambar yang dibuat saat benchmark.
+
+## Uji tiga tangkapan layar BNI, GoPay, dan BCA
+
+Gambar pengguna diproses lokal dan tidak disimpan di repo. Hasil di bawah dicocokkan secara manual dengan baris transaksi pada lampiran. Browser memakai pemrosesan warna aplikasi. Prototipe Python memakai penskalaan dan kontras yang sama, tetapi belum meneruskan petunjuk warna nominal ke parser.
+
+- **BNI.** Kedua jalur menemukan 11/11 baris dengan tanggal dan nominal yang benar. Browser mengenali arah 11/11, Python 10/11. Satu pemasukan perlu pemeriksaan arah di Python. Median browser 8.622 ms, Python 1.653 ms.
+- **GoPay mode gelap.** Kedua jalur tepat pada tanggal, nominal, dan arah untuk 8/8 transaksi aktif, serta melewati dua pembatalan dan satu baris Coins. Dua baris yang benar tetap ditandai perlu ditinjau. Median browser 8.963 ms, Python 1.757 ms.
+- **BCA.** Kedua jalur menemukan 9/9 baris dengan tanggal dan nominal terbaca yang benar. Browser mengenali arah 9/9, Python 7/9. Baris biaya dan bunga yang mengandalkan warna memerlukan pemeriksaan arah di Python. Bunga berpecahan ditandai untuk ditinjau oleh kedua jalur sesuai aturan Rupiah utuh. Median browser 10.436 ms, Python 2.059 ms.
+
+Python sekitar lima kali lebih cepat pada ketiga gambar di Mac uji, sementara browser menetapkan arah pada tiga baris yang tidak dipastikan Python. Pertahankan OCR browser. Sebelum mempertimbangkan penggantian, uji kesetaraan pembacaan warna dan ukur jalur kandidat pada perangkat target. Keputusan integrasi PWA dan pengujian HP masih terbuka.
